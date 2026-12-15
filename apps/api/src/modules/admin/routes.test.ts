@@ -1,0 +1,181 @@
+import { describe, expect, it, vi } from 'vitest';
+import { buildApp } from '../../app';
+import { loadEnv } from '../../env';
+import { fakeRepo } from '../../test-utils';
+import type { AdminRepo } from './repo';
+
+const COURSE = '11111111-1111-4111-8111-111111111111';
+const auth = { authorization: 'Bearer good' };
+
+async function make(repo: AdminRepo) {
+  return buildApp({
+    env: loadEnv({ NODE_ENV: 'test' }),
+    verifyToken: async (t) => {
+      if (t === 'good') return { id: '00000000-0000-4000-8000-000000000001' };
+      throw new Error('bad');
+    },
+    repo,
+    checkDatabase: async () => true,
+  });
+}
+
+describe('admin routes — authorization', () => {
+  it('401 without token, 403 for student, permission resolved server-side', async () => {
+    const repo = fakeRepo();
+    const app = await make(repo);
+    expect((await app.inject({ url: '/v1/admin/courses' })).statusCode).toBe(401);
+    const res = await app.inject({ url: '/v1/admin/courses', headers: auth });
+    expect(res.statusCode).toBe(403);
+    expect(repo.hasPermission).toHaveBeenCalledWith(
+      '00000000-0000-4000-8000-000000000001',
+      'courses.manage',
+    );
+  });
+
+  it('stats needs analytics.read', async () => {
+    const repo = fakeRepo({ hasPermission: async (_u, p) => p === 'courses.manage' });
+    const app = await make(repo);
+    expect((await app.inject({ url: '/v1/admin/stats', headers: auth })).statusCode).toBe(403);
+  });
+});
+
+describe('admin routes — courses', () => {
+  const staff = () => fakeRepo({ hasPermission: async () => true });
+
+  it('creates course with translations and audits', async () => {
+    const repo = staff();
+    const app = await make(repo);
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/courses',
+      headers: auth,
+      payload: { slug: 'in-game-1', translations: { 'pt-BR': { title: 'In-Game 1' } } },
+    });
+    expect(res.statusCode).toBe(201);
+    expect(repo.insert).toHaveBeenCalledWith(
+      'courses',
+      expect.objectContaining({ slug: 'in-game-1' }),
+    );
+    expect(repo.upsertTranslations).toHaveBeenCalledWith(
+      'course_translations',
+      'course_id',
+      expect.any(String),
+      [expect.objectContaining({ locale: 'pt-BR', title: 'In-Game 1', status: 'draft' })],
+    );
+    expect(repo.audit).toHaveBeenCalled();
+  });
+
+  it('refuses to publish without published pt-BR', async () => {
+    const app = await make(staff());
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/courses',
+      headers: auth,
+      payload: {
+        slug: 'x-curso',
+        status: 'published',
+        translations: { en: { title: 'X', status: 'published' } },
+      },
+    });
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error).toBe('primary_locale_required');
+  });
+
+  it('rejects invalid slug and unknown fields types', async () => {
+    const app = await make(staff());
+    const res = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/courses',
+      headers: auth,
+      payload: { slug: 'Not Valid' },
+    });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('rejects non-uuid ids (ID manipulation)', async () => {
+    const app = await make(staff());
+    const res = await app.inject({ url: '/v1/admin/courses/1%20or%201=1', headers: auth });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('archives instead of deleting', async () => {
+    const repo = staff();
+    const app = await make(repo);
+    await app.inject({ method: 'DELETE', url: `/v1/admin/courses/${COURSE}`, headers: auth });
+    expect(repo.update).toHaveBeenCalledWith('courses', COURSE, { status: 'archived' });
+    expect(repo.remove).not.toHaveBeenCalled();
+  });
+});
+
+describe('admin routes — lessons', () => {
+  it('stores parsed video id per language, never the raw URL or HTML', async () => {
+    const upsert = vi.fn(async () => undefined);
+    const app = await make(
+      fakeRepo({ hasPermission: async () => true, upsertTranslations: upsert }),
+    );
+    const res = await app.inject({
+      method: 'POST',
+      url: `/v1/admin/modules/${COURSE}/lessons`,
+      headers: auth,
+      payload: {
+        translations: {
+          'pt-BR': {
+            title: 'Aula',
+            video_url: 'https://geo.dailymotion.com/player/xppp6.html?video=k276ctrd41mvNRDceuE',
+          },
+          en: {
+            title: 'Lesson',
+            video_provider: 'youtube',
+            video_url: 'https://youtu.be/dQw4w9WgXcQ',
+          },
+        },
+      },
+    });
+    expect(res.statusCode).toBe(201);
+    const rows = (upsert.mock.calls[0] as unknown[])[3] as Record<string, unknown>[];
+    expect(rows).toEqual([
+      expect.objectContaining({
+        locale: 'pt-BR',
+        video_provider: 'dailymotion',
+        video_id: 'k276ctrd41mvNRDceuE',
+      }),
+      expect.objectContaining({ locale: 'en', video_provider: 'youtube', video_id: 'dQw4w9WgXcQ' }),
+    ]);
+    for (const r of rows) expect(r).not.toHaveProperty('video_url');
+  });
+
+  it('422 on embed HTML instead of URL', async () => {
+    const app = await make(fakeRepo({ hasPermission: async () => true }));
+    const res = await app.inject({
+      method: 'POST',
+      url: `/v1/admin/modules/${COURSE}/lessons`,
+      headers: auth,
+      payload: {
+        translations: {
+          'pt-BR': { title: 'A', video_url: '<iframe src="https://dai.ly/x8abc12">' },
+        },
+      },
+    });
+    expect(res.statusCode).toBe(422);
+  });
+
+  it('reorder validates uuid list', async () => {
+    const repo = fakeRepo({ hasPermission: async () => true });
+    const app = await make(repo);
+    const bad = await app.inject({
+      method: 'PUT',
+      url: `/v1/admin/modules/${COURSE}/lessons/order`,
+      headers: auth,
+      payload: { ids: ['nope'] },
+    });
+    expect(bad.statusCode).toBe(400);
+    const ok = await app.inject({
+      method: 'PUT',
+      url: `/v1/admin/modules/${COURSE}/lessons/order`,
+      headers: auth,
+      payload: { ids: [COURSE] },
+    });
+    expect(ok.statusCode).toBe(200);
+    expect(repo.reorder).toHaveBeenCalledWith('lessons', COURSE, [COURSE]);
+  });
+});

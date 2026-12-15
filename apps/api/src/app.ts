@@ -4,9 +4,9 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import type { Env } from './env';
 import { bearerToken, type AuthUser, type TokenVerifier } from './lib/auth';
+import { adminRoutes } from './modules/admin/routes';
+import type { AdminRepo } from './modules/admin/repo';
 import { videoRoutes } from './modules/videos/routes';
-
-export type StaffRoleResolver = (userId: string) => Promise<boolean>;
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -21,7 +21,7 @@ declare module 'fastify' {
 export interface AppDeps {
   env: Env;
   verifyToken: TokenVerifier;
-  isStaff: StaffRoleResolver;
+  repo: AdminRepo;
   checkDatabase: () => Promise<boolean>;
 }
 
@@ -54,7 +54,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.decorate('requireStaff', async (req: FastifyRequest, reply: FastifyReply) => {
     await app.requireUser(req, reply);
     if (reply.sent) return;
-    if (!req.user || !(await deps.isStaff(req.user.id))) {
+    if (!req.user || !(await deps.repo.hasPermission(req.user.id, 'courses.manage'))) {
       return reply.code(403).send({ error: 'forbidden' });
     }
   });
@@ -66,5 +66,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   });
 
   videoRoutes(app);
+  adminRoutes(app, deps.repo);
   return app;
 }

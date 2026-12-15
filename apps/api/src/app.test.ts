@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildApp } from './app';
 import { loadEnv } from './env';
+import { fakeRepo } from './test-utils';
 
 async function make(opts: { staff?: boolean; db?: boolean } = {}) {
   return buildApp({
@@ -9,7 +10,7 @@ async function make(opts: { staff?: boolean; db?: boolean } = {}) {
       if (t === 'good') return { id: '00000000-0000-0000-0000-000000000001' };
       throw new Error('bad');
     },
-    isStaff: async () => opts.staff ?? false,
+    repo: fakeRepo({ hasPermission: async () => opts.staff ?? false }),
     checkDatabase: async () => opts.db ?? true,
   });
 }

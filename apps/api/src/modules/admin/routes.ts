@@ -1,0 +1,279 @@
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { z } from 'zod';
+import {
+  courseInput,
+  coursePatch,
+  lessonInput,
+  lessonPatch,
+  moduleInput,
+  modulePatch,
+  parseVideoUrl,
+  primaryReadyForPublish,
+  reorderInput,
+  type Locale,
+} from '@gamepro/shared';
+import type { AdminRepo, TranslationRow } from './repo';
+
+const idParam = z.object({ id: z.string().uuid() });
+
+class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    readonly fields?: unknown,
+  ) {
+    super(code);
+  }
+}
+
+function parse<T>(schema: z.ZodType<T>, value: unknown): T {
+  const r = schema.safeParse(value);
+  if (!r.success) {
+    throw new HttpError(
+      400,
+      'invalid_input',
+      r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+    );
+  }
+  return r.data;
+}
+
+/** Converts lesson translation input into DB rows; video URLs are parsed server-side, never trusted. */
+function lessonRows(
+  translations: Record<string, z.infer<typeof lessonInput>['translations'][Locale]>,
+): TranslationRow[] {
+  return Object.entries(translations).map(([locale, tr]) => {
+    if (!tr) throw new HttpError(400, 'invalid_input');
+    const { video_url, video_provider, ...rest } = tr;
+    let video: { video_provider: string | null; video_id: string | null } = {
+      video_provider: null,
+      video_id: null,
+    };
+    if (video_url) {
+      const parsed = parseVideoUrl(video_provider ?? 'dailymotion', video_url);
+      if (!parsed) {
+        throw new HttpError(422, 'unrecognized_video_url', [
+          { path: `translations.${locale}.video_url`, message: 'Link de vídeo não reconhecido.' },
+        ]);
+      }
+      video = { video_provider: parsed.provider, video_id: parsed.videoId };
+    }
+    return { locale: locale as Locale, ...rest, ...video };
+  });
+}
+
+function simpleRows(translations: Record<string, unknown>): TranslationRow[] {
+  return Object.entries(translations).map(
+    ([locale, tr]) => ({ locale, ...(tr as object) }) as TranslationRow,
+  );
+}
+
+function merged(existing: TranslationRow[], incoming: TranslationRow[]) {
+  const map: Partial<Record<Locale, { status: string; title: string }>> = {};
+  for (const r of [...existing, ...incoming]) map[r.locale] = { status: r.status, title: r.title };
+  return map;
+}
+
+export function adminRoutes(app: FastifyInstance, repo: AdminRepo): void {
+  const can =
+    (permission: string) =>
+    async (req: FastifyRequest, reply: FastifyReply): Promise<void> => {
+      await app.requireUser(req, reply);
+      if (reply.sent) return;
+      if (!req.user || !(await repo.hasPermission(req.user.id, permission))) {
+        return reply.code(403).send({ error: 'forbidden' });
+      }
+    };
+  const manage = { preHandler: can('courses.manage') };
+  const actor = (req: FastifyRequest) => req.user?.id ?? 'unknown';
+
+  app.setErrorHandler((err, _req, reply) => {
+    if (err instanceof HttpError) {
+      return reply.code(err.status).send({ error: err.code, fields: err.fields });
+    }
+    const pg = err as { code?: string };
+    if (pg.code === '23505') return reply.code(409).send({ error: 'conflict' });
+    if (pg.code === '22023') return reply.code(400).send({ error: 'invalid_input' });
+    if ((err as { statusCode?: number }).statusCode === 429) {
+      return reply.code(429).send({ error: 'rate_limited' });
+    }
+    app.log.error({ err }, 'unhandled');
+    return reply.code(500).send({ error: 'internal' });
+  });
+
+  app.get('/v1/admin/stats', { preHandler: can('analytics.read') }, async () => repo.stats());
+
+  app.get('/v1/admin/courses', manage, async () => ({ courses: await repo.listCourses() }));
+
+  app.get('/v1/admin/courses/:id', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const course = await repo.getCourseTree(id);
+    return course ? { course } : reply.code(404).send({ error: 'not_found' });
+  });
+
+  app.post('/v1/admin/courses', manage, async (req, reply) => {
+    const body = parse(courseInput, req.body);
+    const rows = simpleRows(body.translations);
+    if (body.status === 'published' && !primaryReadyForPublish(merged([], rows))) {
+      throw new HttpError(422, 'primary_locale_required');
+    }
+    const { translations: _t, ...course } = body;
+    const created = await repo.insert('courses', course);
+    await repo.upsertTranslations('course_translations', 'course_id', created.id, rows);
+    await repo.audit(actor(req), 'create', 'course', created.id, { slug: body.slug });
+    return reply.code(201).send(created);
+  });
+
+  app.patch('/v1/admin/courses/:id', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const body = parse(coursePatch, req.body);
+    const rows = simpleRows(body.translations ?? {});
+    if (body.status === 'published') {
+      const existing = await repo.translationsOf('course_translations', 'course_id', id);
+      if (!primaryReadyForPublish(merged(existing, rows))) {
+        throw new HttpError(422, 'primary_locale_required');
+      }
+    }
+    const { translations: _t, ...patch } = body;
+    if (!(await repo.update('courses', id, patch)))
+      return reply.code(404).send({ error: 'not_found' });
+    await repo.upsertTranslations('course_translations', 'course_id', id, rows);
+    await repo.audit(actor(req), 'update', 'course', id, { fields: Object.keys(body) });
+    return { ok: true };
+  });
+
+  app.delete('/v1/admin/courses/:id', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    // Courses are archived, never hard-deleted, to protect progress and certificates.
+    if (!(await repo.update('courses', id, { status: 'archived' }))) {
+      return reply.code(404).send({ error: 'not_found' });
+    }
+    await repo.audit(actor(req), 'archive', 'course', id);
+    return { ok: true };
+  });
+
+  app.post('/v1/admin/courses/:id/modules', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const body = parse(moduleInput, req.body);
+    const position = await repo.nextPosition('modules', 'course_id', id);
+    const created = await repo.insert('modules', { course_id: id, position, status: body.status });
+    await repo.upsertTranslations(
+      'module_translations',
+      'module_id',
+      created.id,
+      simpleRows(body.translations),
+    );
+    await repo.audit(actor(req), 'create', 'module', created.id, { course_id: id });
+    return reply.code(201).send(created);
+  });
+
+  app.patch('/v1/admin/modules/:id', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const body = parse(modulePatch, req.body);
+    const { translations, ...patch } = body;
+    if (!(await repo.update('modules', id, patch)))
+      return reply.code(404).send({ error: 'not_found' });
+    await repo.upsertTranslations(
+      'module_translations',
+      'module_id',
+      id,
+      simpleRows(translations ?? {}),
+    );
+    await repo.audit(actor(req), 'update', 'module', id);
+    return { ok: true };
+  });
+
+  app.delete('/v1/admin/modules/:id', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    if (!(await repo.remove('modules', id))) return reply.code(404).send({ error: 'not_found' });
+    await repo.audit(actor(req), 'delete', 'module', id);
+    return { ok: true };
+  });
+
+  app.put('/v1/admin/courses/:id/modules/order', manage, async (req) => {
+    const { id } = parse(idParam, req.params);
+    const { ids } = parse(reorderInput, req.body);
+    await repo.reorder('modules', id, ids);
+    await repo.audit(actor(req), 'reorder', 'course_modules', id);
+    return { ok: true };
+  });
+
+  app.post('/v1/admin/modules/:id/lessons', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const body = parse(lessonInput, req.body);
+    const rows = lessonRows(body.translations);
+    if (body.status === 'published' && !primaryReadyForPublish(merged([], rows))) {
+      throw new HttpError(422, 'primary_locale_required');
+    }
+    const position = await repo.nextPosition('lessons', 'module_id', id);
+    const { translations: _t, ...lesson } = body;
+    const created = await repo.insert('lessons', { ...lesson, module_id: id, position });
+    await repo.upsertTranslations('lesson_translations', 'lesson_id', created.id, rows);
+    await repo.audit(actor(req), 'create', 'lesson', created.id, { module_id: id });
+    return reply.code(201).send(created);
+  });
+
+  app.patch('/v1/admin/lessons/:id', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const body = parse(lessonPatch, req.body);
+    const rows = lessonRows(body.translations ?? {});
+    if (body.status === 'published') {
+      const existing = await repo.translationsOf('lesson_translations', 'lesson_id', id);
+      if (!primaryReadyForPublish(merged(existing, rows))) {
+        throw new HttpError(422, 'primary_locale_required');
+      }
+    }
+    const { translations: _t, ...patch } = body;
+    if (!(await repo.update('lessons', id, patch)))
+      return reply.code(404).send({ error: 'not_found' });
+    await repo.upsertTranslations('lesson_translations', 'lesson_id', id, rows);
+    await repo.audit(actor(req), 'update', 'lesson', id, { fields: Object.keys(body) });
+    return { ok: true };
+  });
+
+  app.post('/v1/admin/lessons/:id/duplicate', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const moduleId = await repo.parentOf('lessons', id);
+    if (!moduleId) return reply.code(404).send({ error: 'not_found' });
+    const tree = (await repo.translationsOf('lesson_translations', 'lesson_id', id)).map((t) => {
+      const {
+        lesson_id: _l,
+        updated_at: _u,
+        ...rest
+      } = t as TranslationRow & {
+        lesson_id?: string;
+        updated_at?: string;
+      };
+      return { ...rest, status: 'draft', title: `${rest.title} (cópia)`.slice(0, 200) };
+    });
+    const position = await repo.nextPosition('lessons', 'module_id', moduleId);
+    const created = await repo.insert('lessons', {
+      module_id: moduleId,
+      position,
+      status: 'draft',
+    });
+    await repo.upsertTranslations('lesson_translations', 'lesson_id', created.id, tree);
+    await repo.audit(actor(req), 'duplicate', 'lesson', created.id, { from: id });
+    return reply.code(201).send(created);
+  });
+
+  app.delete('/v1/admin/lessons/:id', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    if (!(await repo.remove('lessons', id))) return reply.code(404).send({ error: 'not_found' });
+    await repo.audit(actor(req), 'delete', 'lesson', id);
+    return { ok: true };
+  });
+
+  app.put('/v1/admin/modules/:id/lessons/order', manage, async (req) => {
+    const { id } = parse(idParam, req.params);
+    const { ids } = parse(reorderInput, req.body);
+    await repo.reorder('lessons', id, ids);
+    await repo.audit(actor(req), 'reorder', 'module_lessons', id);
+    return { ok: true };
+  });
+
+  app.get('/v1/me', { preHandler: app.requireUser }, async (req) => ({
+    id: req.user?.id,
+    permissions: req.user ? await repo.permissionsOf(req.user.id) : [],
+  }));
+}

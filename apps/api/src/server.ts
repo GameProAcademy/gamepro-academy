@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import { buildApp } from './app';
 import { loadEnv } from './env';
 import { supabaseVerifier } from './lib/auth';
+import { supabaseAdminRepo } from './modules/admin/repo';
 
 const env = loadEnv();
 
@@ -15,14 +16,11 @@ const app = await buildApp({
   verifyToken: env.SUPABASE_URL
     ? supabaseVerifier(env.SUPABASE_URL)
     : () => Promise.reject(new Error('auth not configured')),
-  isStaff: async (userId) => {
-    if (!admin) return false;
-    const { data, error } = await admin.rpc('user_has_any_role', {
-      p_user_id: userId,
-      p_roles: ['admin', 'instructor', 'editor'],
-    });
-    return !error && data === true;
-  },
+  repo: admin
+    ? supabaseAdminRepo(admin)
+    : new Proxy({} as ReturnType<typeof supabaseAdminRepo>, {
+        get: () => () => Promise.reject(new Error('database not configured')),
+      }),
   checkDatabase: async () => {
     if (!admin) return false;
     const { error } = await admin.from('app_settings').select('key').limit(1);
