@@ -19,7 +19,11 @@ export function CourseCard({ course, percent }: { course: CourseSummary; percent
       to={`/courses/${course.slug}`}
       className="group vgl-lift surface-panel flex flex-col rounded-[var(--radius-card)] border border-line p-4 hover:border-lime-brand/50"
     >
-      <div className="mb-4 flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-slate-panel to-ink">
+      <div
+        className={`mb-4 flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-slate-panel to-ink ${
+          course.cover_path ? 'aspect-[10/13]' : 'aspect-video'
+        }`}
+      >
         {coverUrl(course.cover_path) ? (
           <img
             src={coverUrl(course.cover_path) ?? ''}

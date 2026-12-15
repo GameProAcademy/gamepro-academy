@@ -53,6 +53,8 @@ export interface ObjectStorage {
   presignGet(key: string, filename?: string): Promise<string>;
   head(key: string, length: number): Promise<{ bytes: Uint8Array; size: number } | null>;
   remove(key: string): Promise<void>;
+  /** Whole object (server-side read). Used to serve public covers from the API origin. */
+  get?(key: string): Promise<Uint8Array | null>;
   /** Authenticated request to the bucket; true when credentials and bucket are valid. */
   probe(): Promise<boolean>;
   /** Unsigned GET status (must be 4xx: bucket is private). */
@@ -107,6 +109,12 @@ export function r2Storage(cfg: {
         res.headers.get('content-range')?.split('/')[1] ?? res.headers.get('content-length'),
       );
       return { bytes: new Uint8Array(await res.arrayBuffer()), size: total };
+    },
+    async get(key) {
+      const res = await client.fetch(url(key));
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`r2 get ${res.status}`);
+      return new Uint8Array(await res.arrayBuffer());
     },
     async remove(key) {
       await client.fetch(url(key), { method: 'DELETE' });

@@ -198,6 +198,22 @@ describe('controlled deletion and covers', () => {
       ).statusCode,
     ).toBe(403);
   });
+  it('covers are streamed from the API when storage supports reads (images only, long cache)', async () => {
+    const s = storage();
+    const jpg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 1, 2]);
+    s.get = vi.fn(async (k: string) => (k.includes('0f8fad5b') ? jpg : enc('<html>')));
+    const app = await make({ s });
+    const ok = await app.inject({
+      url: '/v1/public/covers/2026/12/0f8fad5b-d9cb-469f-a165-70867728950e.jpg',
+    });
+    expect(ok.statusCode).toBe(200);
+    expect(ok.headers['content-type']).toBe('image/jpeg');
+    expect(ok.headers['cache-control']).toContain('immutable');
+    const html = await app.inject({
+      url: '/v1/public/covers/2026/12/1f8fad5b-d9cb-469f-a165-70867728950e.jpg',
+    });
+    expect(html.statusCode).toBe(404);
+  });
   it('cover redirect only for cover/ keys', async () => {
     const app = await make();
     const ok = await app.inject({
