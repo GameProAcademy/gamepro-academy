@@ -4,6 +4,20 @@ Atualizado: 2026-12-15 ~10:45 UTC (Missão Mestre 2.0). O estado real prevalece.
 **Fase PRIVADA mantida** (noindex verificado no smoke). DNS, WordPress e recursos do CS2 PRO intocados
 (clone de leitura `24fdf40`, `git status` = 0 alterações).
 
+## LANÇAMENTO PÚBLICO — gamepro.academy (2026-12-15 18:02–18:15 UTC, autorizado pelo dono)
+
+| Item                                       | Estado      | Evidência                                                                                                                                                                                                                 |
+| ------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| hub.gamepro.academy (WordPress) preservado | OK          | 13:53Z: registro próprio `hub` → `gamepro.academy.cdn.hstgr.net` e curinga `*` → mesmo alvo (antes `*` → apex). Virada do apex só às 18:02Z, após o TTL de 4 h do curinga antigo; hub continua abrindo "Access – GamePro" |
+| Apex `gamepro.academy`                     | NO AR       | CNAME → `gamepro-academy.pages.dev` (proxied); domínio do Pages `active` às 18:08:16Z (validação HTTP, certificado Google)                                                                                                |
+| `www.gamepro.academy`                      | redireciona | CNAME → pages.dev (proxied) + regra de redirecionamento 301 → `https://gamepro.academy` (preserva caminho e query)                                                                                                        |
+| E-mail do domínio                          | intacto     | MX/SPF/DKIM/DMARC da Hostinger não alterados                                                                                                                                                                              |
+| Indexação                                  | pública     | `_headers`: noindex só em `*.pages.dev`; smoke CI #44 (b9f6e23): `gamepro.academy 200` sem noindex, pages.dev com noindex                                                                                                 |
+| Supabase Auth                              | OK          | `site_url=https://gamepro.academy`; redirects incluem apex e www; templates reaplicados de `b9f6e23` com logo em `https://gamepro.academy/email/…-v2.png`; recuperação de teste 18:09:10Z (`/recover` 200)                |
+| API / R2                                   | OK          | `CORS_ORIGINS` e CORS do bucket incluem apex e www                                                                                                                                                                        |
+| Acesso                                     | aberto      | `app_settings.access_mode = 'open'`                                                                                                                                                                                       |
+| Catálogo                                   | **vazio**   | 0 cursos publicados (1 arquivado); migração do WordPress pendente                                                                                                                                                         |
+
 ## Rodada 2026-12-15 ~11:30 UTC (pedido do dono: logo do e-mail, Fase 3, item F, links legais)
 
 | Item                         | Estado                | Evidência                                                                                                                                                                                                                                                                                                                                                                                                        |
