@@ -6,6 +6,8 @@ import type { Env } from './env';
 import { bearerToken, type AuthUser, type TokenVerifier } from './lib/auth';
 import { adminRoutes } from './modules/admin/routes';
 import type { AdminRepo } from './modules/admin/repo';
+import { fileRoutes, type FilesRepo } from './modules/files/routes';
+import type { ObjectStorage } from './modules/files/storage';
 import { videoRoutes } from './modules/videos/routes';
 
 declare module 'fastify' {
@@ -22,6 +24,8 @@ export interface AppDeps {
   env: Env;
   verifyToken: TokenVerifier;
   repo: AdminRepo;
+  storage?: ObjectStorage | null;
+  files?: FilesRepo;
   checkDatabase: () => Promise<boolean>;
 }
 
@@ -67,5 +71,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   videoRoutes(app);
   adminRoutes(app, deps.repo);
+  fileRoutes(
+    app,
+    deps.storage ?? null,
+    deps.files ?? {
+      canManage: (userId) => deps.repo.hasPermission(userId, 'courses.manage'),
+      lessonPdfFor: async () => null,
+    },
+  );
   return app;
 }

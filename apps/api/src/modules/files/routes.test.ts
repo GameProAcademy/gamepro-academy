@@ -1,0 +1,168 @@
+import { describe, expect, it, vi } from 'vitest';
+import { buildApp } from '../../app';
+import { loadEnv } from '../../env';
+import { fakeRepo } from '../../test-utils';
+import type { FilesRepo } from './routes';
+import { KEY_PATTERN, newObjectKey, sniffMime, type ObjectStorage } from './storage';
+
+const enc = (s: string) => new TextEncoder().encode(s);
+
+function storage(
+  bytes = enc('%PDF-1.7 xxxx'),
+  size = 100,
+): ObjectStorage & Record<string, ReturnType<typeof vi.fn>> {
+  return {
+    presignPut: vi.fn(async (k: string) => `https://r2.test/${k}?sig`),
+    presignGet: vi.fn(async (k: string) => `https://r2.test/${k}?get`),
+    head: vi.fn(async () => ({ bytes, size })),
+    remove: vi.fn(async () => undefined),
+  };
+}
+
+async function make(
+  opts: { staff?: boolean; pdfKey?: string | null; s?: ObjectStorage | null } = {},
+) {
+  const files: FilesRepo = {
+    canManage: async () => opts.staff ?? false,
+    lessonPdfFor: async () => (opts.pdfKey === undefined ? null : opts.pdfKey),
+  };
+  return buildApp({
+    env: loadEnv({ NODE_ENV: 'test' }),
+    verifyToken: async (t) => {
+      if (t === 'good') return { id: 'u1' };
+      throw new Error('bad');
+    },
+    repo: fakeRepo(),
+    storage: opts.s === undefined ? storage() : opts.s,
+    files,
+    checkDatabase: async () => true,
+  });
+}
+const auth = { authorization: 'Bearer good' };
+
+describe('storage helpers', () => {
+  it('keys are server-generated and match the strict pattern', () => {
+    const k = newObjectKey('pdf', 'application/pdf');
+    expect(k).toMatch(KEY_PATTERN);
+    expect(KEY_PATTERN.test('pdf/2026/12/../../secret.pdf')).toBe(false);
+  });
+  it('sniffs real signatures', () => {
+    expect(sniffMime(enc('%PDF-1.4'))).toBe('application/pdf');
+    expect(sniffMime(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toBe('image/png');
+    expect(sniffMime(enc('<svg onload=alert(1)>'))).toBeNull();
+  });
+});
+
+describe('uploads', () => {
+  it('403 for non-staff, 401 anonymous', async () => {
+    const app = await make();
+    expect(
+      (await app.inject({ method: 'POST', url: '/v1/admin/uploads', payload: {} })).statusCode,
+    ).toBe(401);
+    const r = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/uploads',
+      headers: auth,
+      payload: { kind: 'pdf', contentType: 'application/pdf', size: 10 },
+    });
+    expect(r.statusCode).toBe(403);
+  });
+  it('rejects wrong type and oversize', async () => {
+    const app = await make({ staff: true });
+    const t = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/uploads',
+      headers: auth,
+      payload: { kind: 'pdf', contentType: 'text/html', size: 10 },
+    });
+    expect(t.statusCode).toBe(415);
+    const s = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/uploads',
+      headers: auth,
+      payload: { kind: 'cover', contentType: 'image/png', size: 50 * 1024 * 1024 },
+    });
+    expect(s.statusCode).toBe(413);
+  });
+  it('returns presigned PUT with server key', async () => {
+    const app = await make({ staff: true });
+    const r = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/uploads',
+      headers: auth,
+      payload: { kind: 'pdf', contentType: 'application/pdf', size: 1000 },
+    });
+    expect(r.statusCode).toBe(200);
+    expect(r.json().key).toMatch(KEY_PATTERN);
+  });
+  it('confirm deletes objects whose bytes do not match (disguised upload)', async () => {
+    const s = storage(enc('<html><script>'), 50);
+    const app = await make({ staff: true, s });
+    const key = newObjectKey('pdf', 'application/pdf');
+    const r = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/uploads/confirm',
+      headers: auth,
+      payload: { key, kind: 'pdf' },
+    });
+    expect(r.statusCode).toBe(422);
+    expect(s.remove).toHaveBeenCalledWith(key);
+  });
+  it('confirm rejects kind/key mismatch and traversal', async () => {
+    const app = await make({ staff: true });
+    const key = newObjectKey('cover', 'image/png');
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/v1/admin/uploads/confirm',
+          headers: auth,
+          payload: { key, kind: 'pdf' },
+        })
+      ).statusCode,
+    ).toBe(400);
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/v1/admin/uploads/confirm',
+          headers: auth,
+          payload: { key: '../x.pdf', kind: 'pdf' },
+        })
+      ).statusCode,
+    ).toBe(400);
+  });
+  it('503 when storage is not configured', async () => {
+    const app = await make({ staff: true, s: null });
+    const r = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/uploads',
+      headers: auth,
+      payload: { kind: 'pdf', contentType: 'application/pdf', size: 10 },
+    });
+    expect(r.statusCode).toBe(503);
+  });
+});
+
+describe('private PDF delivery', () => {
+  const lesson = '11111111-1111-4111-8111-111111111111';
+  it('404 when not enrolled / not published (no existence leak)', async () => {
+    const app = await make({ pdfKey: null });
+    const r = await app.inject({ url: `/v1/lessons/${lesson}/pdf?locale=pt-BR`, headers: auth });
+    expect(r.statusCode).toBe(404);
+  });
+  it('signed short-lived URL for enrolled user', async () => {
+    const key = newObjectKey('pdf', 'application/pdf');
+    const app = await make({ pdfKey: key });
+    const r = await app.inject({ url: `/v1/lessons/${lesson}/pdf?locale=fr`, headers: auth });
+    expect(r.statusCode).toBe(200);
+    expect(r.json().expiresIn).toBe(120);
+  });
+  it('rejects invalid locale and anonymous', async () => {
+    const app = await make({ pdfKey: 'x' });
+    expect(
+      (await app.inject({ url: `/v1/lessons/${lesson}/pdf?locale=de`, headers: auth })).statusCode,
+    ).toBe(400);
+    expect((await app.inject({ url: `/v1/lessons/${lesson}/pdf?locale=fr` })).statusCode).toBe(401);
+  });
+});

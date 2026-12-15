@@ -94,9 +94,11 @@ export function adminRoutes(app: FastifyInstance, repo: AdminRepo): void {
     const pg = err as { code?: string };
     if (pg.code === '23505') return reply.code(409).send({ error: 'conflict' });
     if (pg.code === '22023') return reply.code(400).send({ error: 'invalid_input' });
-    if ((err as { statusCode?: number }).statusCode === 429) {
-      return reply.code(429).send({ error: 'rate_limited' });
-    }
+    const status = (err as { statusCode?: number }).statusCode;
+    if (status === 429) return reply.code(429).send({ error: 'rate_limited' });
+    if (status === 503) return reply.code(503).send({ error: (err as Error).message });
+    if (status && status >= 400 && status < 500)
+      return reply.code(status).send({ error: 'bad_request' });
     app.log.error({ err }, 'unhandled');
     return reply.code(500).send({ error: 'internal' });
   });
