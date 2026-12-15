@@ -11,7 +11,8 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "pnpm -r run typecheck && tsc --noEmit -p e2e/tsconfig.json",
     "test": "pnpm -r run test",
-    "build": "pnpm -r run build"
+    "build": "pnpm -r run build",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm audit --prod --audit-level high && pnpm build"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
