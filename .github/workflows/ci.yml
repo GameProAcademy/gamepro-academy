@@ -1,16 +1,36 @@
 name: CI
 
+# Single gated pipeline: quality → secrets scan → E2E (local build) → deploy (Pages) → post-deploy smoke.
+# Cloudflare Pages automatic deployments are DISABLED; this workflow is the only publisher.
+# Railway "Wait for CI" waits for these check suites before deploying the API.
+
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: 'Força a falha de um gate (prova de que o deploy é bloqueado)'
+        type: boolean
+        default: false
+      deploy:
+        description: 'Publicar na Cloudflare Pages se todos os gates passarem'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Public client configuration (not secrets): Supabase URL + publishable key + API URL.
+  VITE_SUPABASE_URL: https://yojkjzrcjmhrzqsfpkwp.supabase.co
+  VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_Tgf3x5jzuwLuJ-sw72TIIw_uTJ8UGCJ
+  VITE_API_URL: https://academy-api-production-cf432d8f.up.railway.app
 
 jobs:
   quality:
@@ -24,12 +44,22 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Simulated failure (manual proof only)
+        if: ${{ inputs.simulate_failure == true }}
+        run: |
+          echo "::error::Falha simulada solicitada via workflow_dispatch — o deploy deve ser bloqueado."
+          exit 1
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm audit --prod --audit-level high
       - run: pnpm build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+          retention-days: 7
 
   secrets:
     runs-on: ubuntu-latest
@@ -40,3 +70,120 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+  e2e:
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: apps/web/dist
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: E2E against the exact build that would be deployed
+        run: pnpm exec playwright test
+        env:
+          E2E_LOCAL: '1'
+          E2E_BASE_URL: http://localhost:4173
+          E2E_STUDENT_EMAIL: ${{ secrets.E2E_STUDENT_EMAIL }}
+          E2E_STUDENT_PASSWORD: ${{ secrets.E2E_STUDENT_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 14
+
+  deploy:
+    needs: [quality, secrets, e2e]
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy == true && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    environment: production
+    # One production deploy at a time; queued runs wait instead of overlapping.
+    concurrency:
+      group: pages-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      deployments: write
+    outputs:
+      deployed: ${{ steps.publish.outputs.deployed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Refuse to deploy a commit that is no longer the tip of main
+        id: fresh
+        run: |
+          git fetch origin main --quiet
+          tip=$(git rev-parse origin/main)
+          if [ "$tip" != "$GITHUB_SHA" ]; then
+            echo "::warning::$GITHUB_SHA não é mais o topo de main ($tip). Deploy ignorado para não sobrescrever um commit mais novo."
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Check Cloudflare credentials are configured
+        id: creds
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          HAS_PROJECT: ${{ secrets.CLOUDFLARE_PAGES_PROJECT_NAME != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ] && [ "$HAS_ACCOUNT" = "true" ] && [ "$HAS_PROJECT" = "true" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Secrets da Cloudflare ausentes — NADA FOI PUBLICADO."
+            echo "### ⚠️ Não publicado: secrets CLOUDFLARE_* ausentes" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.creds.outputs.ok == 'true' && steps.fresh.outputs.stale != 'true'
+        with:
+          name: web-dist
+          path: apps/web/dist
+      - name: Deploy to Cloudflare Pages (production branch)
+        if: steps.creds.outputs.ok == 'true' && steps.fresh.outputs.stale != 'true'
+        uses: cloudflare/wrangler-action@v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: '4'
+          command: >-
+            pages deploy apps/web/dist
+            --project-name=${{ secrets.CLOUDFLARE_PAGES_PROJECT_NAME }}
+            --branch=main
+            --commit-hash=${{ github.sha }}
+            --commit-dirty=false
+      - name: Record result
+        id: publish
+        if: always()
+        run: |
+          if [ "${{ steps.creds.outputs.ok }}" = "true" ] && [ "${{ steps.fresh.outputs.stale }}" != "true" ]; then
+            echo "deployed=true" >> "$GITHUB_OUTPUT"
+            echo "### ✅ Publicado na Pages: commit \`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "deployed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  smoke:
+    needs: deploy
+    if: needs.deploy.outputs.deployed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Production smoke (frontend + API)
+        run: |
+          set -e
+          sleep 20
+          curl -fsS -o /dev/null -w "pages %{http_code}\n" https://gamepro-academy.pages.dev/
+          curl -fsSI https://gamepro-academy.pages.dev/ | grep -i "x-robots-tag: noindex"
+          curl -fsS https://academy-api-production-cf432d8f.up.railway.app/health
+          curl -fsS https://academy-api-production-cf432d8f.up.railway.app/ready

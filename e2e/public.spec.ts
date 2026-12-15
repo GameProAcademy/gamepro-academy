@@ -10,10 +10,15 @@ const LOCALES = [
   ['Português (Portugal)', 'pt-PT', 'Aprenda CS2 com quem joga ao nível'],
 ] as const;
 
+const LOCAL = process.env.E2E_LOCAL === '1';
+
 test('home renders and is not indexable during private phase', async ({ page }) => {
   const res = await page.goto('/');
-  expect(res?.headers()['x-robots-tag']).toContain('noindex');
-  expect(res?.headers()['x-frame-options']).toBe('DENY');
+  // Security headers come from Cloudflare Pages `_headers`; the local preview server does not apply them.
+  if (!LOCAL) {
+    expect(res?.headers()['x-robots-tag']).toContain('noindex');
+    expect(res?.headers()['x-frame-options']).toBe('DENY');
+  }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
