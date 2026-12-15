@@ -60,6 +60,25 @@ const app = await buildApp({
       if (c.error || l.error) return true; // fail closed
       return (c.count ?? 0) + (l.count ?? 0) > 0;
     },
+    wpCoverJobs: async () => {
+      if (!admin) return [];
+      const { data, error } = await admin
+        .from('courses')
+        .select('id, source_cover_url')
+        .eq('source_system', 'wp-tutor')
+        .is('cover_path', null)
+        .not('source_cover_url', 'is', null);
+      if (error) throw error;
+      return (data ?? []).map((r) => ({
+        id: (r as { id: string }).id,
+        url: (r as { source_cover_url: string }).source_cover_url,
+      }));
+    },
+    setCoverPath: async (courseId, key) => {
+      if (!admin) return;
+      const { error } = await admin.from('courses').update({ cover_path: key }).eq('id', courseId);
+      if (error) throw error;
+    },
     lessonPdfFor: async (userId, lessonId, locale) => {
       if (!admin) return null;
       const { data: tr } = await admin

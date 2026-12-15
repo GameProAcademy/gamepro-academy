@@ -233,3 +233,52 @@ describe('private PDF delivery', () => {
     expect((await app.inject({ url: `/v1/lessons/${lesson}/pdf?locale=fr` })).statusCode).toBe(401);
   });
 });
+
+describe('WordPress cover import (migration helper)', () => {
+  it('only accepts https images under hub.gamepro.academy/wp-content/uploads', async () => {
+    const { isAllowedWpCoverUrl } = await import('./routes');
+    expect(
+      isAllowedWpCoverUrl(
+        'https://hub.gamepro.academy/wp-content/uploads/2026/03/capa-curso-1.jpg',
+      ),
+    ).toBe(true);
+    for (const bad of [
+      'http://hub.gamepro.academy/wp-content/uploads/a.jpg',
+      'https://hub.gamepro.academy.evil.com/wp-content/uploads/a.jpg',
+      'https://hub.gamepro.academy/wp-admin/a.jpg',
+      'https://hub.gamepro.academy/wp-content/uploads/../../wp-config.php',
+      'https://hub.gamepro.academy:8443/wp-content/uploads/a.jpg',
+      'https://user:pw@hub.gamepro.academy/wp-content/uploads/a.jpg',
+      'https://hub.gamepro.academy/wp-content/uploads/a.svg',
+      'https://169.254.169.254/wp-content/uploads/a.jpg',
+    ]) {
+      expect(isAllowedWpCoverUrl(bad), bad).toBe(false);
+    }
+  });
+
+  it('rejects redirects, non-images and oversize bodies before storing anything', async () => {
+    const { fetchWpCover } = await import('./routes');
+    const url = 'https://hub.gamepro.academy/wp-content/uploads/2026/03/capa.jpg';
+    const redirect = (async () =>
+      new Response(null, {
+        status: 302,
+        headers: { location: 'http://10.0.0.1/' },
+      })) as unknown as typeof fetch;
+    expect(await fetchWpCover(url, redirect)).toEqual({ error: 'http_302' });
+    const html = (async () =>
+      new Response('<html>nope</html>', { status: 200 })) as unknown as typeof fetch;
+    expect(await fetchWpCover(url, html)).toEqual({ error: 'not_an_image' });
+    const big = (async () =>
+      new Response(new Uint8Array(10), {
+        status: 200,
+        headers: { 'content-length': String(50 * 1024 * 1024) },
+      })) as unknown as typeof fetch;
+    expect(await fetchWpCover(url, big)).toEqual({ error: 'too_large' });
+    const jpg = (async () =>
+      new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]), {
+        status: 200,
+      })) as unknown as typeof fetch;
+    const ok = await fetchWpCover(url, jpg);
+    expect('contentType' in ok && ok.contentType).toBe('image/jpeg');
+  });
+});

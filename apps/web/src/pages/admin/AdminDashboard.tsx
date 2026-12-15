@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, PageHeader, Spinner, StatTile } from '../../components/ui';
 import { HUD, weaponIcon } from '../../lib/cs2/assets';
 import { api } from '../../lib/api';
@@ -41,6 +41,7 @@ export function AdminDashboard() {
         Dados lidos do banco em tempo real; nenhuma métrica é estimada.
       </p>
       <StorageSelftest />
+      <WpCoverImport />
     </div>
   );
 }
@@ -84,6 +85,55 @@ function StorageSelftest() {
             {JSON.stringify(run.data.steps, null, 2)}
           </pre>
         </div>
+      )}
+    </Card>
+  );
+}
+
+/** Migration helper: copies the original WordPress covers of migrated courses into R2 (idempotent). */
+function WpCoverImport() {
+  const qc = useQueryClient();
+  const run = useMutation({
+    mutationFn: () =>
+      api<{
+        total: number;
+        imported: number;
+        results: { id: string; ok: boolean; error?: string }[];
+      }>('/v1/admin/import/wp-covers', { method: 'POST' }),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['catalog'] }),
+  });
+  return (
+    <Card className="mt-6" data-wp-covers>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display font-bold uppercase tracking-tight">Capas do WordPress</h2>
+          <p className="text-xs text-muted-fg">
+            Copia para o armazenamento da Academy as capas originais dos cursos migrados que ainda
+            estão sem capa. Pode ser executado de novo sem duplicar.
+          </p>
+        </div>
+        <Button variant="outline" disabled={run.isPending} onClick={() => run.mutate()}>
+          {run.isPending ? 'Importando…' : 'Importar capas'}
+        </Button>
+      </div>
+      {run.isError && (
+        <p role="alert" className="mt-3 text-sm text-danger">
+          Falha ao importar as capas.
+        </p>
+      )}
+      {run.data && (
+        <p role="status" className="mt-3 text-sm">
+          <span className="font-semibold text-lime-brand">
+            {run.data.imported} de {run.data.total} capas importadas.
+          </span>
+          {run.data.results
+            .filter((r) => !r.ok)
+            .map((r) => (
+              <span key={r.id} className="block text-xs text-danger">
+                {r.id}: {r.error}
+              </span>
+            ))}
+        </p>
       )}
     </Card>
   );

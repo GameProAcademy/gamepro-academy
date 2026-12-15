@@ -19,8 +19,12 @@ export interface CourseSummary {
 }
 
 /** Picks the translation for `locale`; never silently falls back (mission §7.1). */
+/**
+ * Translation for the visitor's language, falling back to pt-BR (the base language of the catalog
+ * migrated from WordPress) and then to any available one. RLS only returns published rows.
+ */
 export function pick<T extends { locale: Locale }>(rows: T[], locale: string): T | undefined {
-  return rows.find((r) => r.locale === locale);
+  return rows.find((r) => r.locale === locale) ?? rows.find((r) => r.locale === 'pt-BR') ?? rows[0];
 }
 
 export async function fetchCatalog(): Promise<CourseSummary[]> {

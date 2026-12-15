@@ -17,6 +17,48 @@ export interface FilesRepo {
   isReferenced(key: string): Promise<boolean>;
   /** Returns the PDF key only if the lesson+translation are published and the user is enrolled. */
   lessonPdfFor(userId: string, lessonId: string, locale: string): Promise<string | null>;
+  /** WordPress-migrated courses still without a cover (id + original image URL). */
+  wpCoverJobs?(): Promise<{ id: string; url: string }[]>;
+  setCoverPath?(courseId: string, key: string): Promise<void>;
+}
+
+/**
+ * Only the old WordPress uploads folder is accepted as a cover source (no SSRF: fixed https host,
+ * fixed path prefix, no redirects, size and real-signature checks before anything is stored).
+ */
+export function isAllowedWpCoverUrl(raw: string): boolean {
+  try {
+    const u = new URL(raw);
+    return (
+      u.protocol === 'https:' &&
+      u.hostname === 'hub.gamepro.academy' &&
+      u.port === '' &&
+      u.username === '' &&
+      u.password === '' &&
+      u.pathname.startsWith('/wp-content/uploads/') &&
+      !u.pathname.includes('..') &&
+      /\.(jpe?g|png|webp|avif)$/i.test(u.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchWpCover(
+  raw: string,
+  fetcher: typeof fetch = fetch,
+): Promise<{ bytes: Uint8Array; contentType: string } | { error: string }> {
+  if (!isAllowedWpCoverUrl(raw)) return { error: 'url_not_allowed' };
+  const res = await fetcher(raw, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
+  if (res.status !== 200) return { error: `http_${res.status}` };
+  const declared = Number(res.headers.get('content-length') ?? '0');
+  if (declared > UPLOAD_KINDS.cover.max) return { error: 'too_large' };
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.byteLength > UPLOAD_KINDS.cover.max) return { error: 'too_large' };
+  const real = sniffMime(bytes);
+  if (!real || !(UPLOAD_KINDS.cover.types as readonly string[]).includes(real))
+    return { error: 'not_an_image' };
+  return { bytes, contentType: real };
 }
 
 const uploadInput = z.object({
@@ -50,6 +92,51 @@ export function fileRoutes(
     const key = newObjectKey(body.data.kind, body.data.contentType);
     const url = await s.presignPut(key, body.data.contentType, body.data.size);
     return { key, url, expiresIn: 300 };
+  });
+
+  /**
+   * One-shot migration helper: copies the original WordPress cover of every migrated course that
+   * has none yet into the private bucket. Idempotent (courses that already have a cover are skipped).
+   */
+  app.post('/v1/admin/import/wp-covers', { preHandler: app.requireUser }, async (req, reply) => {
+    if (!req.user || !(await repo.canManage(req.user.id)))
+      return reply.code(403).send({ error: 'forbidden' });
+    if (!repo.wpCoverJobs || !repo.setCoverPath)
+      return reply.code(501).send({ error: 'unavailable' });
+    const s = ready();
+    const jobs = await repo.wpCoverJobs();
+    const results: { id: string; ok: boolean; error?: string }[] = [];
+    for (const job of jobs) {
+      try {
+        const got = await fetchWpCover(job.url);
+        if ('error' in got) {
+          results.push({ id: job.id, ok: false, error: got.error });
+          continue;
+        }
+        const key = newObjectKey('cover', got.contentType);
+        const put = await fetch(await s.presignPut(key, got.contentType, got.bytes.byteLength), {
+          method: 'PUT',
+          headers: {
+            'content-type': got.contentType,
+            'content-length': String(got.bytes.byteLength),
+          },
+          body: got.bytes,
+        });
+        if (!put.ok) {
+          results.push({ id: job.id, ok: false, error: `r2_${put.status}` });
+          continue;
+        }
+        await repo.setCoverPath(job.id, key);
+        results.push({ id: job.id, ok: true });
+      } catch (e) {
+        results.push({ id: job.id, ok: false, error: e instanceof Error ? e.name : 'error' });
+      }
+    }
+    req.log.info(
+      { imported: results.filter((r) => r.ok).length, total: results.length },
+      'wp covers',
+    );
+    return { total: results.length, imported: results.filter((r) => r.ok).length, results };
   });
 
   /** After the browser PUT: verify real signature and size; delete the object if it lies. */
