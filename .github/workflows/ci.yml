@@ -145,6 +145,14 @@ jobs:
             echo "::warning::Secrets da Cloudflare ausentes — NADA FOI PUBLICADO."
             echo "### ⚠️ Não publicado: secrets CLOUDFLARE_* ausentes" >> "$GITHUB_STEP_SUMMARY"
           fi
+      # wrangler-action detects pnpm from the lockfile and installs Wrangler with it (run 49517071707 failed
+      # with "Unable to locate executable file: pnpm" because this job had no pnpm/Node setup).
+      - uses: pnpm/action-setup@v4
+        if: steps.creds.outputs.ok == 'true' && steps.fresh.outputs.stale != 'true'
+      - uses: actions/setup-node@v4
+        if: steps.creds.outputs.ok == 'true' && steps.fresh.outputs.stale != 'true'
+        with:
+          node-version: 22
       - uses: actions/download-artifact@v4
         if: steps.creds.outputs.ok == 'true' && steps.fresh.outputs.stale != 'true'
         with:
