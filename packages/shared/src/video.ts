@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** Public player id configured in GamePro's Dailymotion account (not a secret). */
+export const DAILYMOTION_PLAYER_ID = 'xppp6';
+
 export const VIDEO_PROVIDERS = ['dailymotion', 'youtube', 'vimeo', 'bunny'] as const;
 export type VideoProvider = (typeof VIDEO_PROVIDERS)[number];
 
@@ -99,12 +102,10 @@ export function parseVideoUrl(provider: VideoProvider, input: string): ParsedVid
 export function embedUrl(video: ParsedVideo, opts: { lang?: string } = {}): string {
   switch (video.provider) {
     case 'dailymotion': {
-      const u = new URL(`https://www.dailymotion.com/embed/video/${video.videoId}`);
-      u.searchParams.set('autoplay', '0');
-      u.searchParams.set('queue-enable', 'false');
-      u.searchParams.set('sharing-enable', 'false');
-      u.searchParams.set('ui-start-screen-info', 'false');
-      if (opts.lang) u.searchParams.set('subtitles-default', opts.lang.slice(0, 2));
+      // GamePro's own Dailymotion player (same one hub.gamepro.academy embeds). Private videos
+      // (k… ids) are refused (403) by the generic player, so the owner's player id is required.
+      const u = new URL(`https://geo.dailymotion.com/player/${DAILYMOTION_PLAYER_ID}.html`);
+      u.searchParams.set('video', video.videoId);
       return u.toString();
     }
     case 'youtube': {

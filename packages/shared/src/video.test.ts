@@ -54,9 +54,11 @@ describe('parseVideoUrl', () => {
     expect(parseVideoUrl('vimeo', 'https://youtu.be/dQw4w9WgXcQ')).toBeNull();
   });
 
-  it('builds embed URLs with autoplay off', () => {
-    const url = embedUrl({ provider: 'dailymotion', videoId: 'x8abc12' }, { lang: 'pt-BR' });
-    expect(url).toContain('/embed/video/x8abc12');
-    expect(url).toContain('autoplay=0');
+  it('embeds Dailymotion through the GamePro player (private k… ids need it)', () => {
+    const url = embedUrl(
+      { provider: 'dailymotion', videoId: 'k6AwTcEFxi1JIvLyROC' },
+      { lang: 'pt-BR' },
+    );
+    expect(url).toBe('https://geo.dailymotion.com/player/xppp6.html?video=k6AwTcEFxi1JIvLyROC');
   });
 });
