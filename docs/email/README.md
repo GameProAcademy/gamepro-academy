@@ -46,6 +46,7 @@ de e-mail dependem de confirmação do dono** (não há acesso à caixa). Logo p
 `https://gamepro-academy.pages.dev/email/gamepro-logo.png` (659×142). **Substituído em 2026-12-15 11:xxZ** pelo lockup do app (o dono apontou que o logo não era idêntico ao do app).
 
 ## Correção do logo (2026-12-15 ~11:55 UTC, pedido do dono)
+
 O dono recebeu o e-mail com o lockup de símbolo e apontou que o logo do app é a **imagem do logo GamePro
 (`apps/web/public/gamepro-logo.png`) com "ACADEMY" ao lado em verde lima**. `components/Brand.tsx` voltou a esse
 lockup (cabeçalho, telas de auth) e o PNG do e-mail foi renderizado de novo a partir dele (684×120 @3x, exibido 228×40).
