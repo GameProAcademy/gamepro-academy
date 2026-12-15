@@ -5,7 +5,14 @@ import { CheckCircle2, PlayCircle } from 'lucide-react';
 import { Button, Card, Spinner } from '../components/ui';
 import { Flag } from '../components/LanguageSelector';
 import { useAuth } from '../lib/auth';
-import { fetchCourseTree, fetchProgress, flatLessons, pick, startCourse } from '../lib/catalog';
+import {
+  fetchCourseTree,
+  fetchMyAccess,
+  fetchProgress,
+  flatLessons,
+  pick,
+  startCourse,
+} from '../lib/catalog';
 
 export function CoursePage() {
   const { slug = '' } = useParams();
@@ -21,6 +28,11 @@ export function CoursePage() {
     queryKey: ['progress', tree.data?.id, session?.user.id],
     queryFn: () => fetchProgress(tree.data?.id ?? '', lessonIds),
     enabled: Boolean(session && tree.data),
+  });
+  const access = useQuery({
+    queryKey: ['my-access', session?.user.id],
+    queryFn: fetchMyAccess,
+    enabled: Boolean(session && emailVerified),
   });
   const start = useMutation({
     mutationFn: async () => {
@@ -110,6 +122,11 @@ export function CoursePage() {
             </>
           ) : !emailVerified ? (
             <p className="text-sm text-amber-300">{t('verify_email_needed')}</p>
+          ) : access.data === 'waitlist' ? (
+            <div role="status">
+              <p className="font-semibold text-lime-brand">{t('private_beta_title')}</p>
+              <p className="mt-2 text-sm text-white/70">{t('private_beta_body')}</p>
+            </div>
           ) : (
             <Button
               className="w-full"

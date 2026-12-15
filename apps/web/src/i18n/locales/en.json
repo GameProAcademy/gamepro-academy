@@ -79,5 +79,7 @@
   "not_found": "Page not found.",
   "duration_min": "{{minutes}} min",
   "complementary_text": "Supplementary material",
-  "video_unavailable": "Video unavailable for this lesson."
+  "video_unavailable": "Video unavailable for this lesson.",
+  "private_beta_title": "Early access",
+  "private_beta_body": "GamePro Academy is in a closed phase. Your account is created and you will be notified when access opens."
 }

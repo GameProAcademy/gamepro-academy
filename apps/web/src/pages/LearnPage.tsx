@@ -21,6 +21,7 @@ import {
   fetchProgress,
   flatLessons,
   isCourseComplete,
+  fetchMyAccess,
   pick,
   resolveEntryLesson,
   saveProgress,
@@ -36,9 +37,14 @@ export function LearnPage() {
   const [drawer, setDrawer] = useState(false);
   const [review, setReview] = useState(false);
 
+  const access = useQuery({
+    queryKey: ['my-access', session?.user.id],
+    queryFn: fetchMyAccess,
+    enabled: Boolean(session && emailVerified),
+  });
   const tree = useQuery({
     queryKey: ['learn-tree', slug, session?.user.id],
-    enabled: Boolean(session && emailVerified),
+    enabled: access.data === 'granted',
     queryFn: async () => {
       const base = await fetchCourseTree(slug);
       if (!base) return null;
@@ -75,6 +81,15 @@ export function LearnPage() {
   if (loading) return <Spinner label={t('loading')} />;
   if (!session) return <Navigate to={`/login?next=/learn/${slug}`} replace />;
   if (!emailVerified) return <p className="text-amber-300">{t('verify_email_needed')}</p>;
+  if (access.isLoading) return <Spinner label={t('loading')} />;
+  if (access.data === 'waitlist') {
+    return (
+      <Card className="mx-auto max-w-lg text-center">
+        <h1 className="text-xl font-semibold text-lime-brand">{t('private_beta_title')}</h1>
+        <p className="mt-2 text-white/70">{t('private_beta_body')}</p>
+      </Card>
+    );
+  }
   if (tree.isLoading || progress.isLoading) return <Spinner label={t('loading')} />;
   if (tree.isError) return <p className="text-red-300">{t('error_generic')}</p>;
   if (!tree.data || lessons.length === 0) return <p className="text-white/60">{t('not_found')}</p>;

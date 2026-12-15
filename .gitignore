@@ -9,3 +9,5 @@ coverage
 playwright-report
 test-results
 !apps/web/.env.production
+/playwright-report
+/test-results

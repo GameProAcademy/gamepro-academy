@@ -6,6 +6,7 @@ insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at) v
 insert into public.courses (id, slug, status) values
  ('c0000000-0000-0000-0000-000000000001','curso-pub','published'),
  ('c0000000-0000-0000-0000-000000000002','curso-draft','draft');
+update public.app_settings set value='"open"' where key='access_mode'; -- this suite tests open mode
 create temp table results (test text, pass boolean) on commit drop;
 grant all on results to authenticated;
 set local role authenticated;

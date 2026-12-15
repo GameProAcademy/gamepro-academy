@@ -79,5 +79,7 @@
   "not_found": "Page introuvable.",
   "duration_min": "{{minutes}} min",
   "complementary_text": "Matériel complémentaire",
-  "video_unavailable": "Vidéo indisponible pour cette leçon."
+  "video_unavailable": "Vidéo indisponible pour cette leçon.",
+  "private_beta_title": "Accès anticipé",
+  "private_beta_body": "GamePro Academy est en phase fermée. Votre compte est créé et vous serez prévenu dès l’ouverture de l’accès."
 }
