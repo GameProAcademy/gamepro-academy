@@ -10,6 +10,7 @@ import {
 } from '@gamepro/shared';
 import { Button } from '../../components/ui';
 import { api } from '../../lib/api';
+import { uploadFile, UPLOAD_ERRORS } from '../../lib/uploads';
 import { errorText, input, Labeled, textarea } from './AdminCourseEditor';
 import { LocaleTabs, TR_STATUS_OPTIONS } from './LocaleTabs';
 
@@ -22,6 +23,7 @@ export interface LessonTr {
   transcript: string | null;
   video_provider: VideoProvider | null;
   video_id: string | null;
+  pdf_path: string | null;
 }
 
 export interface AdminLesson {
@@ -42,6 +44,7 @@ interface Draft {
   transcript: string;
   video_provider: VideoProvider;
   video_url: string;
+  pdf_path: string | null;
 }
 
 const PROVIDER_LABEL: Record<VideoProvider, string> = {
@@ -63,6 +66,7 @@ function toDraft(t: LessonTr | undefined): Draft {
       t?.video_provider && t.video_id
         ? embedUrl({ provider: t.video_provider, videoId: t.video_id })
         : '',
+    pdf_path: t?.pdf_path ?? null,
   };
 }
 
@@ -113,6 +117,7 @@ export function LessonEditor({
                 transcript: d.transcript || null,
                 video_provider: d.video_url ? d.video_provider : null,
                 video_url: d.video_url || null,
+                pdf_path: d.pdf_path,
               },
             ],
           ];
@@ -132,6 +137,7 @@ export function LessonEditor({
     onSuccess: onSaved,
   });
 
+  const [pdfMsg, setPdfMsg] = useState('');
   const d = drafts[locale];
   const set = (patch: Partial<Draft>) =>
     setDrafts((s) => ({ ...s, [locale]: { ...s[locale], ...patch } }));
@@ -248,6 +254,41 @@ export function LessonEditor({
                 onChange={(e) => set({ video_url: e.target.value })}
               />
             </Labeled>
+          </div>
+          <div className="rounded-lg border border-white/10 p-3 text-sm">
+            <p className="mb-2 text-white/70">PDF desta aula neste idioma (até 50 MB)</p>
+            {d.pdf_path ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-lime-brand">PDF anexado</span>
+                <Button variant="ghost" onClick={() => set({ pdf_path: null })}>
+                  Remover da aula
+                </Button>
+              </div>
+            ) : (
+              <input
+                type="file"
+                accept="application/pdf"
+                aria-label="Enviar PDF"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  setPdfMsg('Enviando…');
+                  try {
+                    const key = await uploadFile('pdf', file);
+                    set({ pdf_path: key });
+                    setPdfMsg('PDF enviado. Salve a aula para vinculá-lo.');
+                  } catch (err) {
+                    const code = (err as { code?: string }).code ?? '';
+                    setPdfMsg(UPLOAD_ERRORS[code] ?? 'Falha no envio do PDF.');
+                  }
+                }}
+              />
+            )}
+            {pdfMsg && (
+              <p role="status" className="mt-1 text-xs text-white/60">
+                {pdfMsg}
+              </p>
+            )}
           </div>
           <Labeled label="Descrição">
             <textarea

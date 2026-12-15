@@ -81,5 +81,13 @@
   "complementary_text": "Supplementary material",
   "video_unavailable": "Video unavailable for this lesson.",
   "private_beta_title": "Early access",
-  "private_beta_body": "GamePro Academy is in a closed phase. Your account is created and you will be notified when access opens."
+  "private_beta_body": "GamePro Academy is in a closed phase. Your account is created and you will be notified when access opens.",
+  "prev_page": "Previous page",
+  "next_page": "Next page",
+  "page_of": "Page {{page}} of {{total}}",
+  "zoom_in": "Zoom in",
+  "zoom_out": "Zoom out",
+  "fullscreen": "Full screen",
+  "download": "Download",
+  "lesson_material": "PDF material"
 }

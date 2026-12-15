@@ -81,5 +81,13 @@
   "complementary_text": "Material complementar",
   "video_unavailable": "Vídeo indisponível para esta aula.",
   "private_beta_title": "Acesso antecipado",
-  "private_beta_body": "A GamePro Academy está numa fase fechada. A sua conta foi criada e será avisado quando o acesso for libertado."
+  "private_beta_body": "A GamePro Academy está numa fase fechada. A sua conta foi criada e será avisado quando o acesso for libertado.",
+  "prev_page": "Página anterior",
+  "next_page": "Página seguinte",
+  "page_of": "Página {{page}} de {{total}}",
+  "zoom_in": "Aumentar zoom",
+  "zoom_out": "Diminuir zoom",
+  "fullscreen": "Ecrã inteiro",
+  "download": "Transferir",
+  "lesson_material": "Material em PDF"
 }

@@ -12,6 +12,7 @@ export interface CourseSummary {
   slug: string;
   level: 'beginner' | 'intermediate' | 'advanced' | null;
   featured: boolean;
+  cover_path: string | null;
   course_translations: Translated[];
   modules: { id: string; lessons: { id: string; duration_seconds: number | null }[] }[];
 }
@@ -25,7 +26,7 @@ export async function fetchCatalog(): Promise<CourseSummary[]> {
   const { data, error } = await db()
     .from('courses')
     .select(
-      'id, slug, level, featured, position, course_translations(locale, title, description), modules(id, lessons(id, duration_seconds))',
+      'id, slug, level, featured, cover_path, position, course_translations(locale, title, description), modules(id, lessons(id, duration_seconds))',
     )
     .eq('status', 'published')
     .order('position');
@@ -40,6 +41,7 @@ export interface LessonTranslation {
   body_md: string | null;
   video_provider: 'dailymotion' | 'youtube' | 'vimeo' | 'bunny' | null;
   video_id: string | null;
+  pdf_path: string | null;
 }
 
 export interface LessonNode {
@@ -47,6 +49,7 @@ export interface LessonNode {
   position: number;
   required: boolean;
   duration_seconds: number | null;
+  allow_pdf_download: boolean;
   lesson_translations: LessonTranslation[];
 }
 
@@ -65,10 +68,10 @@ export async function fetchCourseTree(slug: string): Promise<CourseTree | null> 
   const { data, error } = await db()
     .from('courses')
     .select(
-      `id, slug, level, featured, course_translations(locale, title, description),
+      `id, slug, level, featured, cover_path, course_translations(locale, title, description),
        modules(id, position, module_translations(locale, title),
-         lessons(id, position, required, duration_seconds,
-           lesson_translations(locale, title, description, body_md, video_provider, video_id)))`,
+         lessons(id, position, required, duration_seconds, allow_pdf_download,
+           lesson_translations(locale, title, description, body_md, video_provider, video_id, pdf_path)))`,
     )
     .eq('slug', slug)
     .eq('status', 'published')
@@ -113,12 +116,17 @@ export async function startCourse(courseId: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function saveProgress(lessonId: string, completed: boolean): Promise<void> {
+export async function saveProgress(
+  lessonId: string,
+  completed: boolean,
+  pdfPage?: number,
+): Promise<void> {
   const { error } = await db().rpc('save_lesson_progress', {
     p_lesson_id: lessonId,
     p_position_seconds: 0,
     p_client_seq: Date.now(),
     p_completed: completed,
+    ...(pdfPage ? { p_pdf_page: pdfPage } : {}),
   });
   if (error) throw error;
 }

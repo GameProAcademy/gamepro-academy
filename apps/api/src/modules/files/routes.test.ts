@@ -24,6 +24,7 @@ async function make(
 ) {
   const files: FilesRepo = {
     canManage: async () => opts.staff ?? false,
+    isReferenced: async (k) => k.includes('aaaaaaaa'),
     lessonPdfFor: async () => (opts.pdfKey === undefined ? null : opts.pdfKey),
   };
   return buildApp({
@@ -141,6 +142,58 @@ describe('uploads', () => {
       payload: { kind: 'pdf', contentType: 'application/pdf', size: 10 },
     });
     expect(r.statusCode).toBe(503);
+  });
+});
+
+describe('controlled deletion and covers', () => {
+  it('refuses to delete referenced objects and non-staff', async () => {
+    const used = 'pdf/2026/12/aaaaaaaa-d9cb-469f-a165-70867728950e.pdf';
+    const free = 'pdf/2026/12/bbbbbbbb-d9cb-469f-a165-70867728950e.pdf';
+    const s = storage();
+    const staff = await make({ staff: true, s });
+    expect(
+      (
+        await staff.inject({
+          method: 'DELETE',
+          url: '/v1/admin/uploads',
+          headers: auth,
+          payload: { key: used },
+        })
+      ).statusCode,
+    ).toBe(409);
+    expect(
+      (
+        await staff.inject({
+          method: 'DELETE',
+          url: '/v1/admin/uploads',
+          headers: auth,
+          payload: { key: free },
+        })
+      ).statusCode,
+    ).toBe(200);
+    expect(s.remove).toHaveBeenCalledWith(free);
+    const student = await make();
+    expect(
+      (
+        await student.inject({
+          method: 'DELETE',
+          url: '/v1/admin/uploads',
+          headers: auth,
+          payload: { key: free },
+        })
+      ).statusCode,
+    ).toBe(403);
+  });
+  it('cover redirect only for cover/ keys', async () => {
+    const app = await make();
+    const ok = await app.inject({
+      url: '/v1/public/covers/2026/12/0f8fad5b-d9cb-469f-a165-70867728950e.webp',
+    });
+    expect(ok.statusCode).toBe(302);
+    const bad = await app.inject({
+      url: '/v1/public/covers/../pdf/2026/12/0f8fad5b-d9cb-469f-a165-70867728950e.pdf',
+    });
+    expect(bad.statusCode).toBe(404);
   });
 });
 

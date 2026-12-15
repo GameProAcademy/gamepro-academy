@@ -12,6 +12,8 @@ import {
 
 export interface FilesRepo {
   canManage(userId: string): Promise<boolean>;
+  /** True if any course/lesson still points to the key (deletion would break content). */
+  isReferenced(key: string): Promise<boolean>;
   /** Returns the PDF key only if the lesson+translation are published and the user is enrolled. */
   lessonPdfFor(userId: string, lessonId: string, locale: string): Promise<string | null>;
 }
@@ -69,6 +71,25 @@ export function fileRoutes(
       return reply.code(422).send({ error: 'content_mismatch' });
     }
     return { key: body.data.key, contentType: real, size: obj.size };
+  });
+
+  /** Controlled deletion: staff only, server-generated keys only, never while referenced. */
+  app.delete('/v1/admin/uploads', { preHandler: app.requireUser }, async (req, reply) => {
+    if (!req.user || !(await repo.canManage(req.user.id)))
+      return reply.code(403).send({ error: 'forbidden' });
+    const body = z.object({ key: z.string().regex(KEY_PATTERN) }).safeParse(req.body);
+    if (!body.success) return reply.code(400).send({ error: 'invalid_input' });
+    if (await repo.isReferenced(body.data.key)) return reply.code(409).send({ error: 'in_use' });
+    await ready().remove(body.data.key);
+    return { ok: true };
+  });
+
+  /** Course covers are not secret: redirect to a short-lived signed URL (bucket stays private). */
+  app.get('/v1/public/covers/*', async (req, reply) => {
+    const key = `cover/${(req.params as { '*': string })['*']}`;
+    if (!KEY_PATTERN.test(key)) return reply.code(404).send({ error: 'not_found' });
+    const url = await ready().presignGet(key);
+    return reply.header('cache-control', 'public, max-age=60').redirect(url, 302);
   });
 
   /** Private PDF delivery: authorization in the DB, short-lived signed URL, bucket never public. */

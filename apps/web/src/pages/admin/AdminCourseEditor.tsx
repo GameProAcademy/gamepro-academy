@@ -6,6 +6,7 @@ import { LOCALES, type Locale } from '@gamepro/shared';
 import { Button, Card, Spinner } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
 import { STATUS_PT } from './AdminCourses';
+import { coverUrl, uploadFile, UPLOAD_ERRORS } from '../../lib/uploads';
 import { LessonEditor, type AdminLesson } from './LessonEditor';
 import { LocaleTabs, TR_STATUS_OPTIONS } from './LocaleTabs';
 
@@ -31,6 +32,7 @@ interface AdminCourse {
   level: string | null;
   featured: boolean;
   certificate_enabled: boolean;
+  cover_path: string | null;
   course_translations: Tr[];
   modules: AdminModule[];
 }
@@ -133,7 +135,9 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
     level: course.level ?? '',
     featured: course.featured,
     certificate_enabled: course.certificate_enabled,
+    cover_path: course.cover_path,
   }));
+  const [uploading, setUploading] = useState('');
   const [trs, setTrs] = useState<Partial<Record<Locale, Tr>>>(() =>
     Object.fromEntries(course.course_translations.map((t) => [t.locale, t])),
   );
@@ -232,6 +236,44 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
             onChange={(e) => setForm({ ...form, certificate_enabled: e.target.checked })}
           />{' '}
           Certificado
+        </label>
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-4">
+        <div className="flex aspect-video w-48 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-ink">
+          {coverUrl(form.cover_path) ? (
+            <img
+              src={coverUrl(form.cover_path) ?? ''}
+              alt="Capa do curso"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span className="text-xs text-white/40">Sem capa</span>
+          )}
+        </div>
+        <label className="text-sm">
+          <span className="mb-1 block text-white/70">Capa (WebP, AVIF, PNG ou JPEG, até 5 MB)</span>
+          <input
+            type="file"
+            accept="image/webp,image/avif,image/png,image/jpeg"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              setUploading('Enviando…');
+              try {
+                const key = await uploadFile('cover', file);
+                setForm((f) => ({ ...f, cover_path: key }));
+                setUploading('Capa enviada. Clique em “Salvar curso”.');
+              } catch (err) {
+                const code = (err as { code?: string }).code ?? '';
+                setUploading(UPLOAD_ERRORS[code] ?? 'Falha no envio da capa.');
+              }
+            }}
+          />
+          {uploading && (
+            <span role="status" className="mt-1 block text-xs text-white/60">
+              {uploading}
+            </span>
+          )}
         </label>
       </div>
       <div className="mt-6">

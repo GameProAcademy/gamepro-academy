@@ -76,6 +76,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     deps.storage ?? null,
     deps.files ?? {
       canManage: (userId) => deps.repo.hasPermission(userId, 'courses.manage'),
+      isReferenced: async () => true,
       lessonPdfFor: async () => null,
     },
   );

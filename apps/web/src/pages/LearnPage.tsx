@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import type { Locale } from '@gamepro/shared';
 import { VideoPlayer } from '../components/player/VideoPlayer';
 import { Flag, LOCALE_LABEL } from '../components/LanguageSelector';
 import { Button, Card, ProgressBar, Spinner, cx } from '../components/ui';
+import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import {
   fetchCourseTree,
@@ -27,6 +28,42 @@ import {
   saveProgress,
   startCourse,
 } from '../lib/catalog';
+
+const PdfViewer = lazy(() =>
+  import('../components/pdf/PdfViewer').then((m) => ({ default: m.PdfViewer })),
+);
+
+function LessonPdf({
+  lessonId,
+  locale,
+  allowDownload,
+}: {
+  lessonId: string;
+  locale: string;
+  allowDownload: boolean;
+}) {
+  const { t } = useTranslation();
+  const signed = useQuery({
+    queryKey: ['lesson-pdf', lessonId, locale],
+    queryFn: () =>
+      api<{ url: string }>(`/v1/lessons/${lessonId}/pdf?locale=${encodeURIComponent(locale)}`),
+    staleTime: 60_000, // signed URL lives 120 s
+  });
+  if (signed.isLoading) return <Spinner label={t('loading')} />;
+  if (!signed.data) return <p className="text-red-300">{t('error_generic')}</p>;
+  return (
+    <section className="mt-6" aria-label={t('lesson_material')}>
+      <h2 className="mb-2 text-sm font-semibold text-white/60">{t('lesson_material')}</h2>
+      <Suspense fallback={<Spinner label={t('loading')} />}>
+        <PdfViewer
+          url={signed.data.url}
+          allowDownload={allowDownload}
+          onPageChange={(page) => void saveProgress(lessonId, false, page).catch(() => undefined)}
+        />
+      </Suspense>
+    </section>
+  );
+}
 
 export function LearnPage() {
   const { slug = '', lessonId } = useParams();
@@ -215,6 +252,13 @@ export function LearnPage() {
             <h1 className="mt-5 text-2xl font-bold">{tr.title}</h1>
             {tr.description && (
               <p className="mt-2 whitespace-pre-line text-white/70">{tr.description}</p>
+            )}
+            {tr.pdf_path && (
+              <LessonPdf
+                lessonId={lesson.id}
+                locale={tr.locale}
+                allowDownload={lesson.allow_pdf_download}
+              />
             )}
             {tr.body_md && (
               <section className="mt-6 rounded-xl border border-white/5 bg-graphite/60 p-5">

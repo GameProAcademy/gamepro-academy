@@ -17,6 +17,22 @@ describe('admin contracts', () => {
     expect(r.success).toBe(true);
   });
 
+  it('accepts only server-generated object keys', () => {
+    const ok = 'pdf/2026/12/0f8fad5b-d9cb-469f-a165-70867728950e.pdf';
+    expect(
+      lessonInput.safeParse({ translations: { 'pt-BR': { title: 'a', pdf_path: ok } } }).success,
+    ).toBe(true);
+    for (const bad of [
+      '../etc/passwd',
+      'cover/2026/12/0f8fad5b-d9cb-469f-a165-70867728950e.png',
+      'pdf/x.pdf',
+    ]) {
+      expect(
+        lessonInput.safeParse({ translations: { 'pt-BR': { title: 'a', pdf_path: bad } } }).success,
+      ).toBe(false);
+    }
+  });
+
   it('publish requires published pt-BR', () => {
     expect(primaryReadyForPublish({ en: { status: 'published', title: 'x' } })).toBe(false);
     expect(primaryReadyForPublish({ 'pt-BR': { status: 'draft', title: 'x' } })).toBe(false);

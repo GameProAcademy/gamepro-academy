@@ -40,6 +40,18 @@ const app = await buildApp({
       });
       return data === true;
     },
+    isReferenced: async (key) => {
+      if (!admin) return true;
+      const [c, l] = await Promise.all([
+        admin.from('courses').select('id', { count: 'exact', head: true }).eq('cover_path', key),
+        admin
+          .from('lesson_translations')
+          .select('lesson_id', { count: 'exact', head: true })
+          .eq('pdf_path', key),
+      ]);
+      if (c.error || l.error) return true; // fail closed
+      return (c.count ?? 0) + (l.count ?? 0) > 0;
+    },
     lessonPdfFor: async (userId, lessonId, locale) => {
       if (!admin) return null;
       const { data: tr } = await admin
