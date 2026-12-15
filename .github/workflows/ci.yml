@@ -145,14 +145,20 @@ jobs:
             echo "::warning::Secrets da Cloudflare ausentes — NADA FOI PUBLICADO."
             echo "### ⚠️ Não publicado: secrets CLOUDFLARE_* ausentes" >> "$GITHUB_STEP_SUMMARY"
           fi
-      # wrangler-action detects pnpm from the lockfile and installs Wrangler with it (run 49517071707 failed
-      # with "Unable to locate executable file: pnpm" because this job had no pnpm/Node setup).
+      # wrangler-action detects pnpm from the lockfile and runs `pnpm exec wrangler`. Run 49517071707 failed
+      # with "Unable to locate executable file: pnpm" (no pnpm in this job) and run 49518064177 with
+      # ERR_PNPM_ADDING_TO_ROOT (it tried `pnpm add wrangler@4` in the workspace root). Wrangler is now a
+      # pinned root devDependency installed from the lockfile, so the action finds it and installs nothing.
       - uses: pnpm/action-setup@v4
         if: steps.creds.outputs.ok == 'true' && steps.fresh.outputs.stale != 'true'
       - uses: actions/setup-node@v4
         if: steps.creds.outputs.ok == 'true' && steps.fresh.outputs.stale != 'true'
         with:
           node-version: 22
+          cache: pnpm
+      - name: Install workspace (provides the pinned Wrangler)
+        if: steps.creds.outputs.ok == 'true' && steps.fresh.outputs.stale != 'true'
+        run: pnpm install --frozen-lockfile
       - uses: actions/download-artifact@v4
         if: steps.creds.outputs.ok == 'true' && steps.fresh.outputs.stale != 'true'
         with:
