@@ -1,8 +1,23 @@
 # CONTINUITY CHECKPOINT — GamePro Academy
 
-Atualizado: 2026-12-15 ~06:10 BRT (sessão 1, parte 5). O estado real prevalece sobre este arquivo.
-**Fase PRIVADA mantida**: `access_mode = private`, `noindex`, DNS do domínio principal intocado, WordPress intocado,
-nenhum recurso do CS2 PRO tocado. Commits vão direto para `main` (sem PRs: o `gh` da sessão não autentica).
+Atualizado: 2026-12-15 ~07:20 BRT (Missão Mestre Definitiva — sessão 1). O estado real prevalece.
+**Fase PRIVADA mantida.** DNS, WordPress e recursos do CS2 PRO intocados (CS2 PRO lido só por clone raso local `24fdf40`).
+
+## Auditoria (2026-12-15, Missão Mestre Definitiva)
+
+| Domínio                                                   | Estado                               | Evidência                                                                                                                                                                                                      | Próxima ação              |
+| --------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Pages: deploy automático produção/preview                 | PASS (desligados)                    | API: `production_deployments_enabled=false`, `preview_deployment_setting=none`                                                                                                                                 | manter                    |
+| CI/CD gates → deploy                                      | PASS (gating) / BLOCKED (publicação) | `.github/workflows/ci.yml`; run 49510804358: quality ✓ secrets ✓ e2e 32/32 ✓ deploy "Não publicado: secrets CLOUDFLARE_* ausentes"; run 49511528425 (falha simulada): quality ✗ → e2e/deploy/smoke **skipped** | dono cria os 3 secrets    |
+| Railway Wait for CI                                       | PASS                                 | `get-service-config`: `checkSuites: true`, branch `main`, 7 variáveis                                                                                                                                          | manter                    |
+| E2E aluno real                                            | PASS                                 | 6 testes de conta (desktop + Android) incl. API 403 para aluno                                                                                                                                                 | ampliar fluxos            |
+| Design system                                             | PARTIAL                              | tokens/fontes confirmados (`docs/DESIGN_SYSTEM_GAMEPRO.md`); aplicado em hero, cards, botões                                                                                                                   | aplicar às demais páginas |
+| Assets CS2                                                | BLOCKED (licença)                    | CS2 PRO `docs/reference/CS2_ASSETS.md`: arte Valve sem licença aberta                                                                                                                                          | decisão do dono           |
+| Templates de e-mail `docs/email/supabase-auth/multilang/` | NÃO EXISTE no repo                   | `ls docs`                                                                                                                                                                                                      | localizar/criar           |
+| Editor visual, quizzes, gamificação, PDF de certificado   | NOT IMPLEMENTED                      | sem código                                                                                                                                                                                                     | implementar               |
+
+**Commit publicado na Pages hoje:** `d48c32a` (último deploy por push antes de o dono desligar). Commits posteriores
+(`6d64f9a`, `639826f` — novo visual) **não estão no ar** até existirem os secrets da Cloudflare.
 
 ## Infraestrutura (verificada)
 
@@ -14,7 +29,7 @@ nenhum recurso do CS2 PRO tocado. Commits vão direto para `main` (sem PRs: o `g
 | R2               | `gamepro-academy-private` (ENAM)                                     | privado (r2.dev desativado); CORS: PUT/GET/HEAD só de pages.dev, academy-preview.gamepro.academy, gamepro.academy                                                           |
 | Supabase         | `yojkjzrcjmhrzqsfpkwp`                                               | migrations: core_schema, video_providers, open_access, admin_ops, private_launch, certificates                                                                              |
 
-**Lacuna de pipeline (aberta):** Pages e Railway publicam a cada push **sem esperar a CI**. Ex.: pdfjs-dist vulnerável ficou
+**Lacuna de pipeline: FECHADA** — Pages só publica pelo job `deploy` do CI (gates obrigatórios); Railway com `checkSuites`. Ex.: pdfjs-dist vulnerável ficou
 publicado de `5adca19` a `c55eac9` (nenhum PDF existia → sem exposição efetiva). Corrigir: Railway "Wait for CI";
 Pages via deploy pelo GitHub Actions após os gates (exige token Cloudflare como secret).
 
@@ -66,7 +81,8 @@ HTML disfarçado de PDF: rejeitado e excluído. Upload pelo navegador do admin (
 
 ## Pendências (próxima ação exata primeiro)
 
-1. **Dono**: criar o aluno de teste em Supabase → Authentication → Add user (`e2e-student@gamepro.academy`, "Auto Confirm User") com senha própria, e cadastrar no GitHub (Settings → Secrets → Actions) `E2E_STUDENT_EMAIL` e `E2E_STUDENT_PASSWORD`. Depois: rodar `E2E (preview)` — os 4 testes de conta (incl. 403 da API).
+0. **Dono**: GitHub → Settings → Secrets → Actions: `CLOUDFLARE_API_TOKEN` (token com permissão _Cloudflare Pages: Edit_ na conta), `CLOUDFLARE_ACCOUNT_ID` (= f518521c9e62f6e4b7d71efe02f6760d), `CLOUDFLARE_PAGES_PROJECT_NAME` (= gamepro-academy). Depois: rodar CI com `deploy=true`.
+1. ~~Dono: criar o aluno de teste em Supabase → Authentication → Add user (`e2e-student@gamepro.academy`, "Auto Confirm User") com senha própria, e cadastrar no GitHub (Settings → Secrets → Actions) `E2E_STUDENT_EMAIL` e `E2E_STUDENT_PASSWORD`. Depois: rodar `E2E (preview)` — os 4 testes de conta (incl. 403 da API).
 2. **Dono**: concluir o link de recuperação recebido (ou descartá-lo) e confirmar recebimento dos e-mails.
 3. Gate de deploy: Railway "Wait for CI" + deploy da Pages pelo Actions.
 4. Exercitar no navegador: upload de capa/PDF, módulos/aulas, player com PDF.
