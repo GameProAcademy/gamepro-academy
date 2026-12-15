@@ -17,6 +17,14 @@ export function fakeRepo(overrides: Partial<AdminRepo> = {}): AdminRepo {
     nextPosition: vi.fn(async () => 1),
     reorder: vi.fn(async () => undefined),
     parentOf: vi.fn(async () => null),
+    getQuiz: vi.fn(async () => null),
+    saveQuiz: vi.fn(async () => undefined),
+    listPages: vi.fn(async () => []),
+    createPage: vi.fn(async () => ({ id: '00000000-0000-0000-0000-0000000000bb' })),
+    getPage: vi.fn(async () => null),
+    savePage: vi.fn(async () => ({ version_id: '00000000-0000-0000-0000-0000000000cc' })),
+    setPageStatus: vi.fn(async () => true),
+    removePage: vi.fn(async () => true),
     ...overrides,
   };
 }

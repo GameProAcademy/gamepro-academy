@@ -6,6 +6,7 @@ import { Card, Spinner } from '../components/ui';
 import { HudLabel } from '../components/vgl/TacticalBackdrop';
 import { MapScene } from '../components/vgl/MapScene';
 import { verifyCertificate } from '../lib/catalog';
+import { CertificateDownload } from '../components/cert/CertificateDownload';
 
 export function VerifyPage() {
   const { code = '' } = useParams();
@@ -49,6 +50,11 @@ export function VerifyPage() {
                 <dt className="text-muted-fg">{t('cert_code')}</dt>
                 <dd className="font-mono">{code}</dd>
               </dl>
+              {q.data.valid && (
+                <div className="pt-3">
+                  <CertificateDownload code={code} variant="outline" />
+                </div>
+              )}
             </div>
           )}
         </div>

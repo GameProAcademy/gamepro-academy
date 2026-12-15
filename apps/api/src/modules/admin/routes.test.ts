@@ -179,3 +179,104 @@ describe('admin routes — lessons', () => {
     expect(repo.reorder).toHaveBeenCalledWith('lessons', COURSE, [COURSE]);
   });
 });
+
+describe('admin routes — quizzes and pages', () => {
+  const LESSON = '22222222-2222-4222-8222-222222222222';
+  const PAGE = '33333333-3333-4333-8333-333333333333';
+  const opt = (label: string, is_correct: boolean) => ({
+    is_correct,
+    translations: { 'pt-BR': { label } },
+  });
+
+  it('quiz: student 403, invalid quiz 400 before any write, valid quiz saved and audited', async () => {
+    const student = fakeRepo();
+    expect(
+      (
+        await (
+          await make(student)
+        ).inject({
+          method: 'PUT',
+          url: `/v1/admin/lessons/${LESSON}/quiz`,
+          headers: auth,
+          payload: { questions: [] },
+        })
+      ).statusCode,
+    ).toBe(403);
+    const repo = fakeRepo({ hasPermission: async () => true, parentOf: async () => 'm' });
+    const app = await make(repo);
+    const bad = await app.inject({
+      method: 'PUT',
+      url: `/v1/admin/lessons/${LESSON}/quiz`,
+      headers: auth,
+      payload: {
+        questions: [
+          {
+            kind: 'single',
+            translations: { 'pt-BR': { prompt: 'P' } },
+            options: [opt('a', true), opt('b', true)],
+          },
+        ],
+      },
+    });
+    expect(bad.statusCode).toBe(400);
+    expect(repo.saveQuiz).not.toHaveBeenCalled();
+    const ok = await app.inject({
+      method: 'PUT',
+      url: `/v1/admin/lessons/${LESSON}/quiz`,
+      headers: auth,
+      payload: {
+        pass_percent: 80,
+        questions: [
+          {
+            kind: 'single',
+            translations: { 'pt-BR': { prompt: 'P' } },
+            options: [opt('a', true), opt('b', false)],
+          },
+        ],
+      },
+    });
+    expect(ok.statusCode).toBe(200);
+    expect(repo.saveQuiz).toHaveBeenCalledWith(
+      LESSON,
+      expect.objectContaining({ pass_percent: 80 }),
+    );
+    expect(repo.audit).toHaveBeenCalledWith(expect.any(String), 'save', 'quiz', LESSON, {
+      questions: 1,
+    });
+  });
+
+  it('pages need pages.manage; unsafe links and unknown blocks are rejected', async () => {
+    const onlyCourses = fakeRepo({ hasPermission: async (_u, p) => p === 'courses.manage' });
+    expect(
+      (await (await make(onlyCourses)).inject({ url: '/v1/admin/pages', headers: auth }))
+        .statusCode,
+    ).toBe(403);
+    const repo = fakeRepo({ hasPermission: async () => true });
+    const app = await make(repo);
+    const put = (document: unknown) =>
+      app.inject({
+        method: 'PUT',
+        url: `/v1/admin/pages/${PAGE}`,
+        headers: auth,
+        payload: { locale: 'pt-BR', title: 'Página', document, publish: true },
+      });
+    expect(
+      (
+        await put({
+          version: 1,
+          blocks: [{ id: 'h', type: 'hero', title: 'x', cta_href: 'javascript:alert(1)' }],
+        })
+      ).statusCode,
+    ).toBe(400);
+    expect(
+      (await put({ version: 1, blocks: [{ id: 'h', type: 'html', html: '<script>' }] })).statusCode,
+    ).toBe(400);
+    expect(repo.savePage).not.toHaveBeenCalled();
+    const ok = await put({
+      version: 1,
+      blocks: [{ id: 'h', type: 'hero', title: 'Oi', cta_href: '/courses' }],
+    });
+    expect(ok.statusCode).toBe(200);
+    expect(repo.setPageStatus).toHaveBeenCalledWith(PAGE, 'published');
+  });
+});

@@ -1,5 +1,5 @@
 import { NavLink, Navigate, Outlet } from 'react-router-dom';
-import { BookOpen, LayoutDashboard } from 'lucide-react';
+import { BookOpen, FileText, LayoutDashboard } from 'lucide-react';
 import { Spinner } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 
@@ -30,6 +30,9 @@ export function AdminLayout() {
         </NavLink>
         <NavLink to="/admin/courses" className={item}>
           <BookOpen className="h-4 w-4" /> Cursos
+        </NavLink>
+        <NavLink to="/admin/pages" className={item}>
+          <FileText className="h-4 w-4" /> Páginas
         </NavLink>
       </nav>
       <div className="min-w-0">

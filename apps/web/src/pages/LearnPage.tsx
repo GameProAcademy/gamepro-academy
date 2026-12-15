@@ -13,6 +13,9 @@ import {
 } from 'lucide-react';
 import type { Locale } from '@gamepro/shared';
 import { VideoPlayer } from '../components/player/VideoPlayer';
+import { CertificateDownload } from '../components/cert/CertificateDownload';
+import { QuizPanel } from '../components/quiz/QuizPanel';
+import { fetchQuiz } from '../lib/quiz';
 import { Flag, LOCALE_LABEL } from '../components/LanguageSelector';
 import { Badge, Button, Card, ProgressBar, Spinner, cx } from '../components/ui';
 import { HudLabel } from '../components/vgl/TacticalBackdrop';
@@ -45,9 +48,12 @@ function CertificateBlock({ courseId }: { courseId: string }) {
       <div className="mt-6 rounded-xl border border-lime-brand/30 p-4 text-left text-sm">
         <p className="text-muted-fg">{t('cert_code')}</p>
         <p className="font-mono text-lg text-lime-brand">{issue.data}</p>
-        <Link to={`/verify/${issue.data}`} className="mt-2 inline-block text-lime-brand underline">
-          {t('cert_verify_link')}
-        </Link>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <CertificateDownload code={issue.data} />
+          <Link to={`/verify/${issue.data}`} className="text-sm text-lime-brand underline">
+            {t('cert_verify_link')}
+          </Link>
+        </div>
       </div>
     );
   }
@@ -136,6 +142,14 @@ export function LearnPage() {
       void qc.invalidateQueries({ queryKey: ['my-enrollments'] });
     },
   });
+
+  // Same cache key as <QuizPanel>: a lesson with a quiz is completed by passing it (server-enforced).
+  const quizQ = useQuery({
+    queryKey: ['quiz', lessonId, i18n.language],
+    queryFn: () => fetchQuiz(lessonId ?? '', i18n.language),
+    enabled: Boolean(lessonId && tree.data),
+  });
+  const hasQuiz = Boolean(quizQ.data);
 
   // Record "last lesson accessed" whenever a lesson is opened (resume across devices).
   const { mutate } = save;
@@ -332,6 +346,13 @@ export function LearnPage() {
                 </div>
               </section>
             )}
+            <QuizPanel
+              lessonId={lesson.id}
+              onPassed={() => {
+                void qc.invalidateQueries({ queryKey: ['progress'] });
+                void qc.invalidateQueries({ queryKey: ['my-enrollments'] });
+              }}
+            />
           </article>
         )}
 
@@ -343,18 +364,23 @@ export function LearnPage() {
           >
             <ChevronLeft className="h-4 w-4" /> {t('prev_lesson')}
           </Button>
-          <Button
-            variant={done ? 'outline' : 'primary'}
-            disabled={done || save.isPending}
-            onClick={() =>
-              save.mutate(
-                { id: lesson.id, completed: true },
-                { onSuccess: () => next && navigate(`/learn/${slug}/${next.id}`) },
-              )
-            }
-          >
-            <CheckCircle2 className="h-4 w-4" /> {done ? t('completed_badge') : t('mark_complete')}
-          </Button>
+          {hasQuiz && !done ? (
+            <span className="text-sm text-muted-fg">{t('quiz_required_note')}</span>
+          ) : (
+            <Button
+              variant={done ? 'outline' : 'primary'}
+              disabled={done || save.isPending}
+              onClick={() =>
+                save.mutate(
+                  { id: lesson.id, completed: true },
+                  { onSuccess: () => next && navigate(`/learn/${slug}/${next.id}`) },
+                )
+              }
+            >
+              <CheckCircle2 className="h-4 w-4" />{' '}
+              {done ? t('completed_badge') : t('mark_complete')}
+            </Button>
+          )}
           <Button
             variant="outline"
             className="ml-auto"

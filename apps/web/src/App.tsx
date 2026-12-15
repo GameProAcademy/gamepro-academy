@@ -34,6 +34,15 @@ const AdminDashboard = lazy(() =>
 const AdminCourses = lazy(() =>
   import('./pages/admin/AdminCourses').then((m) => ({ default: m.AdminCourses })),
 );
+const AdminPages = lazy(() =>
+  import('./pages/admin/AdminPages').then((m) => ({ default: m.AdminPages })),
+);
+const AdminPageEditor = lazy(() =>
+  import('./pages/admin/AdminPageEditor').then((m) => ({ default: m.AdminPageEditor })),
+);
+const PublicPage = lazy(() =>
+  import('./pages/PublicPage').then((m) => ({ default: m.PublicPage })),
+);
 const AdminCourseEditor = lazy(() =>
   import('./pages/admin/AdminCourseEditor').then((m) => ({ default: m.AdminCourseEditor })),
 );
@@ -87,10 +96,13 @@ function SiteRoutes() {
           <Route path="/learn/:slug/:lessonId" element={<LearnPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/verify/:code" element={<VerifyPage />} />
+          <Route path="/p/:slug" element={<PublicPage />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path="courses" element={<AdminCourses />} />
             <Route path="courses/:id" element={<AdminCourseEditor />} />
+            <Route path="pages" element={<AdminPages />} />
+            <Route path="pages/:id" element={<AdminPageEditor />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -7,8 +7,12 @@ import {
   lessonPatch,
   moduleInput,
   modulePatch,
+  pageDocument,
+  pageSaveInput,
+  pageSlug,
   parseVideoUrl,
   primaryReadyForPublish,
+  quizInput,
   reorderInput,
   type Locale,
 } from '@gamepro/shared';
@@ -271,6 +275,77 @@ export function adminRoutes(app: FastifyInstance, repo: AdminRepo): void {
     const { ids } = parse(reorderInput, req.body);
     await repo.reorder('lessons', id, ids);
     await repo.audit(actor(req), 'reorder', 'module_lessons', id);
+    return { ok: true };
+  });
+
+  /* ------------------------------------------------------------------ quizzes (per lesson) */
+
+  app.get('/v1/admin/lessons/:id/quiz', manage, async (req) => {
+    const { id } = parse(idParam, req.params);
+    return { quiz: await repo.getQuiz(id) };
+  });
+
+  app.put('/v1/admin/lessons/:id/quiz', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const body = parse(quizInput, req.body);
+    if (!(await repo.parentOf('lessons', id))) return reply.code(404).send({ error: 'not_found' });
+    await repo.saveQuiz(id, body);
+    await repo.audit(actor(req), body.questions.length ? 'save' : 'delete', 'quiz', id, {
+      questions: body.questions.length,
+    });
+    return { ok: true };
+  });
+
+  /* -------------------------------------------------------------------- page builder */
+
+  const pages = { preHandler: can('pages.manage') };
+
+  app.get('/v1/admin/pages', pages, async () => ({ pages: await repo.listPages() }));
+
+  app.post('/v1/admin/pages', pages, async (req, reply) => {
+    const { slug } = parse(z.object({ slug: pageSlug }), req.body);
+    const created = await repo.createPage(slug, actor(req));
+    await repo.audit(actor(req), 'create', 'page', created.id, { slug });
+    return reply.code(201).send(created);
+  });
+
+  app.get('/v1/admin/pages/:id', pages, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const page = await repo.getPage(id);
+    return page ? page : reply.code(404).send({ error: 'not_found' });
+  });
+
+  app.put('/v1/admin/pages/:id', pages, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const body = parse(pageSaveInput, req.body);
+    // Re-validated explicitly: the document is the only rich content reaching public pages.
+    parse(pageDocument, body.document);
+    const saved = await repo.savePage(id, body, actor(req));
+    if (!saved) return reply.code(404).send({ error: 'not_found' });
+    if (body.publish) await repo.setPageStatus(id, 'published');
+    await repo.audit(actor(req), body.publish ? 'publish' : 'save', 'page', id, {
+      locale: body.locale,
+      blocks: body.document.blocks.length,
+    });
+    return saved;
+  });
+
+  app.patch('/v1/admin/pages/:id', pages, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const { status } = parse(
+      z.object({ status: z.enum(['draft', 'published', 'archived']) }),
+      req.body,
+    );
+    if (!(await repo.setPageStatus(id, status)))
+      return reply.code(404).send({ error: 'not_found' });
+    await repo.audit(actor(req), 'status', 'page', id, { status });
+    return { ok: true };
+  });
+
+  app.delete('/v1/admin/pages/:id', pages, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    if (!(await repo.removePage(id))) return reply.code(404).send({ error: 'not_found' });
+    await repo.audit(actor(req), 'delete', 'page', id);
     return { ok: true };
   });
 

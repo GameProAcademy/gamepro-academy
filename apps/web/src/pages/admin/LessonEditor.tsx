@@ -13,6 +13,7 @@ import { api } from '../../lib/api';
 import { uploadFile, UPLOAD_ERRORS } from '../../lib/uploads';
 import { errorText, input, Labeled, textarea } from './AdminCourseEditor';
 import { LocaleTabs, TR_STATUS_OPTIONS } from './LocaleTabs';
+import { QuizEditor } from './QuizEditor';
 
 export interface LessonTr {
   locale: Locale;
@@ -318,6 +319,11 @@ export function LessonEditor({
             Idiomas sem título não são salvos. Para publicar a aula, o português (Brasil) precisa
             estar com status “Publicado”.
           </p>
+          {lesson ? (
+            <QuizEditor lessonId={lesson.id} locale={locale} />
+          ) : (
+            <p className="text-xs text-muted-fg">Salve a aula para adicionar um quiz.</p>
+          )}
         </div>
       </div>
       <div className="flex items-center justify-end gap-3 border-t border-line px-5 py-4">

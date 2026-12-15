@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Locale } from '@gamepro/shared';
+import type { Locale, PageDocument, QuizInput } from '@gamepro/shared';
 
 export interface TranslationRow {
   locale: Locale;
@@ -29,6 +29,60 @@ export interface AdminRepo {
   nextPosition(table: 'modules' | 'lessons', parentFk: string, parentId: string): Promise<number>;
   reorder(kind: 'modules' | 'lessons', parentId: string, ids: string[]): Promise<void>;
   parentOf(table: 'modules' | 'lessons', id: string): Promise<string | null>;
+  getQuiz(lessonId: string): Promise<QuizInput | null>;
+  saveQuiz(lessonId: string, doc: QuizInput): Promise<void>;
+  listPages(): Promise<unknown[]>;
+  createPage(slug: string, createdBy: string): Promise<{ id: string }>;
+  getPage(id: string): Promise<unknown | null>;
+  savePage(
+    id: string,
+    input: { locale: Locale; title: string; document: PageDocument; publish: boolean },
+    actor: string,
+  ): Promise<{ version_id: string } | null>;
+  setPageStatus(id: string, status: 'draft' | 'published' | 'archived'): Promise<boolean>;
+  removePage(id: string): Promise<boolean>;
+}
+
+interface QuizRow {
+  pass_percent: number;
+  max_attempts: number | null;
+  quiz_questions: {
+    position: number;
+    kind: 'single' | 'multiple';
+    quiz_question_translations: { locale: Locale; prompt: string; explanation: string | null }[];
+    quiz_options: {
+      position: number;
+      is_correct: boolean;
+      quiz_option_translations: { locale: Locale; label: string }[];
+    }[];
+  }[];
+}
+
+/** DB rows → editor document (positions ordered, translations keyed by locale). */
+export function quizRowToInput(row: QuizRow): QuizInput {
+  return {
+    pass_percent: row.pass_percent,
+    max_attempts: row.max_attempts,
+    questions: [...row.quiz_questions]
+      .sort((a, b) => a.position - b.position)
+      .map((q) => ({
+        kind: q.kind,
+        translations: Object.fromEntries(
+          q.quiz_question_translations.map((t) => [
+            t.locale,
+            { prompt: t.prompt, explanation: t.explanation },
+          ]),
+        ),
+        options: [...q.quiz_options]
+          .sort((a, b) => a.position - b.position)
+          .map((o) => ({
+            is_correct: o.is_correct,
+            translations: Object.fromEntries(
+              o.quiz_option_translations.map((t) => [t.locale, { label: t.label }]),
+            ),
+          })),
+      })),
+  };
 }
 
 const ALLOWED_TABLES = new Set([
@@ -173,6 +227,109 @@ export function supabaseAdminRepo(db: SupabaseClient): AdminRepo {
       const arg = kind === 'modules' ? { p_course_id: parentId } : { p_module_id: parentId };
       const { error } = await db.rpc(fn, { ...arg, p_ids: ids });
       if (error) throw error;
+    },
+    async getQuiz(lessonId) {
+      const { data, error } = await db
+        .from('quizzes')
+        .select(
+          'pass_percent, max_attempts, quiz_questions(position, kind, quiz_question_translations(locale, prompt, explanation), quiz_options(position, is_correct, quiz_option_translations(locale, label)))',
+        )
+        .eq('lesson_id', lessonId)
+        .maybeSingle();
+      if (error) throw error;
+      return data ? quizRowToInput(data as unknown as QuizRow) : null;
+    },
+    async saveQuiz(lessonId, doc) {
+      const { error } = await db.rpc('admin_save_quiz', { p_lesson_id: lessonId, p_doc: doc });
+      if (error) throw error;
+    },
+    async listPages() {
+      const { data, error } = await db
+        .from('pages')
+        .select('id, slug, status, updated_at, page_translations(locale, status, title)')
+        .order('updated_at', { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
+    async createPage(slug, createdBy) {
+      const { data, error } = await db
+        .from('pages')
+        .insert({ slug, created_by: createdBy })
+        .select('id')
+        .single();
+      if (error) throw error;
+      return data as { id: string };
+    },
+    async getPage(id) {
+      const { data, error } = await db
+        .from('pages')
+        .select(
+          'id, slug, status, updated_at, page_translations(locale, status, title, published_version_id)',
+        )
+        .eq('id', id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) return null;
+      // Latest saved version per locale (draft or published) for the editor.
+      const { data: versions, error: vErr } = await db
+        .from('page_versions')
+        .select('id, locale, document, created_at')
+        .eq('page_id', id)
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (vErr) throw vErr;
+      const latest: Record<string, unknown> = {};
+      for (const v of versions ?? []) {
+        const loc = (v as { locale: string }).locale;
+        if (!latest[loc]) latest[loc] = v;
+      }
+      return { ...data, latest };
+    },
+    async savePage(id, input, actor) {
+      const { data: page, error: pErr } = await db
+        .from('pages')
+        .select('id')
+        .eq('id', id)
+        .maybeSingle();
+      if (pErr) throw pErr;
+      if (!page) return null;
+      const { data: version, error } = await db
+        .from('page_versions')
+        .insert({ page_id: id, locale: input.locale, document: input.document, created_by: actor })
+        .select('id')
+        .single();
+      if (error) throw error;
+      const vid = (version as { id: string }).id;
+      const { data: current } = await db
+        .from('page_translations')
+        .select('status, published_version_id')
+        .eq('page_id', id)
+        .eq('locale', input.locale)
+        .maybeSingle();
+      const cur = current as { status: string; published_version_id: string | null } | null;
+      const { error: tErr } = await db.from('page_translations').upsert(
+        {
+          page_id: id,
+          locale: input.locale,
+          title: input.title,
+          status: input.publish ? 'published' : (cur?.status ?? 'draft'),
+          published_version_id: input.publish ? vid : (cur?.published_version_id ?? null),
+        },
+        { onConflict: 'page_id,locale' },
+      );
+      if (tErr) throw tErr;
+      await db.from('pages').update({ updated_at: new Date().toISOString() }).eq('id', id);
+      return { version_id: vid };
+    },
+    async setPageStatus(id, status) {
+      const { data, error } = await db.from('pages').update({ status }).eq('id', id).select('id');
+      if (error) throw error;
+      return (data ?? []).length > 0;
+    },
+    async removePage(id) {
+      const { data, error } = await db.from('pages').delete().eq('id', id).select('id');
+      if (error) throw error;
+      return (data ?? []).length > 0;
     },
     async parentOf(table, id) {
       const col = table === 'modules' ? 'course_id' : 'module_id';
