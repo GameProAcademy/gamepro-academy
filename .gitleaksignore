@@ -1,0 +1,4 @@
+# Supabase *publishable* key (public by design; shipped in every browser bundle).
+# Committed in 98c0f45, removed in the next commit; values now live in Cloudflare Pages env vars.
+# Reviewed 2026-12-15. Any other finding must fail CI.
+98c0f4565cb26176240e6c0944276672e272b3d5:apps/web/.env.production:generic-api-key:3
