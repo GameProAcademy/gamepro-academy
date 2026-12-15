@@ -1,54 +1,80 @@
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { LanguageSelector } from './components/LanguageSelector';
+import { Layout } from './components/Layout';
+import { Spinner } from './components/ui';
+import { AuthProvider } from './lib/auth';
+import { supabase } from './lib/supabase';
+import { HomePage } from './pages/HomePage';
+import { CatalogPage } from './pages/CatalogPage';
+import { CoursePage } from './pages/CoursePage';
+import { ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from './pages/AuthPages';
+
+// Code splitting: player and admin are loaded on demand.
+const LearnPage = lazy(() => import('./pages/LearnPage').then((m) => ({ default: m.LearnPage })));
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
+);
+const AdminLayout = lazy(() =>
+  import('./pages/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })),
+);
+const AdminDashboard = lazy(() =>
+  import('./pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })),
+);
+const AdminCourses = lazy(() =>
+  import('./pages/admin/AdminCourses').then((m) => ({ default: m.AdminCourses })),
+);
+const AdminCourseEditor = lazy(() =>
+  import('./pages/admin/AdminCourseEditor').then((m) => ({ default: m.AdminCourseEditor })),
+);
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
+});
+
+function NotFound() {
+  const { t } = useTranslation();
+  return <p className="text-white/60">{t('not_found')}</p>;
+}
 
 export function App() {
   const { t } = useTranslation();
+  if (!supabase) {
+    return (
+      <p className="p-8 text-red-300">
+        Configuração ausente: VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY.
+      </p>
+    );
+  }
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b border-white/5 bg-ink/80 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3">
-          <a href="/" className="flex items-center gap-2" aria-label="GamePro Academy">
-            <img
-              src="/gamepro-logo.png"
-              alt="GamePro"
-              width={132}
-              height={28}
-              className="h-7 w-auto"
-            />
-            <span className="text-sm font-semibold tracking-widest text-lime-brand">ACADEMY</span>
-          </a>
-          <nav className="flex items-center gap-2">
-            <LanguageSelector />
-            <a
-              href="/login"
-              className="flex min-h-11 items-center rounded-lg bg-lime-brand px-4 text-sm font-semibold text-ink transition hover:brightness-110"
-            >
-              {t('nav_login')}
-            </a>
-          </nav>
-        </div>
-      </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-16">
-        <section className="max-w-2xl">
-          <h1 className="text-4xl font-bold leading-tight sm:text-5xl">{t('hero_title')}</h1>
-          <p className="mt-4 text-lg text-white/70">{t('hero_subtitle')}</p>
-          <a
-            href="/courses"
-            className="mt-8 inline-flex min-h-11 items-center rounded-lg border border-lime-brand px-5 font-semibold text-lime-brand transition hover:bg-lime-brand hover:text-ink"
-          >
-            {t('cta_browse')}
-          </a>
-        </section>
-        <section className="mt-16" aria-labelledby="featured">
-          <h2 id="featured" className="text-xl font-semibold">
-            {t('featured')}
-          </h2>
-          <p className="mt-4 text-white/60">{t('empty_courses')}</p>
-        </section>
-      </main>
-      <footer className="border-t border-white/5 px-4 py-6 text-center text-xs text-white/50">
-        © GamePro Academy. {t('footer_rights')}
-      </footer>
-    </div>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <Layout>
+            <Suspense fallback={<Spinner label={t('loading')} />}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/courses" element={<CatalogPage />} />
+                <Route path="/courses/:slug" element={<CoursePage />} />
+                <Route path="/learn/:slug" element={<LearnPage />} />
+                <Route path="/learn/:slug/:lessonId" element={<LearnPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/signup" element={<SignupPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<AdminDashboard />} />
+                  <Route path="courses" element={<AdminCourses />} />
+                  <Route path="courses/:id" element={<AdminCourseEditor />} />
+                </Route>
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </Layout>
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }

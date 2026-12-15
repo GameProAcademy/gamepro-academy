@@ -1,0 +1,54 @@
+import { LOCALES, type Locale } from '@gamepro/shared';
+import { Flag, LOCALE_LABEL } from '../../components/LanguageSelector';
+import { cx } from '../../components/ui';
+
+export function LocaleTabs({
+  value,
+  onChange,
+  statusOf,
+}: {
+  value: Locale;
+  onChange: (l: Locale) => void;
+  statusOf: (l: Locale) => string | undefined;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Idioma do conteúdo"
+      className="flex flex-wrap gap-1 border-b border-white/10"
+    >
+      {LOCALES.map((l) => {
+        const st = statusOf(l);
+        return (
+          <button
+            key={l}
+            type="button"
+            role="tab"
+            aria-selected={value === l}
+            onClick={() => onChange(l)}
+            className={cx(
+              'flex min-h-10 items-center gap-2 rounded-t-lg px-3 text-xs',
+              value === l ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white',
+            )}
+          >
+            <Flag locale={l} />
+            <span className="hidden sm:inline">{LOCALE_LABEL[l]}</span>
+            <span
+              className={cx(
+                'h-2 w-2 rounded-full',
+                st === 'published' ? 'bg-lime-brand' : st ? 'bg-amber-400' : 'bg-white/20',
+              )}
+              aria-label={st ?? 'não traduzido'}
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export const TR_STATUS_OPTIONS = [
+  ['draft', 'Rascunho'],
+  ['in_review', 'Em revisão'],
+  ['published', 'Publicado'],
+] as const;

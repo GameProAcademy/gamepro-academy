@@ -1,0 +1,168 @@
+import type { Locale } from '@gamepro/shared';
+import { db } from './supabase';
+
+export interface Translated {
+  locale: Locale;
+  title: string;
+  description?: string | null;
+}
+
+export interface CourseSummary {
+  id: string;
+  slug: string;
+  level: 'beginner' | 'intermediate' | 'advanced' | null;
+  featured: boolean;
+  course_translations: Translated[];
+  modules: { id: string; lessons: { id: string; duration_seconds: number | null }[] }[];
+}
+
+/** Picks the translation for `locale`; never silently falls back (mission §7.1). */
+export function pick<T extends { locale: Locale }>(rows: T[], locale: string): T | undefined {
+  return rows.find((r) => r.locale === locale);
+}
+
+export async function fetchCatalog(): Promise<CourseSummary[]> {
+  const { data, error } = await db()
+    .from('courses')
+    .select(
+      'id, slug, level, featured, position, course_translations(locale, title, description), modules(id, lessons(id, duration_seconds))',
+    )
+    .eq('status', 'published')
+    .order('position');
+  if (error) throw error;
+  return (data ?? []) as unknown as CourseSummary[];
+}
+
+export interface LessonTranslation {
+  locale: Locale;
+  title: string;
+  description: string | null;
+  body_md: string | null;
+  video_provider: 'dailymotion' | 'youtube' | 'vimeo' | 'bunny' | null;
+  video_id: string | null;
+}
+
+export interface LessonNode {
+  id: string;
+  position: number;
+  required: boolean;
+  duration_seconds: number | null;
+  lesson_translations: LessonTranslation[];
+}
+
+export interface ModuleNode {
+  id: string;
+  position: number;
+  module_translations: { locale: Locale; title: string }[];
+  lessons: LessonNode[];
+}
+
+export interface CourseTree extends Omit<CourseSummary, 'modules'> {
+  modules: ModuleNode[];
+}
+
+export async function fetchCourseTree(slug: string): Promise<CourseTree | null> {
+  const { data, error } = await db()
+    .from('courses')
+    .select(
+      `id, slug, level, featured, course_translations(locale, title, description),
+       modules(id, position, module_translations(locale, title),
+         lessons(id, position, required, duration_seconds,
+           lesson_translations(locale, title, description, body_md, video_provider, video_id)))`,
+    )
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const tree = data as unknown as CourseTree;
+  tree.modules.sort((a, b) => a.position - b.position);
+  for (const m of tree.modules) m.lessons.sort((a, b) => a.position - b.position);
+  return tree;
+}
+
+export function flatLessons(tree: CourseTree): LessonNode[] {
+  return tree.modules.flatMap((m) => m.lessons);
+}
+
+export interface ProgressState {
+  lastLessonId: string | null;
+  completed: Set<string>;
+}
+
+export async function fetchProgress(courseId: string, lessonIds: string[]): Promise<ProgressState> {
+  const [enr, prog] = await Promise.all([
+    db().from('enrollments').select('last_lesson_id').eq('course_id', courseId).maybeSingle(),
+    lessonIds.length
+      ? db().from('lesson_progress').select('lesson_id, completed_at').in('lesson_id', lessonIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  const completed = new Set(
+    ((prog.data ?? []) as { lesson_id: string; completed_at: string | null }[])
+      .filter((p) => p.completed_at)
+      .map((p) => p.lesson_id),
+  );
+  return {
+    lastLessonId: (enr.data as { last_lesson_id: string | null } | null)?.last_lesson_id ?? null,
+    completed,
+  };
+}
+
+export async function startCourse(courseId: string): Promise<void> {
+  const { error } = await db().rpc('start_course', { p_course_id: courseId });
+  if (error) throw error;
+}
+
+export async function saveProgress(lessonId: string, completed: boolean): Promise<void> {
+  const { error } = await db().rpc('save_lesson_progress', {
+    p_lesson_id: lessonId,
+    p_position_seconds: 0,
+    p_client_seq: Date.now(),
+    p_completed: completed,
+  });
+  if (error) throw error;
+}
+
+export interface MyCourse {
+  course_id: string;
+  last_lesson_id: string | null;
+  last_accessed_at: string | null;
+}
+
+export async function fetchMyEnrollments(): Promise<
+  (MyCourse & { percent: number; required_lessons: number })[]
+> {
+  const [enr, prog] = await Promise.all([
+    db()
+      .from('enrollments')
+      .select('course_id, last_lesson_id, last_accessed_at')
+      .order('last_accessed_at', { ascending: false, nullsFirst: false }),
+    db().from('course_progress').select('course_id, percent, required_lessons'),
+  ]);
+  if (enr.error) throw enr.error;
+  const pct = new Map(
+    ((prog.data ?? []) as { course_id: string; percent: number; required_lessons: number }[]).map(
+      (p) => [p.course_id, p],
+    ),
+  );
+  return ((enr.data ?? []) as MyCourse[]).map((e) => ({
+    ...e,
+    percent: pct.get(e.course_id)?.percent ?? 0,
+    required_lessons: pct.get(e.course_id)?.required_lessons ?? 0,
+  }));
+}
+
+/** Decides which lesson opens: never started → first; in progress → last accessed (mission §9.3). */
+export function resolveEntryLesson(tree: CourseTree, progress: ProgressState): string | null {
+  const lessons = flatLessons(tree);
+  if (lessons.length === 0) return null;
+  if (progress.lastLessonId && lessons.some((l) => l.id === progress.lastLessonId)) {
+    return progress.lastLessonId;
+  }
+  return lessons[0]?.id ?? null;
+}
+
+export function isCourseComplete(tree: CourseTree, progress: ProgressState): boolean {
+  const required = flatLessons(tree).filter((l) => l.required);
+  return required.length > 0 && required.every((l) => progress.completed.has(l.id));
+}

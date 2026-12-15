@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LOCALES, LOCALE_FLAG, type Locale } from '@gamepro/shared';
-import { storeLocale } from '../i18n';
+import { useAuth } from '../lib/auth';
 import br from '../assets/flags/br.svg';
 import us from '../assets/flags/us.svg';
 import es from '../assets/flags/es.svg';
@@ -33,13 +33,13 @@ export function Flag({ locale }: { locale: Locale }) {
 
 export function LanguageSelector() {
   const { i18n, t } = useTranslation();
+  const { setLocale } = useAuth();
   const [open, setOpen] = useState(false);
   const listId = useId();
   const current = i18n.language as Locale;
 
   function choose(locale: Locale) {
-    storeLocale(locale);
-    void i18n.changeLanguage(locale);
+    void setLocale(locale);
     setOpen(false);
   }
 
@@ -55,7 +55,7 @@ export function LanguageSelector() {
         className="flex min-h-11 items-center gap-2 rounded-lg border border-white/10 px-3 text-sm hover:border-lime-brand/60 focus-visible:outline-2 focus-visible:outline-lime-brand"
       >
         <Flag locale={current} />
-        <span className="hidden sm:inline">{LOCALE_LABEL[current]}</span>
+        <span className="hidden lg:inline">{LOCALE_LABEL[current]}</span>
       </button>
       {open && (
         <ul
