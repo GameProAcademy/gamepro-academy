@@ -198,6 +198,15 @@ jobs:
           set -e
           sleep 20
           curl -fsS -o /dev/null -w "pages %{http_code}\n" https://gamepro-academy.pages.dev/
+          # pages.dev must stay out of search engines; the canonical domain must be indexable.
           curl -fsSI https://gamepro-academy.pages.dev/ | grep -i "x-robots-tag: noindex"
+          if curl -fsS https://gamepro.academy/ | grep -q 'id="root"'; then
+            curl -fsS -o /dev/null -w "gamepro.academy %{http_code}\n" https://gamepro.academy/
+            if curl -fsSI https://gamepro.academy/ | grep -qi "x-robots-tag: noindex"; then
+              echo "gamepro.academy ainda está noindex"; exit 1
+            fi
+          else
+            echo "gamepro.academy ainda não aponta para o Pages (DNS) — verificação do domínio adiada"
+          fi
           curl -fsS https://academy-api-production-cf432d8f.up.railway.app/health
           curl -fsS https://academy-api-production-cf432d8f.up.railway.app/ready

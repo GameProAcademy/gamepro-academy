@@ -12,11 +12,15 @@ const LOCALES = [
 
 const LOCAL = process.env.E2E_LOCAL === '1';
 
-test('home renders and is not indexable during private phase', async ({ page }) => {
+test('home renders; only the pages.dev hostname is kept out of search engines', async ({
+  page,
+}) => {
   const res = await page.goto('/');
   // Security headers come from Cloudflare Pages `_headers`; the local preview server does not apply them.
   if (!LOCAL) {
-    expect(res?.headers()['x-robots-tag']).toContain('noindex');
+    const host = new URL(page.url()).hostname;
+    if (host.endsWith('.pages.dev')) expect(res?.headers()['x-robots-tag']).toContain('noindex');
+    else expect(res?.headers()['x-robots-tag'] ?? '').not.toContain('noindex');
     expect(res?.headers()['x-frame-options']).toBe('DENY');
   }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
