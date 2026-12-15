@@ -10,6 +10,8 @@ interface AuthState {
   /** UI hint only. Every privileged action is re-authorized by the API. */
   roles: string[];
   isStaff: boolean;
+  /** True while the signed-in user's roles are still being fetched (avoid a false "no access"). */
+  rolesLoading: boolean;
   emailVerified: boolean;
   signOut: () => Promise<void>;
   setLocale: (locale: Locale) => Promise<void>;
@@ -66,6 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       roles,
       isStaff: roles.some((r) => r === 'admin' || r === 'editor' || r === 'instructor'),
+      rolesLoading: Boolean(userId) && roleState?.userId !== userId,
       emailVerified: Boolean(session?.user.email_confirmed_at),
       signOut: async () => {
         await supabase?.auth.signOut();
@@ -78,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [session, loading, roles, userId],
+    [session, loading, roles, roleState, userId],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

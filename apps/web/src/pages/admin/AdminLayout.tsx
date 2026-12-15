@@ -5,8 +5,8 @@ import { useAuth } from '../../lib/auth';
 
 /** Admin UI is pt-BR only (mission §11). Visibility is a hint; the API enforces permissions. */
 export function AdminLayout() {
-  const { session, loading, isStaff } = useAuth();
-  if (loading) return <Spinner label="Carregando…" />;
+  const { session, loading, isStaff, rolesLoading } = useAuth();
+  if (loading || rolesLoading) return <Spinner label="Carregando…" />;
   if (!session) return <Navigate to="/login?next=/admin" replace />;
   if (!isStaff)
     return (
