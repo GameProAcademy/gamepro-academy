@@ -6,8 +6,8 @@ export function cx(...parts: (string | false | null | undefined)[]): string {
 
 type Variant = 'primary' | 'outline' | 'ghost' | 'danger';
 const variants: Record<Variant, string> = {
-  primary: 'bg-lime-brand text-ink hover:brightness-110 font-semibold',
-  outline: 'border border-white/15 hover:border-lime-brand/70 hover:text-lime-brand',
+  primary: 'bg-lime-brand text-ink hover:bg-lime-brand-hover font-semibold',
+  outline: 'border border-line-strong hover:border-lime-brand/70 hover:text-lime-brand',
   ghost: 'hover:bg-white/5',
   danger: 'border border-red-500/40 text-red-300 hover:bg-red-500/10',
 };
@@ -52,7 +52,9 @@ export function Field({
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx('rounded-2xl border border-white/5 bg-graphite/80 p-5', className)}>
+    <div
+      className={cx('surface-panel rounded-[var(--radius-card)] border border-line p-5', className)}
+    >
       {children}
     </div>
   );

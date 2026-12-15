@@ -99,5 +99,12 @@
   "verify_invalid": "Aucun certificat trouvé pour ce code.",
   "verify_issued_to": "Délivré à",
   "verify_course": "Cours",
-  "verify_date": "Date de délivrance"
+  "verify_date": "Date de délivrance",
+  "hero_eyebrow": "Counter-Strike 2 · Entraînement compétitif",
+  "pillar_tactics": "Tactiques par carte",
+  "pillar_tactics_body": "Exécutions, retakes et lecture de round pour chaque carte du pool compétitif.",
+  "pillar_aim": "Visée et mécanique",
+  "pillar_aim_body": "Contrôle du spray, placement du viseur et déplacements avec des routines d’entraînement.",
+  "pillar_mind": "Mental compétitif",
+  "pillar_mind_body": "Communication, routine et maîtrise émotionnelle pour jouer à haut niveau."
 }

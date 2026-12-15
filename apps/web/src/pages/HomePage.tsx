@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { CourseCard } from '../components/CourseCard';
 import { Spinner } from '../components/ui';
+import { HudLabel, TacticalBackdrop } from '../components/vgl/TacticalBackdrop';
 import { useAuth } from '../lib/auth';
 import { fetchCatalog, fetchMyEnrollments } from '../lib/catalog';
 
@@ -26,26 +27,47 @@ export function HomePage() {
   return (
     <div className="space-y-14">
       {!session && (
-        <section className="relative overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-graphite via-ink to-ink p-8 sm:p-14">
-          <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-lime-brand/10 blur-3xl" />
-          <h1 className="max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">
-            {t('hero_title')}
-          </h1>
-          <p className="mt-4 max-w-xl text-lg text-white/70">{t('hero_subtitle')}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              to="/signup"
-              className="inline-flex min-h-11 items-center rounded-lg bg-lime-brand px-5 font-semibold text-ink hover:brightness-110"
-            >
-              {t('nav_signup')}
-            </Link>
-            <Link
-              to="/courses"
-              className="inline-flex min-h-11 items-center rounded-lg border border-lime-brand px-5 font-semibold text-lime-brand hover:bg-lime-brand hover:text-ink"
-            >
-              {t('cta_browse')}
-            </Link>
+        <section className="relative -mx-4 overflow-hidden border-y border-line px-4 py-16 sm:mx-0 sm:rounded-3xl sm:border sm:px-12 sm:py-24">
+          <TacticalBackdrop />
+          <div className="relative max-w-3xl vgl-rise">
+            <HudLabel>{t('hero_eyebrow')}</HudLabel>
+            <h1 className="mt-4 text-4xl leading-[1.05] font-bold sm:text-6xl">
+              <span className="text-gradient-primary">{t('hero_title')}</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-muted-fg">{t('hero_subtitle')}</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link
+                to="/signup"
+                className="inline-flex min-h-12 items-center rounded-lg bg-lime-brand px-6 font-semibold text-ink shadow-glow transition hover:bg-lime-brand-hover"
+              >
+                {t('nav_signup')}
+              </Link>
+              <Link
+                to="/courses"
+                className="inline-flex min-h-12 items-center rounded-lg border border-line-strong bg-ink/60 px-6 font-semibold backdrop-blur transition hover:border-lime-brand hover:text-lime-brand"
+              >
+                {t('cta_browse')}
+              </Link>
+            </div>
           </div>
+          <ul className="relative mt-14 grid gap-4 md:grid-cols-3">
+            {(
+              [
+                ['pillar_tactics', 'pillar_tactics_body', 'border-t-side-ct'],
+                ['pillar_aim', 'pillar_aim_body', 'border-t-lime-brand'],
+                ['pillar_mind', 'pillar_mind_body', 'border-t-side-t'],
+              ] as const
+            ).map(([title, body, accent], i) => (
+              <li
+                key={title}
+                style={{ '--vgl-i': i } as React.CSSProperties}
+                className={`vgl-rise surface-panel rounded-[var(--radius-card)] border border-line border-t-2 ${accent} p-5`}
+              >
+                <h2 className="font-semibold">{t(title)}</h2>
+                <p className="mt-1 text-sm text-muted-fg">{t(body)}</p>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -94,8 +116,13 @@ export function HomePage() {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section aria-label={title}>
-      <h2 className="mb-5 text-xl font-semibold">{title}</h2>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{children}</div>
+      <div className="mb-5 flex items-center gap-3">
+        <h2 className="text-xl font-semibold">{title}</h2>
+        <span className="h-px flex-1 bg-gradient-to-r from-line to-transparent" />
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        {children}
+      </div>
     </section>
   );
 }

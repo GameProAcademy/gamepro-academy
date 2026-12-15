@@ -16,7 +16,7 @@ export function CourseCard({ course, percent }: { course: CourseSummary; percent
   return (
     <Link
       to={`/courses/${course.slug}`}
-      className="group flex flex-col rounded-2xl border border-white/5 bg-graphite/80 p-5 transition hover:-translate-y-0.5 hover:border-lime-brand/40 hover:shadow-lg hover:shadow-lime-brand/5 motion-reduce:hover:translate-y-0"
+      className="group vgl-lift surface-panel flex flex-col rounded-[var(--radius-card)] border border-line p-4 hover:border-lime-brand/50"
     >
       <div className="mb-4 flex aspect-video items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-slate-panel to-ink">
         {coverUrl(course.cover_path) ? (

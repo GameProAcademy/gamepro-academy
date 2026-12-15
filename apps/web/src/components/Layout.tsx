@@ -34,7 +34,7 @@ export function Layout({ children }: { children: ReactNode }) {
         {t('skip_to_content')}
       </a>
       <header className="sticky top-0 z-30 border-b border-white/5 bg-ink/85 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2.5">
+        <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2.5">
           <Logo />
           <nav className="ml-2 hidden items-center md:flex" aria-label="Principal">
             <NavLink to="/" end className={link}>
@@ -118,7 +118,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </NavLink>
         </nav>
       </header>
-      <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
+      <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-8">
         {children}
       </main>
       <footer className="border-t border-white/5 px-4 py-6 text-center text-xs text-white/45">

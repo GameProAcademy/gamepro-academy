@@ -99,5 +99,12 @@
   "verify_invalid": "No certificate found for this code.",
   "verify_issued_to": "Issued to",
   "verify_course": "Course",
-  "verify_date": "Issue date"
+  "verify_date": "Issue date",
+  "hero_eyebrow": "Counter-Strike 2 · Competitive training",
+  "pillar_tactics": "Map tactics",
+  "pillar_tactics_body": "Executes, retakes and round reading for every map in the competitive pool.",
+  "pillar_aim": "Aim & mechanics",
+  "pillar_aim_body": "Spray control, crosshair placement and movement with training routines.",
+  "pillar_mind": "Competitive mindset",
+  "pillar_mind_body": "Communication, routine and emotional control to play at a high level."
 }

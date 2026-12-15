@@ -99,5 +99,12 @@
   "verify_invalid": "No se encontró ningún certificado con este código.",
   "verify_issued_to": "Emitido a",
   "verify_course": "Curso",
-  "verify_date": "Fecha de emisión"
+  "verify_date": "Fecha de emisión",
+  "hero_eyebrow": "Counter-Strike 2 · Entrenamiento competitivo",
+  "pillar_tactics": "Tácticas por mapa",
+  "pillar_tactics_body": "Ejecuciones, retakes y lectura de ronda para cada mapa del pool competitivo.",
+  "pillar_aim": "Puntería y mecánica",
+  "pillar_aim_body": "Control de spray, crosshair placement y movimiento con rutinas de entrenamiento.",
+  "pillar_mind": "Mentalidad competitiva",
+  "pillar_mind_body": "Comunicación, rutina y control emocional para jugar a alto nivel."
 }
