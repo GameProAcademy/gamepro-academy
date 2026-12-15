@@ -1,0 +1,22 @@
+{
+  "nav_home": "Início",
+  "nav_courses": "Cursos",
+  "nav_login": "Entrar",
+  "language": "Idioma",
+  "hero_title": "Aprenda CS2 com quem joga no nível pro",
+  "hero_subtitle": "Cursos, aulas e progresso salvos em qualquer dispositivo.",
+  "cta_browse": "Ver cursos",
+  "continue_learning": "Continue aprendendo",
+  "my_courses": "Meus cursos",
+  "featured": "Cursos em destaque",
+  "completed": "Concluídos",
+  "search_placeholder": "Buscar cursos e aulas",
+  "empty_courses": "Nenhum curso disponível ainda.",
+  "unavailable_title": "Conteúdo indisponível neste idioma",
+  "unavailable_body": "Esta aula ainda não foi publicada no idioma selecionado. Você pode trocar de idioma para assisti-la.",
+  "switch_language": "Trocar idioma",
+  "prev_lesson": "Aula anterior",
+  "next_lesson": "Próxima aula",
+  "mark_complete": "Marcar como concluída",
+  "footer_rights": "Todos os direitos reservados."
+}

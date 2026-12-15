@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-lime-brand: #a4ee65;
+  --color-lime-brand-dim: #7dc443;
+  --color-ink: #0b0d0c;
+  --color-graphite: #16191a;
+  --color-slate-panel: #1f2324;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-ink);
+  color: #f2f4f3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "nav_home": "Accueil",
+  "nav_courses": "Cours",
+  "nav_login": "Se connecter",
+  "language": "Langue",
+  "hero_title": "Apprenez CS2 avec ceux qui jouent au niveau pro",
+  "hero_subtitle": "Cours, leçons et progression enregistrés sur tous vos appareils.",
+  "cta_browse": "Voir les cours",
+  "continue_learning": "Reprendre l’apprentissage",
+  "my_courses": "Mes cours",
+  "featured": "Cours à la une",
+  "completed": "Terminés",
+  "search_placeholder": "Rechercher des cours et des leçons",
+  "empty_courses": "Aucun cours disponible pour le moment.",
+  "unavailable_title": "Contenu indisponible dans cette langue",
+  "unavailable_body": "Cette leçon n’est pas encore publiée dans la langue choisie. Vous pouvez changer de langue pour la regarder.",
+  "switch_language": "Changer de langue",
+  "prev_lesson": "Leçon précédente",
+  "next_lesson": "Leçon suivante",
+  "mark_complete": "Marquer comme terminée",
+  "footer_rights": "Tous droits réservés."
+}

@@ -1,0 +1,70 @@
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
+import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
+import type { Env } from './env';
+import { bearerToken, type AuthUser, type TokenVerifier } from './lib/auth';
+import { videoRoutes } from './modules/videos/routes';
+
+export type StaffRoleResolver = (userId: string) => Promise<boolean>;
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    requireUser: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
+    requireStaff: (req: FastifyRequest, reply: FastifyReply) => Promise<void>;
+  }
+  interface FastifyRequest {
+    user?: AuthUser;
+  }
+}
+
+export interface AppDeps {
+  env: Env;
+  verifyToken: TokenVerifier;
+  isStaff: StaffRoleResolver;
+  checkDatabase: () => Promise<boolean>;
+}
+
+export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger: deps.env.NODE_ENV === 'test' ? false : { redact: ['req.headers.authorization'] },
+    trustProxy: true,
+    bodyLimit: 1_048_576,
+  });
+
+  const origins = deps.env.CORS_ORIGINS.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  await app.register(helmet, { contentSecurityPolicy: false });
+  await app.register(cors, { origin: origins, credentials: false });
+  await app.register(rateLimit, { max: 300, timeWindow: '1 minute' });
+
+  app.decorateRequest('user', undefined);
+
+  app.decorate('requireUser', async (req: FastifyRequest, reply: FastifyReply) => {
+    const token = bearerToken(req.headers.authorization);
+    if (!token) return reply.code(401).send({ error: 'unauthorized' });
+    try {
+      req.user = await deps.verifyToken(token);
+    } catch {
+      return reply.code(401).send({ error: 'unauthorized' });
+    }
+  });
+
+  app.decorate('requireStaff', async (req: FastifyRequest, reply: FastifyReply) => {
+    await app.requireUser(req, reply);
+    if (reply.sent) return;
+    if (!req.user || !(await deps.isStaff(req.user.id))) {
+      return reply.code(403).send({ error: 'forbidden' });
+    }
+  });
+
+  app.get('/health', async () => ({ status: 'ok' }));
+  app.get('/ready', async (_req, reply) => {
+    const db = await deps.checkDatabase().catch(() => false);
+    return reply.code(db ? 200 : 503).send({ status: db ? 'ready' : 'degraded', database: db });
+  });
+
+  videoRoutes(app);
+  return app;
+}
