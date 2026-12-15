@@ -1,236 +1,457 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+/**
+ * Login / register / password recovery — same screens and flows as CS2 PRO
+ * (cs2-pro-hub@24fdf40 src/routes/login.tsx, register.tsx, reset-password.tsx), on the Academy's
+ * own Supabase Auth. Deliberately NOT carried over (CS2 PRO-only features the Academy does not
+ * have): FACEIT sign-in, Turnstile captcha, MFA step, account-lifecycle precheck, optional
+ * profile fields (country/level/platform/goal), marketing/terms consent and legal links.
+ */
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Field } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { db } from '../lib/supabase';
-import { MapScene } from '../components/vgl/MapScene';
-import { HudLabel } from '../components/vgl/TacticalBackdrop';
+import {
+  AuthAlert,
+  AuthButton,
+  AuthButtonLink,
+  AuthInput,
+  AuthLabel,
+  AuthLayout,
+  AuthNotice,
+  MIN_PASSWORD_LENGTH,
+  PasswordInput,
+  isValidEmail,
+  passwordLevel,
+  passwordScore,
+} from '../components/auth/AuthKit';
+import { cx } from '../components/ui';
 
 /** Only same-site relative paths are allowed as post-login redirects (no open redirect). */
 export function safeNext(value: string | null): string {
   return value && /^\/(?!\/)[\w\-/?=&.%]*$/.test(value) ? value : '/';
 }
 
-function AuthCard({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="relative -mx-4 -my-8 flex min-h-[calc(100dvh-8rem)] items-center justify-center overflow-hidden px-4 py-10">
-      <MapScene map="de_inferno" strength={0.45} />
-      <Card className="relative w-full max-w-md p-7 vgl-rise">
-        <HudLabel>GamePro Academy</HudLabel>
-        <h1 className="mt-2 mb-6 text-2xl font-bold">{title}</h1>
-        {children}
-      </Card>
-    </div>
-  );
-}
+const k = (key: string) => `cs2auth.${key}`;
 
-export function LoginPage() {
+/* ------------------------------------------------------------------------------------ login */
+
+export function LoginPage({ initialMode = 'signIn' }: { initialMode?: 'signIn' | 'forgot' }) {
   const { t } = useTranslation();
   const { session } = useAuth();
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const [mode, setMode] = useState<'signIn' | 'forgot'>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const next = safeNext(params.get('next'));
 
-  if (session) return <Navigate to={next} replace />;
+  if (session && mode === 'signIn') return <Navigate to={next} replace />;
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(false);
-    const { error: err } = await db().auth.signInWithPassword({ email, password });
-    setBusy(false);
-    // Generic message: never reveal whether the email exists (anti-enumeration).
-    if (err) setError(true);
-    else navigate(next, { replace: true });
+  async function handleSignIn(event: FormEvent) {
+    event.preventDefault();
+    if (loading) return;
+    setError(null);
+    setNotice(null);
+    if (!email.trim()) return setError(t(k('login_emailRequired')));
+    if (!isValidEmail(email)) return setError(t(k('login_emailInvalid')));
+    setLoading(true);
+    const { error: err } = await db().auth.signInWithPassword({ email: email.trim(), password });
+    setLoading(false);
+    // Generic message: never reveal whether the account exists (anti-enumeration).
+    if (err) return setError(t(k('login_genericError')));
+    navigate(next, { replace: true });
   }
 
-  return (
-    <AuthCard title={t('login_title')}>
-      <form onSubmit={(e) => void submit(e)} className="space-y-4">
-        <Field
-          label={t('email')}
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <Field
-          label={t('password')}
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        {error && (
-          <p role="alert" className="text-sm text-red-300">
-            {t('auth_error')}
-          </p>
-        )}
-        <Button type="submit" className="w-full" disabled={busy}>
-          {t('nav_login')}
-        </Button>
-      </form>
-      <div className="mt-5 flex flex-col gap-2 text-sm">
-        <Link to="/forgot-password" className="text-lime-brand hover:underline">
-          {t('forgot_link')}
-        </Link>
-        <Link to="/signup" className="text-white/70 hover:text-white">
-          {t('no_account')}
-        </Link>
-      </div>
-    </AuthCard>
-  );
-}
-
-export function SignupPage() {
-  const { t, i18n } = useTranslation();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (password.length < 8) return setState('error');
-    setState('busy');
-    const { error } = await db().auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: `${window.location.origin}/login`,
-        data: { locale: i18n.language },
-      },
+  async function handleForgot(event: FormEvent) {
+    event.preventDefault();
+    if (loading) return;
+    setError(null);
+    setNotice(null);
+    if (!email.trim()) return setError(t(k('login_emailRequired')));
+    if (!isValidEmail(email)) return setError(t(k('login_emailInvalid')));
+    setLoading(true);
+    const { error: err } = await db().auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
     });
-    setState(error ? 'error' : 'done');
+    setLoading(false);
+    // Rate limits / transport failures are surfaced; account existence never is.
+    if (err && err.status && err.status >= 429) return setError(t(k('login_genericError')));
+    setNotice(t(k('login_forgotSent')));
   }
 
+  const isForgot = mode === 'forgot';
   return (
-    <AuthCard title={t('signup_title')}>
-      {state === 'done' ? (
-        <p role="status" className="text-lime-brand">
-          {t('signup_done')}
-        </p>
-      ) : (
-        <form onSubmit={(e) => void submit(e)} className="space-y-4">
-          <Field
-            label={t('email')}
+    <AuthLayout
+      title={isForgot ? t(k('login_forgotTitle')) : t(k('login_title'))}
+      subtitle={isForgot ? t(k('login_forgotSubtitle')) : t(k('login_subtitle'))}
+      footer={
+        isForgot ? null : (
+          <Link to="/register" className="font-medium text-lime-brand hover:underline">
+            {t(k('register_submit'))}
+          </Link>
+        )
+      }
+    >
+      <form
+        noValidate
+        className="space-y-4"
+        onSubmit={(e) => void (isForgot ? handleForgot(e) : handleSignIn(e))}
+      >
+        <div className="space-y-2">
+          <AuthLabel htmlFor="email">{t(k('login_email'))}</AuthLabel>
+          <AuthInput
+            id="email"
+            name="email"
             type="email"
             autoComplete="email"
-            required
+            placeholder={t(k('login_emailPlaceholder'))}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-          />
-          <Field
-            label={t('password')}
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
+            disabled={loading}
             required
-            hint={t('password_hint')}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
           />
-          {state === 'error' && (
-            <p role="alert" className="text-sm text-red-300">
-              {t('auth_error')}
-            </p>
-          )}
-          <Button type="submit" className="w-full" disabled={state === 'busy'}>
-            {t('nav_signup')}
-          </Button>
-        </form>
-      )}
-      <Link to="/login" className="mt-5 block text-sm text-white/70 hover:text-white">
-        {t('have_account')}
-      </Link>
-    </AuthCard>
+        </div>
+        {!isForgot ? (
+          <div className="space-y-2">
+            <AuthLabel htmlFor="password">{t(k('login_password'))}</AuthLabel>
+            <PasswordInput
+              id="password"
+              name="password"
+              autoComplete="current-password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={loading}
+              required
+            />
+          </div>
+        ) : null}
+        {error ? <AuthAlert>{error}</AuthAlert> : null}
+        {notice ? <AuthNotice>{notice}</AuthNotice> : null}
+        <AuthButton type="submit" className="w-full" disabled={loading}>
+          {loading
+            ? isForgot
+              ? t(k('login_forgotSending'))
+              : t(k('login_loading'))
+            : isForgot
+              ? t(k('login_forgotSubmit'))
+              : t(k('login_submit'))}
+        </AuthButton>
+        <AuthButton
+          variant="ghost"
+          className="w-full"
+          disabled={loading}
+          onClick={() => {
+            setMode(isForgot ? 'signIn' : 'forgot');
+            setError(null);
+            setNotice(null);
+            setPassword('');
+          }}
+        >
+          {isForgot ? t(k('login_backToLogin')) : t(k('login_forgot'))}
+        </AuthButton>
+      </form>
+    </AuthLayout>
   );
 }
 
 export function ForgotPasswordPage() {
-  const { t } = useTranslation();
-  const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
+  return <LoginPage initialMode="forgot" />;
+}
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    await db().auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+/* --------------------------------------------------------------------------------- register */
+
+const METER: Record<number, string> = {
+  1: 'bg-danger',
+  2: 'bg-warning',
+  3: 'bg-lime-brand/70',
+  4: 'bg-lime-brand',
+};
+const LEVEL_TEXT: Record<string, string> = {
+  weak: 'text-danger',
+  fair: 'text-warning',
+  good: 'text-lime-brand/80',
+  strong: 'text-lime-brand',
+};
+
+export function RegisterPage() {
+  const { t, i18n } = useTranslation();
+  const { session } = useAuth();
+  const [name, setName] = useState('');
+  const [nickname, setNickname] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
+  const score = passwordScore(password);
+  const pwLevel = passwordLevel(password);
+  const mismatch = confirm.length > 0 && password !== confirm;
+
+  if (session && !done) return <Navigate to="/" replace />;
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (loading) return;
+    setError(null);
+    if (!email.trim()) return setError(t(k('login_emailRequired')));
+    if (!isValidEmail(email)) return setError(t(k('login_emailInvalid')));
+    if (password.length < MIN_PASSWORD_LENGTH) return setError(t(k('register_passwordMin')));
+    if (password !== confirm) return setError(t(k('register_passwordMismatch')));
+    setLoading(true);
+    const { error: err } = await db().auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}/login`,
+        data: {
+          display_name: name.trim() || nickname.trim() || email.split('@')[0],
+          ...(nickname.trim() ? { nickname: nickname.trim() } : {}),
+          locale: i18n.language,
+        },
+      },
     });
-    setSent(true); // same response whether or not the account exists
+    setLoading(false);
+    // Generic: never says whether the e-mail is already registered.
+    if (err) return setError(t(k('register_genericError')));
+    setDone(true);
+  }
+
+  if (done) {
+    return (
+      <AuthLayout title={t(k('register_successTitle'))} subtitle={t(k('register_checkEmail'))}>
+        <AuthButtonLink to="/login" className="w-full">
+          {t(k('register_signIn'))}
+        </AuthButtonLink>
+      </AuthLayout>
+    );
   }
 
   return (
-    <AuthCard title={t('forgot_title')}>
-      {sent ? (
-        <p role="status" className="text-white/80">
-          {t('reset_sent')}
-        </p>
-      ) : (
-        <form onSubmit={(e) => void submit(e)} className="space-y-4">
-          <Field
-            label={t('email')}
+    <AuthLayout
+      title={t(k('register_title'))}
+      subtitle={t(k('register_subtitle'))}
+      footer={
+        <span className="text-muted-fg">
+          {t(k('register_hasAccount'))}{' '}
+          <Link to="/login" className="font-medium text-lime-brand hover:underline">
+            {t(k('register_signIn'))}
+          </Link>
+        </span>
+      }
+    >
+      <form noValidate className="space-y-4" onSubmit={(e) => void handleSubmit(e)}>
+        <div className="space-y-2">
+          <AuthLabel htmlFor="name">{t(k('register_name'))}</AuthLabel>
+          <AuthInput
+            id="name"
+            autoComplete="name"
+            maxLength={80}
+            placeholder={t(k('vgl53_register_namePlaceholder'))}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            disabled={loading}
+          />
+        </div>
+        <div className="space-y-2">
+          <AuthLabel htmlFor="nickname">{t(k('register_nickname'))}</AuthLabel>
+          <AuthInput
+            id="nickname"
+            autoComplete="nickname"
+            maxLength={40}
+            placeholder={t(k('vgl53_register_nickPlaceholder'))}
+            value={nickname}
+            onChange={(e) => setNickname(e.target.value)}
+            disabled={loading}
+          />
+        </div>
+        <div className="space-y-2">
+          <AuthLabel htmlFor="email">{t(k('register_email'))}</AuthLabel>
+          <AuthInput
+            id="email"
             type="email"
             autoComplete="email"
-            required
+            placeholder={t(k('login_emailPlaceholder'))}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={loading}
+            required
           />
-          <Button type="submit" className="w-full">
-            {t('send_reset')}
-          </Button>
-        </form>
-      )}
-    </AuthCard>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <AuthLabel htmlFor="password">{t(k('register_password'))}</AuthLabel>
+            <PasswordInput
+              id="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={loading}
+              aria-describedby="password-strength"
+              aria-invalid={password.length > 0 && password.length < MIN_PASSWORD_LENGTH}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <AuthLabel htmlFor="confirm">{t(k('register_confirmPassword'))}</AuthLabel>
+            <PasswordInput
+              id="confirm"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              disabled={loading}
+              aria-describedby="password-match"
+              aria-invalid={mismatch}
+              required
+            />
+            {mismatch ? (
+              <p id="password-match" className="text-xs text-danger" data-password-mismatch>
+                {t(k('register_passwordMismatch'))}
+              </p>
+            ) : null}
+          </div>
+        </div>
+        <div id="password-strength" className="space-y-1.5" data-password-level={pwLevel}>
+          <div className="grid grid-cols-4 gap-1" aria-hidden>
+            {[1, 2, 3, 4].map((i) => (
+              <span
+                key={i}
+                className={cx(
+                  'h-1.5 rounded-full transition-colors duration-300',
+                  i <= score ? METER[score] : 'bg-slate-panel',
+                )}
+              />
+            ))}
+          </div>
+          <p className="flex flex-wrap justify-between gap-2 text-xs">
+            <span className={pwLevel === 'tooShort' ? 'text-danger' : 'text-muted-fg'}>
+              {t(k('vgl53_register_minRule')).replace('{n}', String(MIN_PASSWORD_LENGTH))}
+            </span>
+            {pwLevel !== 'empty' && pwLevel !== 'tooShort' ? (
+              <span className={cx('font-medium', LEVEL_TEXT[pwLevel])}>
+                {t(k(`vgl53_register_strength_${pwLevel}`))}
+              </span>
+            ) : null}
+          </p>
+        </div>
+        {error ? <AuthAlert>{error}</AuthAlert> : null}
+        <AuthButton type="submit" className="w-full" disabled={loading}>
+          {loading ? t(k('register_submitting')) : t(k('register_submit'))}
+        </AuthButton>
+      </form>
+    </AuthLayout>
   );
 }
 
+/** Kept for existing links/e-mails that still point to /signup. */
+export function SignupPage() {
+  return <Navigate to="/register" replace />;
+}
+
+/* ---------------------------------------------------------------------------- reset password */
+
 export function ResetPasswordPage() {
   const { t } = useTranslation();
+  const [ready, setReady] = useState(false);
+  const [hasRecoverySession, setHasRecoverySession] = useState(false);
   const [password, setPassword] = useState('');
-  const [state, setState] = useState<'idle' | 'done' | 'error'>('idle');
+  const [confirm, setConfirm] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (password.length < 8) return setState('error');
-    const { error } = await db().auth.updateUser({ password });
-    setState(error ? 'error' : 'done');
+  useEffect(() => {
+    // Supabase exchanges the recovery link for a session before this mounts;
+    // onAuthStateChange also fires PASSWORD_RECOVERY on slower exchanges.
+    let active = true;
+    const { data: sub } = db().auth.onAuthStateChange((_event, session) => {
+      if (active && session) setHasRecoverySession(true);
+    });
+    void db()
+      .auth.getSession()
+      .then(({ data }) => {
+        if (!active) return;
+        setHasRecoverySession(Boolean(data.session));
+        setReady(true);
+      });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (loading) return;
+    setError(null);
+    if (password.length < MIN_PASSWORD_LENGTH) return setError(t(k('register_passwordMin')));
+    if (password !== confirm) return setError(t(k('register_passwordMismatch')));
+    setLoading(true);
+    const { error: err } = await db().auth.updateUser({ password });
+    setLoading(false);
+    if (err) return setError(t(k('reset_genericError')));
+    setDone(true);
+  }
+
+  if (done) {
+    return (
+      <AuthLayout title={t(k('reset_title'))} subtitle={t(k('reset_success'))}>
+        <AuthButtonLink to="/login" className="w-full">
+          {t(k('login_submit'))}
+        </AuthButtonLink>
+      </AuthLayout>
+    );
   }
 
   return (
-    <AuthCard title={t('reset_title')}>
-      {state === 'done' ? (
-        <p role="status" className="text-lime-brand">
-          {t('password_updated')}
-        </p>
+    <AuthLayout title={t(k('reset_title'))} subtitle={t(k('reset_subtitle'))}>
+      {ready && !hasRecoverySession ? (
+        <div className="space-y-4">
+          <AuthAlert>{t(k('reset_invalidLink'))}</AuthAlert>
+          <AuthButtonLink to="/forgot-password" variant="outline" className="w-full">
+            {t(k('login_forgot'))}
+          </AuthButtonLink>
+          <AuthButtonLink to="/login" variant="ghost" className="w-full">
+            {t(k('login_backToLogin'))}
+          </AuthButtonLink>
+        </div>
       ) : (
-        <form onSubmit={(e) => void submit(e)} className="space-y-4">
-          <Field
-            label={t('new_password')}
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-            hint={t('password_hint')}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          {state === 'error' && (
-            <p role="alert" className="text-sm text-red-300">
-              {t('auth_error')}
-            </p>
-          )}
-          <Button type="submit" className="w-full">
-            {t('save_password')}
-          </Button>
+        <form noValidate className="space-y-4" onSubmit={(e) => void handleSubmit(e)}>
+          <div className="space-y-2">
+            <AuthLabel htmlFor="new-password">{t(k('reset_newPassword'))}</AuthLabel>
+            <PasswordInput
+              id="new-password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={loading || !ready}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <AuthLabel htmlFor="confirm-password">{t(k('reset_confirmPassword'))}</AuthLabel>
+            <PasswordInput
+              id="confirm-password"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              disabled={loading || !ready}
+              required
+            />
+          </div>
+          {error ? <AuthAlert>{error}</AuthAlert> : null}
+          <AuthButton type="submit" className="w-full" disabled={loading || !ready}>
+            {loading ? t(k('reset_submitting')) : t(k('reset_submit'))}
+          </AuthButton>
+          <AuthButtonLink to="/login" variant="ghost" className="w-full">
+            {t(k('login_backToLogin'))}
+          </AuthButtonLink>
         </form>
       )}
-    </AuthCard>
+    </AuthLayout>
   );
 }

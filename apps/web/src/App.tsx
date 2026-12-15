@@ -9,7 +9,13 @@ import { supabase } from './lib/supabase';
 import { HomePage } from './pages/HomePage';
 import { CatalogPage } from './pages/CatalogPage';
 import { CoursePage } from './pages/CoursePage';
-import { ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from './pages/AuthPages';
+import {
+  ForgotPasswordPage,
+  LoginPage,
+  RegisterPage,
+  ResetPasswordPage,
+  SignupPage,
+} from './pages/AuthPages';
 
 // Code splitting: player and admin are loaded on demand.
 const LearnPage = lazy(() => import('./pages/LearnPage').then((m) => ({ default: m.LearnPage })));
@@ -42,7 +48,6 @@ function NotFound() {
 }
 
 export function App() {
-  const { t } = useTranslation();
   if (!supabase) {
     return (
       <p className="p-8 text-red-300">
@@ -54,31 +59,42 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          <Layout>
-            <Suspense fallback={<Spinner label={t('loading')} />}>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/courses" element={<CatalogPage />} />
-                <Route path="/courses/:slug" element={<CoursePage />} />
-                <Route path="/learn/:slug" element={<LearnPage />} />
-                <Route path="/learn/:slug/:lessonId" element={<LearnPage />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/signup" element={<SignupPage />} />
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                <Route path="/reset-password" element={<ResetPasswordPage />} />
-                <Route path="/profile" element={<ProfilePage />} />
-                <Route path="/verify/:code" element={<VerifyPage />} />
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<AdminDashboard />} />
-                  <Route path="courses" element={<AdminCourses />} />
-                  <Route path="courses/:id" element={<AdminCourseEditor />} />
-                </Route>
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </Layout>
+          <Routes>
+            {/* Auth screens are full-page (CS2 PRO layout): no site header/footer. */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="*" element={<SiteRoutes />} />
+          </Routes>
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>
+  );
+}
+
+function SiteRoutes() {
+  const { t } = useTranslation();
+  return (
+    <Layout>
+      <Suspense fallback={<Spinner label={t('loading')} />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/courses" element={<CatalogPage />} />
+          <Route path="/courses/:slug" element={<CoursePage />} />
+          <Route path="/learn/:slug" element={<LearnPage />} />
+          <Route path="/learn/:slug/:lessonId" element={<LearnPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/verify/:code" element={<VerifyPage />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="courses" element={<AdminCourses />} />
+            <Route path="courses/:id" element={<AdminCourseEditor />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </Layout>
   );
 }

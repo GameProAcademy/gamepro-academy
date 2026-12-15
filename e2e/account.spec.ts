@@ -12,9 +12,9 @@ test.describe('student account', () => {
 
   test('login, session persists across reload, logout', async ({ page }) => {
     await page.goto('/login');
-    await page.getByLabel(/e-mail|email/i).fill(email ?? '');
-    await page.getByLabel(/senha|password/i).fill(password ?? '');
-    await page.locator('form').getByRole('button').click();
+    await page.locator('#email').fill(email ?? '');
+    await page.locator('#password').fill(password ?? '');
+    await page.locator('form button[type="submit"]').click();
     await expect(page).toHaveURL(/\/$/);
     await page.reload();
     await expect(page.getByRole('link', { name: /perfil|profile/i })).toBeVisible();
@@ -24,9 +24,9 @@ test.describe('student account', () => {
 
   test('non-staff account cannot use the admin panel', async ({ page }) => {
     await page.goto('/login?next=/admin');
-    await page.getByLabel(/e-mail|email/i).fill(email ?? '');
-    await page.getByLabel(/senha|password/i).fill(password ?? '');
-    await page.locator('form').getByRole('button').click();
+    await page.locator('#email').fill(email ?? '');
+    await page.locator('#password').fill(password ?? '');
+    await page.locator('form button[type="submit"]').click();
     await expect(page.getByText('Você não tem acesso à administração.')).toBeVisible();
   });
 
@@ -35,9 +35,9 @@ test.describe('student account', () => {
     request,
   }) => {
     await page.goto('/login');
-    await page.getByLabel(/e-mail|email/i).fill(email ?? '');
-    await page.getByLabel(/senha|password/i).fill(password ?? '');
-    await page.locator('form').getByRole('button').click();
+    await page.locator('#email').fill(email ?? '');
+    await page.locator('#password').fill(password ?? '');
+    await page.locator('form button[type="submit"]').click();
     await expect(page).toHaveURL(/\/$/);
     const token = await page.evaluate(() => {
       const k = Object.keys(localStorage).find((x) => x.endsWith('-auth-token'));

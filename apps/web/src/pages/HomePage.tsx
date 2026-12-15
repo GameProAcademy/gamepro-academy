@@ -51,7 +51,7 @@ export function HomePage() {
             <p className="mt-5 max-w-xl text-lg text-muted-fg">{t('hero_subtitle')}</p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
-                to="/signup"
+                to="/register"
                 className="inline-flex min-h-12 items-center rounded-lg bg-lime-brand px-6 font-semibold text-ink shadow-glow transition hover:bg-lime-brand-hover"
               >
                 {t('nav_signup')}

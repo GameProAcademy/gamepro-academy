@@ -51,17 +51,46 @@ test('login with wrong credentials shows a generic error (no account enumeration
   page,
 }) => {
   await page.goto('/login');
-  await page.getByLabel(/e-mail|email/i).fill(`nobody-${Date.now()}@example.com`);
-  await page.getByLabel(/senha|password/i).fill('wrong-password-123');
-  await page.locator('form').getByRole('button').click();
+  await page.locator('#email').fill(`nobody-${Date.now()}@example.com`);
+  await page.locator('#password').fill('wrong-password-123');
+  await page.locator('form button[type="submit"]').click();
   await expect(page.getByRole('alert')).toBeVisible();
 });
 
 test('forgot password gives the same answer for any e-mail', async ({ page }) => {
   await page.goto('/forgot-password');
-  await page.getByLabel(/e-mail|email/i).fill(`nobody-${Date.now()}@example.com`);
-  await page.locator('form').getByRole('button').click();
+  await page.locator('#email').fill(`nobody-${Date.now()}@example.com`);
+  await page.locator('form button[type="submit"]').click();
   await expect(page.getByRole('status')).toBeVisible();
+});
+
+test('auth screens follow the CS2 PRO layout and behaviour', async ({ page }) => {
+  await page.goto('/signup');
+  await expect(page).toHaveURL(/\/register$/);
+  await expect(page.locator('[data-auth-layout]')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'GamePro Academy' })).toBeVisible();
+  // Show/hide only swaps the input type.
+  const pw = page.locator('#password');
+  await pw.fill('abc');
+  await expect(pw).toHaveAttribute('type', 'password');
+  await page.locator('button[aria-controls="password"]').click();
+  await expect(pw).toHaveAttribute('type', 'text');
+  await expect(pw).toHaveValue('abc');
+  // Live strength meter + mismatch hint.
+  await pw.fill('Abcdef12!x');
+  await expect(page.locator('[data-password-level]')).toHaveAttribute(
+    'data-password-level',
+    'strong',
+  );
+  await page.locator('#confirm').fill('different');
+  await expect(page.locator('[data-password-mismatch]')).toBeVisible();
+  // Validation happens before any request.
+  await page.locator('#email').fill('not-an-email');
+  await page.locator('form button[type="submit"]').click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  // Recovery page without a recovery session shows the invalid-link state.
+  await page.goto('/reset-password');
+  await expect(page.getByRole('alert')).toBeVisible();
 });
 
 test('open redirect is ignored after login page', async ({ page }) => {
@@ -72,7 +101,7 @@ test('open redirect is ignored after login page', async ({ page }) => {
 for (const width of [1920, 1440, 1366, 1024, 768, 390, 360]) {
   test(`no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/courses', '/login', '/signup']) {
+    for (const path of ['/', '/courses', '/login', '/register', '/reset-password']) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
