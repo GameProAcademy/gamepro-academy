@@ -1,6 +1,6 @@
 # PROJECT STATUS — GamePro Academy
 
-Atualizado: 2026-12-15 (sessão 1). O estado real (GitHub/Railway/Supabase) prevalece sobre este arquivo.
+Atualizado: 2026-12-15 (sessão 1, parte 2). O estado real (GitHub/Railway/Supabase) prevalece sobre este arquivo.
 
 ## Recursos criados
 
@@ -20,9 +20,9 @@ Nenhum recurso do CS2 PRO (Railway aa2176ec, 6499df1e, dffd5add; Lovable) foi li
 
 ## Não feito / pendências (próxima ação exata primeiro)
 
-1. Criar repo `GameProAcademy/gamepro-academy` (bloqueado pelo modo automático; precisa de aprovação do dono) → `git push -u origin main`.
-2. Ativar R2 no painel Cloudflare (dono) → bucket `gamepro-academy-private`.
+1. Decisões do dono sobre migração (ver docs/migration/WORDPRESS_AUDIT.md): agrupamento de idiomas, vídeos Drive/sem URL, origem das matrículas.
+2. `SUPABASE_SECRET_KEY` precisa ser colada pelo dono nas variáveis do Railway (o conector só expõe chaves públicas).
 3. Serviço API no Railway conectado ao repo + variáveis (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `CORS_ORIGINS`).
 4. Cloudflare Pages `gamepro-academy` (apps/web) + `academy-preview.gamepro.academy` (CNAME na Hostinger do dono).
 5. Fase 3+: módulos API (cursos/módulos/aulas/matrículas CRUD, uploads R2, page builder), área do aluno, admin pt-BR, player, PDF.js.
-6. Migração WordPress: aguardando export completo/acesso somente leitura do dono.
+6. Migração WordPress: auditoria feita (121 cursos publicados = ~25 por idioma, 309 módulos, 2.216 aulas); importador ainda não escrito.
