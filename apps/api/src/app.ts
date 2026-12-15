@@ -66,7 +66,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   app.get('/health', async () => ({ status: 'ok' }));
   app.get('/ready', async (_req, reply) => {
     const db = await deps.checkDatabase().catch(() => false);
-    return reply.code(db ? 200 : 503).send({ status: db ? 'ready' : 'degraded', database: db });
+    const storage = deps.storage ? await deps.storage.probe().catch(() => false) : false;
+    return reply
+      .code(db ? 200 : 503)
+      .send({ status: db && storage ? 'ready' : db ? 'degraded' : 'down', database: db, storage });
   });
 
   videoRoutes(app);

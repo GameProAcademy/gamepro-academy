@@ -25,7 +25,9 @@ describe('api', () => {
 
   it('readiness reflects database', async () => {
     const app = await make({ db: false });
-    expect((await app.inject({ url: '/ready' })).statusCode).toBe(503);
+    const res = await app.inject({ url: '/ready' });
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toMatchObject({ database: false, storage: false });
   });
 
   const payload = { provider: 'dailymotion', url: 'https://www.dailymotion.com/video/x8abc12' };

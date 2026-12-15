@@ -16,6 +16,8 @@ function storage(
     presignGet: vi.fn(async (k: string) => `https://r2.test/${k}?get`),
     head: vi.fn(async () => ({ bytes, size })),
     remove: vi.fn(async () => undefined),
+    probe: vi.fn(async () => true),
+    unsignedStatus: vi.fn(async () => 403),
   };
 }
 
@@ -142,6 +144,18 @@ describe('uploads', () => {
       payload: { kind: 'pdf', contentType: 'application/pdf', size: 10 },
     });
     expect(r.statusCode).toBe(503);
+  });
+});
+
+describe('storage selftest', () => {
+  it('forbidden without settings.manage', async () => {
+    const app = await make({ staff: true });
+    const r = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/storage/selftest',
+      headers: auth,
+    });
+    expect(r.statusCode).toBe(403);
   });
 });
 

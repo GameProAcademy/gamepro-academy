@@ -53,6 +53,10 @@ export interface ObjectStorage {
   presignGet(key: string, filename?: string): Promise<string>;
   head(key: string, length: number): Promise<{ bytes: Uint8Array; size: number } | null>;
   remove(key: string): Promise<void>;
+  /** Authenticated request to the bucket; true when credentials and bucket are valid. */
+  probe(): Promise<boolean>;
+  /** Unsigned GET status (must be 4xx: bucket is private). */
+  unsignedStatus(key: string): Promise<number>;
 }
 
 export function r2Storage(cfg: {
@@ -106,6 +110,13 @@ export function r2Storage(cfg: {
     },
     async remove(key) {
       await client.fetch(url(key), { method: 'DELETE' });
+    },
+    async probe() {
+      const res = await client.fetch(url('healthcheck/does-not-exist'), { method: 'HEAD' });
+      return res.status === 404 || res.status === 200;
+    },
+    async unsignedStatus(key) {
+      return (await fetch(url(key))).status;
     },
   };
 }

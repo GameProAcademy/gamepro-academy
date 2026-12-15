@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { Card, Spinner } from '../../components/ui';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Button, Card, Spinner } from '../../components/ui';
 import { api } from '../../lib/api';
 
 const LABELS: Record<string, string> = {
@@ -37,6 +37,49 @@ export function AdminDashboard() {
       <p className="mt-6 text-xs text-white/40">
         Dados lidos do banco em tempo real; nenhuma métrica é estimada.
       </p>
+      <StorageSelftest />
     </div>
+  );
+}
+
+function StorageSelftest() {
+  const run = useMutation({
+    mutationFn: () =>
+      api<{ ok: boolean; at: string; steps: Record<string, Record<string, unknown>> }>(
+        '/v1/admin/storage/selftest',
+        { method: 'POST' },
+      ),
+  });
+  return (
+    <Card className="mt-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">Diagnóstico de armazenamento (R2)</h2>
+          <p className="text-xs text-white/50">
+            Envia, valida, lê e apaga arquivos de teste no bucket privado.
+          </p>
+        </div>
+        <Button variant="outline" disabled={run.isPending} onClick={() => run.mutate()}>
+          Executar diagnóstico
+        </Button>
+      </div>
+      {run.isError && (
+        <p role="alert" className="mt-3 text-sm text-red-300">
+          Falha ao executar o diagnóstico.
+        </p>
+      )}
+      {run.data && (
+        <div role="status" className="mt-4 text-sm">
+          <p
+            className={run.data.ok ? 'font-semibold text-lime-brand' : 'font-semibold text-red-300'}
+          >
+            {run.data.ok ? 'APROVADO' : 'REPROVADO'} · {run.data.at}
+          </p>
+          <pre className="mt-2 overflow-x-auto rounded-lg bg-ink p-3 text-xs">
+            {JSON.stringify(run.data.steps, null, 2)}
+          </pre>
+        </div>
+      )}
+    </Card>
   );
 }

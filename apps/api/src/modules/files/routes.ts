@@ -12,6 +12,7 @@ import {
 
 export interface FilesRepo {
   canManage(userId: string): Promise<boolean>;
+  canOperate?(userId: string): Promise<boolean>;
   /** True if any course/lesson still points to the key (deletion would break content). */
   isReferenced(key: string): Promise<boolean>;
   /** Returns the PDF key only if the lesson+translation are published and the user is enrolled. */
@@ -71,6 +72,57 @@ export function fileRoutes(
       return reply.code(422).send({ error: 'content_mismatch' });
     }
     return { key: body.data.key, contentType: real, size: obj.size };
+  });
+
+  /**
+   * Operational self-test (settings.manage): real round-trip against R2 using the same code paths
+   * as the browser flow — signed PUT, signature sniff, signed GET, unsigned GET must fail, delete.
+   */
+  app.post('/v1/admin/storage/selftest', { preHandler: app.requireUser }, async (req, reply) => {
+    const allowed = req.user && repo.canOperate ? await repo.canOperate(req.user.id) : false;
+    if (!allowed) return reply.code(403).send({ error: 'forbidden' });
+    const s = ready();
+    const steps: Record<string, unknown> = {};
+    const pdf = new TextEncoder().encode('%PDF-1.4\n% GamePro Academy selftest\n%%EOF');
+    const png = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    const fake = new TextEncoder().encode('<html><script>alert(1)</script></html>');
+    for (const [name, kind, type, bytes] of [
+      ['pdf', 'pdf', 'application/pdf', pdf],
+      ['image', 'cover', 'image/png', png],
+      ['disguised', 'pdf', 'application/pdf', fake],
+    ] as const) {
+      const key = newObjectKey(kind, type);
+      const put = await fetch(await s.presignPut(key, type, bytes.byteLength), {
+        method: 'PUT',
+        body: bytes,
+        headers: { 'content-type': type },
+      });
+      const head = await s.head(key, 16);
+      const sniffed = head ? sniffMime(head.bytes) : null;
+      const accepted = sniffed === type;
+      const signedGet = accepted ? (await fetch(await s.presignGet(key))).status : null;
+      const unsigned = await s.unsignedStatus(key);
+      await s.remove(key);
+      const afterDelete = await s.head(key, 1);
+      steps[name] = {
+        put: put.status,
+        sniffed,
+        accepted,
+        signedGet,
+        unsignedGet: unsigned,
+        deleted: afterDelete === null,
+      };
+    }
+    const ok =
+      (steps.pdf as { accepted: boolean; signedGet: number }).accepted &&
+      (steps.pdf as { signedGet: number }).signedGet === 200 &&
+      (steps.image as { accepted: boolean }).accepted &&
+      !(steps.disguised as { accepted: boolean }).accepted &&
+      Object.values(steps).every((v) => {
+        const x = v as { unsignedGet: number; deleted: boolean; put: number };
+        return x.put === 200 && x.unsignedGet >= 400 && x.deleted;
+      });
+    return { ok, at: new Date().toISOString(), steps };
   });
 
   /** Controlled deletion: staff only, server-generated keys only, never while referenced. */

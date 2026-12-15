@@ -40,6 +40,14 @@ const app = await buildApp({
       });
       return data === true;
     },
+    canOperate: async (userId) => {
+      if (!admin) return false;
+      const { data } = await admin.rpc('user_has_permission', {
+        p_user_id: userId,
+        p_permission: 'settings.manage',
+      });
+      return data === true;
+    },
     isReferenced: async (key) => {
       if (!admin) return true;
       const [c, l] = await Promise.all([
