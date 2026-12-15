@@ -100,7 +100,7 @@ export async function buildCertificatePdf(d: CertificateData): Promise<Uint8Arra
     bytes(chakraFont),
     bytes(plexFont),
     bytes(monoFont),
-    bytes(`${d.origin}/email/gamepro-academy-logo.png`),
+    bytes(`${d.origin}/email/gamepro-academy-logo-v2.png`),
   ]);
   const opts = { subset: true };
   const display = [await pdf.embedFont(cb, opts)];

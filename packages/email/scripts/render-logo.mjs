@@ -27,7 +27,7 @@ await p.evaluate(() => {
 });
 await p.locator('[data-academy-brand]').evaluate((e) => e.parentElement.setAttribute('id', 'cap'));
 await p.locator('#cap').screenshot({
-  path: new URL('../../../apps/web/public/email/gamepro-academy-logo.png', import.meta.url)
+  path: new URL('../../../apps/web/public/email/gamepro-academy-logo-v2.png', import.meta.url)
     .pathname,
   omitBackground: true,
 });

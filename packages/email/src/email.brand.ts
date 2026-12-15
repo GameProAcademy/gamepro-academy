@@ -8,7 +8,7 @@
 export const ACADEMY_ORIGIN = 'https://gamepro-academy.pages.dev';
 
 export const EMAIL_BRAND = {
-  logoUrl: `${ACADEMY_ORIGIN}/email/gamepro-academy-logo.png`,
+  logoUrl: `${ACADEMY_ORIGIN}/email/gamepro-academy-logo-v2.png`,
   logoWidth: 228,
   logoHeight: 40,
   logoAlt: 'GamePro Academy',
