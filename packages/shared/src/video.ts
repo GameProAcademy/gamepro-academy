@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const VIDEO_PROVIDERS = ['dailymotion', 'youtube', 'vimeo'] as const;
+export const VIDEO_PROVIDERS = ['dailymotion', 'youtube', 'vimeo', 'bunny'] as const;
 export type VideoProvider = (typeof VIDEO_PROVIDERS)[number];
 
 export interface ParsedVideo {
@@ -8,7 +8,8 @@ export interface ParsedVideo {
   videoId: string;
 }
 
-const DM_ID = /^[a-zA-Z0-9]{5,12}$/;
+// Legacy ids are ~7 chars (x8abc12); current private ids are 19 chars (k276ctrd41mvNRDceuE).
+const DM_ID = /^[a-zA-Z0-9]{5,32}$/;
 const YT_ID = /^[a-zA-Z0-9_-]{11}$/;
 const VIMEO_ID = /^\d{6,12}$/;
 
@@ -36,6 +37,7 @@ export function parseDailymotion(input: string): ParsedVideo | null {
   } else if (host === 'dai.ly') {
     id = url.pathname.slice(1).split('/')[0];
   } else if (host === 'geo.dailymotion.com') {
+    // https://geo.dailymotion.com/player.html?video=ID or /player/<playerId>.html?video=ID
     id = url.searchParams.get('video') ?? undefined;
   }
   return id && DM_ID.test(id) ? { provider: 'dailymotion', videoId: id } : null;
@@ -64,10 +66,27 @@ export function parseVimeo(input: string): ParsedVideo | null {
   return id && VIMEO_ID.test(id) ? { provider: 'vimeo', videoId: id } : null;
 }
 
+const BUNNY_LIB = /^\d{3,10}$/;
+const BUNNY_GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Bunny Stream: https://player.mediadelivery.net/embed/<libraryId>/<videoGuid> → "libraryId/guid". */
+export function parseBunny(input: string): ParsedVideo | null {
+  const url = safeUrl(input);
+  if (!url) return null;
+  const host = hostOf(url);
+  if (host !== 'player.mediadelivery.net' && host !== 'iframe.mediadelivery.net') return null;
+  const m = /^\/(?:embed|play)\/([^/]+)\/([^/?]+)/.exec(url.pathname);
+  const lib = m?.[1];
+  const guid = m?.[2];
+  if (!lib || !guid || !BUNNY_LIB.test(lib) || !BUNNY_GUID.test(guid)) return null;
+  return { provider: 'bunny', videoId: `${lib}/${guid.toLowerCase()}` };
+}
+
 const PARSERS: Record<VideoProvider, (input: string) => ParsedVideo | null> = {
   dailymotion: parseDailymotion,
   youtube: parseYouTube,
   vimeo: parseVimeo,
+  bunny: parseBunny,
 };
 
 /** Parses a video page URL for the provider the admin selected. Never accepts embed HTML. */
@@ -97,6 +116,8 @@ export function embedUrl(video: ParsedVideo, opts: { lang?: string } = {}): stri
     }
     case 'vimeo':
       return `https://player.vimeo.com/video/${video.videoId}?dnt=1`;
+    case 'bunny':
+      return `https://player.mediadelivery.net/embed/${video.videoId}?autoplay=false&preload=true&responsive=true`;
   }
 }
 

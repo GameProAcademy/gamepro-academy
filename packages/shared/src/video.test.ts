@@ -7,6 +7,11 @@ describe('parseVideoUrl', () => {
     ['https://dai.ly/x8abc12', 'x8abc12'],
     ['https://www.dailymotion.com/embed/video/x8abc12?autoplay=1', 'x8abc12'],
     ['https://geo.dailymotion.com/player.html?video=x8abc12', 'x8abc12'],
+    // real format found in the WordPress audit (2026-12-15), 727 lessons
+    [
+      'https://geo.dailymotion.com/player/xppp6.html?video=k276ctrd41mvNRDceuE',
+      'k276ctrd41mvNRDceuE',
+    ],
   ])('dailymotion %s', (url, id) => {
     expect(parseVideoUrl('dailymotion', url)).toEqual({ provider: 'dailymotion', videoId: id });
   });
@@ -33,6 +38,16 @@ describe('parseVideoUrl', () => {
   ])('rejects %s', (input) => {
     expect(parseVideoUrl('dailymotion', input)).toBeNull();
     expect(parseVideoUrl('youtube', input)).toBeNull();
+  });
+
+  it('bunny stream embed', () => {
+    expect(
+      parseVideoUrl(
+        'bunny',
+        'https://player.mediadelivery.net/embed/123456/0f8fad5b-d9cb-469f-a165-70867728950e?autoplay=true',
+      ),
+    ).toEqual({ provider: 'bunny', videoId: '123456/0f8fad5b-d9cb-469f-a165-70867728950e' });
+    expect(parseVideoUrl('bunny', 'https://player.mediadelivery.net/embed/abc/../../x')).toBeNull();
   });
 
   it('rejects provider mismatch', () => {
