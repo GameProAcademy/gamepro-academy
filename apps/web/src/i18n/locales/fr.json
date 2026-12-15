@@ -89,5 +89,15 @@
   "zoom_out": "Zoom arrière",
   "fullscreen": "Plein écran",
   "download": "Télécharger",
-  "lesson_material": "Support PDF"
+  "lesson_material": "Support PDF",
+  "cert_issue": "Obtenir le certificat",
+  "cert_code": "Code de vérification",
+  "cert_verify_link": "Page publique de vérification",
+  "verify_title": "Vérification du certificat",
+  "verify_valid": "Certificat valide",
+  "verify_revoked": "Certificat révoqué",
+  "verify_invalid": "Aucun certificat trouvé pour ce code.",
+  "verify_issued_to": "Délivré à",
+  "verify_course": "Cours",
+  "verify_date": "Date de délivrance"
 }

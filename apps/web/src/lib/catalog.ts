@@ -12,6 +12,7 @@ export interface CourseSummary {
   slug: string;
   level: 'beginner' | 'intermediate' | 'advanced' | null;
   featured: boolean;
+  certificate_enabled?: boolean;
   cover_path: string | null;
   course_translations: Translated[];
   modules: { id: string; lessons: { id: string; duration_seconds: number | null }[] }[];
@@ -68,7 +69,7 @@ export async function fetchCourseTree(slug: string): Promise<CourseTree | null> 
   const { data, error } = await db()
     .from('courses')
     .select(
-      `id, slug, level, featured, cover_path, course_translations(locale, title, description),
+      `id, slug, level, featured, certificate_enabled, cover_path, course_translations(locale, title, description),
        modules(id, position, module_translations(locale, title),
          lessons(id, position, required, duration_seconds, allow_pdf_download,
            lesson_translations(locale, title, description, body_md, video_provider, video_id, pdf_path)))`,
@@ -182,4 +183,29 @@ export async function fetchMyAccess(): Promise<AccessState> {
   const { data, error } = await db().rpc('my_access');
   if (error) throw error;
   return data as AccessState;
+}
+
+export async function issueCertificate(courseId: string, locale: string): Promise<string> {
+  const { data, error } = await db().rpc('issue_certificate', {
+    p_course_id: courseId,
+    p_locale: locale,
+  });
+  if (error) throw error;
+  return ((data as { verification_code: string }[])[0] ?? { verification_code: '' })
+    .verification_code;
+}
+
+export async function verifyCertificate(code: string) {
+  const { data, error } = await db().rpc('verify_certificate', { p_code: code });
+  if (error) throw error;
+  return (
+    (
+      (data ?? []) as {
+        student_name: string;
+        course_title: string;
+        issued_at: string;
+        valid: boolean;
+      }[]
+    )[0] ?? null
+  );
 }

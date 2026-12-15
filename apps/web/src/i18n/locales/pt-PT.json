@@ -89,5 +89,15 @@
   "zoom_out": "Diminuir zoom",
   "fullscreen": "Ecrã inteiro",
   "download": "Transferir",
-  "lesson_material": "Material em PDF"
+  "lesson_material": "Material em PDF",
+  "cert_issue": "Emitir certificado",
+  "cert_code": "Código de verificação",
+  "cert_verify_link": "Página pública de validação",
+  "verify_title": "Validação de certificado",
+  "verify_valid": "Certificado válido",
+  "verify_revoked": "Certificado revogado",
+  "verify_invalid": "Não foi encontrado nenhum certificado para este código.",
+  "verify_issued_to": "Emitido para",
+  "verify_course": "Curso",
+  "verify_date": "Data de emissão"
 }

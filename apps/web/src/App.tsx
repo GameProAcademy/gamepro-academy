@@ -13,6 +13,9 @@ import { ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from './
 
 // Code splitting: player and admin are loaded on demand.
 const LearnPage = lazy(() => import('./pages/LearnPage').then((m) => ({ default: m.LearnPage })));
+const VerifyPage = lazy(() =>
+  import('./pages/VerifyPage').then((m) => ({ default: m.VerifyPage })),
+);
 const ProfilePage = lazy(() =>
   import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
 );
@@ -64,6 +67,7 @@ export function App() {
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
+                <Route path="/verify/:code" element={<VerifyPage />} />
                 <Route path="/admin" element={<AdminLayout />}>
                   <Route index element={<AdminDashboard />} />
                   <Route path="courses" element={<AdminCourses />} />

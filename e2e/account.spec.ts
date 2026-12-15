@@ -29,4 +29,39 @@ test.describe('student account', () => {
     await page.locator('form').getByRole('button').click();
     await expect(page.getByText('Você não tem acesso à administração.')).toBeVisible();
   });
+
+  test('API refuses admin operations for a student token (server-side RBAC)', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/login');
+    await page.getByLabel(/e-mail|email/i).fill(email ?? '');
+    await page.getByLabel(/senha|password/i).fill(password ?? '');
+    await page.locator('form').getByRole('button').click();
+    await expect(page).toHaveURL(/\/$/);
+    const token = await page.evaluate(() => {
+      const k = Object.keys(localStorage).find((x) => x.endsWith('-auth-token'));
+      return k
+        ? (JSON.parse(localStorage.getItem(k) ?? '{}') as { access_token?: string }).access_token
+        : '';
+    });
+    expect(token).toBeTruthy();
+    const api = process.env.E2E_API_URL ?? 'https://academy-api-production-cf432d8f.up.railway.app';
+    const h = { authorization: `Bearer ${token}` };
+    expect((await request.get(`${api}/v1/admin/courses`, { headers: h })).status()).toBe(403);
+    expect((await request.get(`${api}/v1/admin/stats`, { headers: h })).status()).toBe(403);
+    const create = await request.post(`${api}/v1/admin/courses`, {
+      headers: h,
+      data: { slug: 'nao-deveria-existir', translations: { 'pt-BR': { title: 'x' } } },
+    });
+    expect(create.status()).toBe(403);
+    const upload = await request.post(`${api}/v1/admin/uploads`, {
+      headers: h,
+      data: { kind: 'pdf', contentType: 'application/pdf', size: 10 },
+    });
+    expect(upload.status()).toBe(403);
+    expect((await request.post(`${api}/v1/admin/storage/selftest`, { headers: h })).status()).toBe(
+      403,
+    );
+  });
 });

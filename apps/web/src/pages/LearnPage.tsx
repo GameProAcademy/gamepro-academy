@@ -23,6 +23,7 @@ import {
   flatLessons,
   isCourseComplete,
   fetchMyAccess,
+  issueCertificate,
   pick,
   resolveEntryLesson,
   saveProgress,
@@ -32,6 +33,30 @@ import {
 const PdfViewer = lazy(() =>
   import('../components/pdf/PdfViewer').then((m) => ({ default: m.PdfViewer })),
 );
+
+function CertificateBlock({ courseId }: { courseId: string }) {
+  const { t, i18n } = useTranslation();
+  const issue = useMutation({ mutationFn: () => issueCertificate(courseId, i18n.language) });
+  if (issue.data) {
+    return (
+      <div className="mt-6 rounded-xl border border-lime-brand/30 p-4 text-left text-sm">
+        <p className="text-white/60">{t('cert_code')}</p>
+        <p className="font-mono text-lg text-lime-brand">{issue.data}</p>
+        <Link to={`/verify/${issue.data}`} className="mt-2 inline-block text-lime-brand underline">
+          {t('cert_verify_link')}
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <>
+      <Button className="mt-6" disabled={issue.isPending} onClick={() => issue.mutate()}>
+        {t('cert_issue')}
+      </Button>
+      {issue.isError && <p className="mt-2 text-sm text-red-300">{t('error_generic')}</p>}
+    </>
+  );
+}
 
 function LessonPdf({
   lessonId,
@@ -141,6 +166,7 @@ export function LearnPage() {
           <Trophy className="mx-auto h-12 w-12 text-lime-brand" />
           <h1 className="mt-4 text-2xl font-bold">{t('course_complete_title')}</h1>
           <p className="mt-2 text-white/70">{t('course_complete_body')}</p>
+          {course.certificate_enabled && <CertificateBlock courseId={course.id} />}
           <Button className="mt-6" variant="outline" onClick={() => setReview(true)}>
             {t('review_lessons')}
           </Button>

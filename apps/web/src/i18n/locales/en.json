@@ -89,5 +89,15 @@
   "zoom_out": "Zoom out",
   "fullscreen": "Full screen",
   "download": "Download",
-  "lesson_material": "PDF material"
+  "lesson_material": "PDF material",
+  "cert_issue": "Issue certificate",
+  "cert_code": "Verification code",
+  "cert_verify_link": "Public verification page",
+  "verify_title": "Certificate verification",
+  "verify_valid": "Valid certificate",
+  "verify_revoked": "Certificate revoked",
+  "verify_invalid": "No certificate found for this code.",
+  "verify_issued_to": "Issued to",
+  "verify_course": "Course",
+  "verify_date": "Issue date"
 }
