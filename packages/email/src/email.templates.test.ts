@@ -39,7 +39,7 @@ describe('Academy auth emails (CS2 PRO templates, Academy logo)', () => {
     expect(m.subject).toContain('{{ else }}');
   });
 
-  it('logo is served over https from the Academy origin', () => {
-    expect(EMAIL_BRAND.logoUrl).toMatch(/^https:\/\/gamepro-academy\.pages\.dev\/email\//);
+  it('logo is served over https from the canonical Academy domain', () => {
+    expect(EMAIL_BRAND.logoUrl).toMatch(/^https:\/\/gamepro\.academy\/email\//);
   });
 });

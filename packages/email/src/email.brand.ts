@@ -5,7 +5,7 @@
  * "ACADEMY" in lime beside it), produced by scripts/render-logo.mjs, so the e-mail logo is pixel-identical to the
  * one in the app header and auth screens. When the production domain changes, update ACADEMY_ORIGIN.
  */
-export const ACADEMY_ORIGIN = 'https://gamepro-academy.pages.dev';
+export const ACADEMY_ORIGIN = 'https://gamepro.academy';
 
 export const EMAIL_BRAND = {
   logoUrl: `${ACADEMY_ORIGIN}/email/gamepro-academy-logo-v2.png`,

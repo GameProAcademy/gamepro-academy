@@ -6,7 +6,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: process.env.E2E_BASE_URL ?? 'https://gamepro-academy.pages.dev',
+    baseURL: process.env.E2E_BASE_URL ?? 'https://gamepro.academy',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
