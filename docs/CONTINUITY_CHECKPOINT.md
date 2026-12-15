@@ -20,7 +20,7 @@ Nenhum recurso do CS2 PRO (Railway aa2176ec, 6499df1e, dffd5add; Lovable) foi li
 
 ## Não feito / pendências (próxima ação exata primeiro)
 
-1. Decisões do dono sobre migração (ver docs/migration/WORDPRESS_AUDIT.md): agrupamento de idiomas, vídeos Drive/sem URL, origem das matrículas.
+1. Escrever o importador WordPress→Academy seguindo docs/migration/MIGRATION_MAPPING.md (decisões do dono já tomadas: BR base, tudo para Dailymotion, acesso aberto a contas verificadas).
 2. `SUPABASE_SECRET_KEY` precisa ser colada pelo dono nas variáveis do Railway (o conector só expõe chaves públicas).
 3. Serviço API no Railway conectado ao repo + variáveis (`SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `CORS_ORIGINS`).
 4. Cloudflare Pages `gamepro-academy` (apps/web) + `academy-preview.gamepro.academy` (CNAME na Hostinger do dono).
