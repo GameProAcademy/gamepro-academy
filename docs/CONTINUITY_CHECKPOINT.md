@@ -1,7 +1,24 @@
 # CONTINUITY CHECKPOINT — GamePro Academy
 
-Atualizado: 2026-12-15 ~07:20 BRT (Missão Mestre Definitiva — sessão 1). O estado real prevalece.
-**Fase PRIVADA mantida.** DNS, WordPress e recursos do CS2 PRO intocados (CS2 PRO lido só por clone raso local `24fdf40`).
+Atualizado: 2026-12-15 ~10:45 UTC (Missão Mestre 2.0). O estado real prevalece.
+**Fase PRIVADA mantida** (noindex verificado no smoke). DNS, WordPress e recursos do CS2 PRO intocados
+(clone de leitura `24fdf40`, `git status` = 0 alterações).
+
+## Missão 2.0 — estado
+
+| Item                                        | Estado                                    | Evidência                                                                                                                                                                          |
+| ------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Publicação pelo CI                          | **PASS**                                  | run #30 `49518833058` (85349cf): quality ✓ secrets ✓ e2e ✓ deploy ✓ smoke ✓; Cloudflare `canonical_deployment` 3d387f08 = commit 85349cf, gatilho `ad_hoc` (wrangler pelo Actions) |
+| Falhas anteriores do deploy                 | corrigidas                                | #26/#27 "Unable to locate executable file: pnpm" → 12791a3; #28 `ERR_PNPM_ADDING_TO_ROOT` → 85349cf (Wrangler 4.173.1 fixado na raiz)                                              |
+| Deploy automático da Pages                  | desligado (mantido)                       | API: `production_deployments_enabled=false`, `preview=none`; registros `github:push` ficam `queued:idle`                                                                           |
+| Concorrência                                | OK                                        | #29 (ccc09a4) detectou que não era o topo de main e **não** publicou                                                                                                               |
+| Telas de auth idênticas ao CS2 PRO          | PASS (código + E2E local)                 | `docs/auth/AUTH_SCREENS.md`; commit 11dcb4d (publica no próximo CI verde)                                                                                                          |
+| E-mails transacionais (6 × 5 idiomas)       | PASS no código e **aplicado no Supabase** | `packages/email` 13 testes; `docs/email/README.md`                                                                                                                                 |
+| Recebimento real do e-mail novo             | **PENDENTE confirmação do dono**          | `/recover` 200 + log sem erro às 10:37Z para `ia@gamepro.academy`                                                                                                                  |
+| Migration `signup_profile`                  | aplicada                                  | trigger testado em transação com rollback: nome aparado, locale válido, locale inválido → pt-BR, papel student                                                                     |
+| Identidade visual nas demais rotas (Fase 3) | PARTIAL                                   | home/cards/curso/auth com a linguagem CS2; catálogo, aula, perfil, admin e editor ainda com os componentes anteriores                                                              |
+
+## Histórico — Missão Mestre Definitiva (07:20 BRT)
 
 ## Auditoria (2026-12-15, Missão Mestre Definitiva)
 
@@ -13,7 +30,7 @@ Atualizado: 2026-12-15 ~07:20 BRT (Missão Mestre Definitiva — sessão 1). O e
 | E2E aluno real                                            | PASS                                 | 6 testes de conta (desktop + Android) incl. API 403 para aluno                                                                                                                                                   | ampliar fluxos                                 |
 | Design system                                             | PARTIAL                              | tokens/fontes confirmados (`docs/DESIGN_SYSTEM_GAMEPRO.md`); aplicado em hero, cards, botões                                                                                                                     | aplicar às demais páginas                      |
 | Assets CS2                                                | PASS (fase de desenvolvimento)       | decisão do dono 2026-12-15; 88 arquivos em `apps/web/public/assets/gamepro/`, registro `lib/cs2/assets.ts` + teste de existência; capturas locais 1440/390 sem overflow; fontes Chakra Petch/IBM Plex carregadas | revisar licenças antes do lançamento comercial |
-| Templates de e-mail `docs/email/supabase-auth/multilang/` | NÃO EXISTE no repo                   | `ls docs`                                                                                                                                                                                                        | localizar/criar                                |
+| Templates de e-mail `docs/email/supabase-auth/multilang/` | FEITO na Missão 2.0                  | ver acima                                                                                                                                                                                                        | —                                              |
 | Editor visual, quizzes, gamificação, PDF de certificado   | NOT IMPLEMENTED                      | sem código                                                                                                                                                                                                       | implementar                                    |
 
 **Commit publicado na Pages hoje:** `d48c32a` (último deploy por push antes de o dono desligar). Commits posteriores

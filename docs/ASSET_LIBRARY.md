@@ -36,3 +36,11 @@ licença verificada antes de incorporar. Por isso a Academy usa composições or
 Para adotar arte do jogo é preciso uma decisão do dono (como no CS2 PRO) ou fontes licenciadas. Bancos de imagens
 (Pexels/Unsplash/Pixabay) não foram consultados nesta sessão — o workspace não alcança esses sites e o download de
 imagens exige verificação individual de licença.
+
+## Telas de autenticação (Missão 2.0)
+
+| Arquivo                                       | Origem                                           | Uso                                 | Observação                                                                                                           |
+| --------------------------------------------- | ------------------------------------------------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/src/assets/auth/login-cover.jpg`    | CS2 PRO `src/assets/login-cover.jpg` (1600×1066) | capa do layout de login/cadastro    | foto de evento de e-sports; **procedência/licença não documentada no CS2 PRO** — revisar antes do lançamento público |
+| `apps/web/src/assets/auth/gamepro-symbol.png` | CS2 PRO `src/assets/gamepro-symbol.png`          | símbolo da marca no cartão          | marca própria GamePro                                                                                                |
+| `apps/web/public/email/gamepro-logo.png`      | logo oficial `apps/web/public/gamepro-logo.png`  | cabeçalho dos e-mails transacionais | URL absoluta exigida por clientes de e-mail                                                                          |

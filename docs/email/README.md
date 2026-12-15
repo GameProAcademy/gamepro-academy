@@ -30,3 +30,16 @@ O cadastro grava `options.data.locale = i18n.language`.
 
 `pnpm --filter @gamepro/email export:auth` → `docs/email/supabase-auth/multilang/*.html|subject.txt` e
 `docs/email/preview/*.<locale>.html`. Não editar o HTML à mão.
+
+## Aplicado no provedor (2026-12-15 10:36Z)
+
+Supabase Auth do projeto `yojkjzrcjmhrzqsfpkwp`, via Management API (sessão do dashboard do dono), a partir dos
+arquivos do commit `11dcb4d`: `mailer_subjects_*` e `mailer_templates_*_content` de confirmation, magic_link, invite,
+recovery, email_change e reauthentication. Releitura: os 12 campos idênticos ao enviado; logo presente nos 6 HTML;
+nenhuma ocorrência de "CS2 PRO", "INSIGHTS" ou "gamepro.network"; site_url, SMTP, autoconfirm, redirects e rate limit
+inalterados. Notificações de segurança do Supabase (senha/e-mail alterados, MFA etc.) **não** foram alteradas nem ativadas.
+
+Teste de envio: recuperação solicitada para a conta de teste do dono `ia@gamepro.academy` em 10:37:00Z —
+`/recover` 200, log `user_recovery_requested` sem erro de SMTP. **Recebimento na caixa e renderização no cliente
+de e-mail dependem de confirmação do dono** (não há acesso à caixa). Logo público confirmado em
+`https://gamepro-academy.pages.dev/email/gamepro-logo.png` (659×142).
