@@ -28,7 +28,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-3">
         {t('skip_to_content')}
       </a>
-      <header className="sticky top-0 z-30 border-b border-white/5 bg-ink/85 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-ink/85 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] items-center gap-3 px-4 py-2.5">
           <Logo />
           <nav className="ml-2 hidden items-center md:flex" aria-label="Principal">
@@ -46,12 +46,12 @@ export function Layout({ children }: { children: ReactNode }) {
           >
             <label className="relative block">
               <span className="sr-only">{t('search_placeholder')}</span>
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-white/40" />
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-fg" />
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t('search_placeholder')}
-                className="min-h-10 w-full rounded-lg border border-white/10 bg-graphite pr-3 pl-9 text-sm outline-none focus:border-lime-brand"
+                className="min-h-10 w-full rounded-lg border border-line bg-graphite pr-3 pl-9 text-sm outline-none focus:border-lime-brand"
               />
             </label>
           </form>
@@ -70,7 +70,7 @@ export function Layout({ children }: { children: ReactNode }) {
                 <Link
                   to="/profile"
                   aria-label={t('nav_profile')}
-                  className="flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-white/5"
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-slate-panel"
                 >
                   <User className="h-5 w-5" />
                 </Link>
@@ -78,7 +78,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => void signOut().then(() => navigate('/'))}
                   aria-label={t('nav_logout')}
-                  className="flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-white/5"
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-slate-panel"
                 >
                   <LogOut className="h-5 w-5" />
                 </button>
@@ -93,7 +93,7 @@ export function Layout({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
-        <nav className="flex border-t border-white/5 md:hidden" aria-label="Principal (mobile)">
+        <nav className="flex border-t border-line/70 md:hidden" aria-label="Principal (mobile)">
           <NavLink
             to="/"
             end
@@ -116,7 +116,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-8">
         {children}
       </main>
-      <footer className="border-t border-white/5 px-4 py-6 text-center text-xs text-white/45">
+      <footer className="border-t border-line/70 px-4 py-6 text-center text-xs text-muted-fg">
         © {new Date().getFullYear()} GamePro Academy. {t('footer_rights')}
       </footer>
     </div>

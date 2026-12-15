@@ -109,7 +109,7 @@ export function HomePage() {
       </section>
 
       {catalog.isLoading && <Spinner label={t('loading')} />}
-      {catalog.isError && <p className="text-red-300">{t('error_generic')}</p>}
+      {catalog.isError && <p className="text-danger">{t('error_generic')}</p>}
 
       {inProgress.length > 0 && (
         <Section title={t('continue_learning')}>
@@ -140,7 +140,7 @@ export function HomePage() {
       {catalog.isSuccess && (
         <Section title={t('all_courses')}>
           {courses.length === 0 ? (
-            <p className="text-white/60">{t('empty_courses')}</p>
+            <p className="text-muted-fg">{t('empty_courses')}</p>
           ) : (
             courses.map((c) => <CourseCard key={c.id} course={c} />)
           )}

@@ -15,7 +15,7 @@ export function LocaleTabs({
     <div
       role="tablist"
       aria-label="Idioma do conteúdo"
-      className="flex flex-wrap gap-1 border-b border-white/10"
+      className="flex flex-wrap gap-1 border-b border-line"
     >
       {LOCALES.map((l) => {
         const st = statusOf(l);
@@ -27,8 +27,10 @@ export function LocaleTabs({
             aria-selected={value === l}
             onClick={() => onChange(l)}
             className={cx(
-              'flex min-h-10 items-center gap-2 rounded-t-lg px-3 text-xs',
-              value === l ? 'bg-white/10 text-white' : 'text-white/60 hover:text-white',
+              'flex min-h-10 items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors',
+              value === l
+                ? 'border-lime-brand/30 bg-lime-brand/10 text-lime-brand'
+                : 'border-transparent text-muted-fg hover:text-white',
             )}
           >
             <Flag locale={l} />

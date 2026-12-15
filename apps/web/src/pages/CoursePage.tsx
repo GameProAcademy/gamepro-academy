@@ -44,7 +44,7 @@ export function CoursePage() {
   });
 
   if (tree.isLoading) return <Spinner label={t('loading')} />;
-  if (!tree.data) return <p className="text-white/60">{t('not_found')}</p>;
+  if (!tree.data) return <p className="text-muted-fg">{t('not_found')}</p>;
 
   const course = tree.data;
   const tr = pick(course.course_translations, i18n.language);
@@ -83,7 +83,7 @@ export function CoursePage() {
           {course.modules.map((m) => (
             <li key={m.id}>
               <Card className="p-0">
-                <h3 className="border-b border-white/5 px-5 py-3 font-medium">
+                <h3 className="border-b border-line/70 px-5 py-3 font-medium">
                   {pick(m.module_translations, i18n.language)?.title ?? '—'}
                 </h3>
                 <ul className="divide-y divide-white/5">
@@ -102,7 +102,7 @@ export function CoursePage() {
                           />
                         ) : (
                           <PlayCircle
-                            className="h-4 w-4 shrink-0 text-white/40"
+                            className="h-4 w-4 shrink-0 text-muted-fg"
                             aria-hidden="true"
                           />
                         )}
@@ -144,7 +144,7 @@ export function CoursePage() {
               {started ? t('continue_course') : t('start_course')}
             </Button>
           )}
-          {start.isError && <p className="mt-3 text-sm text-red-300">{t('error_generic')}</p>}
+          {start.isError && <p className="mt-3 text-sm text-danger">{t('error_generic')}</p>}
         </Card>
       </aside>
     </div>

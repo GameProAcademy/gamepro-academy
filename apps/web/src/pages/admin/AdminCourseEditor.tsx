@@ -3,7 +3,8 @@ import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Copy, Pencil, Plus, Trash2 } from 'lucide-react';
 import { LOCALES, type Locale } from '@gamepro/shared';
-import { Button, Card, Spinner } from '../../components/ui';
+import { Button, Card, INPUT, Spinner } from '../../components/ui';
+import { HudLabel } from '../../components/vgl/TacticalBackdrop';
 import { api, ApiError } from '../../lib/api';
 import { STATUS_PT } from './AdminCourses';
 import { coverUrl, uploadFile, UPLOAD_ERRORS } from '../../lib/uploads';
@@ -37,15 +38,14 @@ interface AdminCourse {
   modules: AdminModule[];
 }
 
-export const input =
-  'min-h-11 w-full rounded-lg border border-white/10 bg-ink px-3 text-sm outline-none focus:border-lime-brand';
-export const textarea =
-  'min-h-24 w-full rounded-lg border border-white/10 bg-ink p-3 text-sm outline-none focus:border-lime-brand';
+/** Same control shapes as the rest of the app (components/ui.tsx INPUT, CS2 PRO input). */
+export const input = `${INPUT} bg-ink`;
+export const textarea = `${INPUT} min-h-24 bg-ink py-2`;
 
 export function Labeled({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="block text-sm">
-      <span className="mb-1 block text-white/70">{label}</span>
+    <label className="block space-y-2 text-sm">
+      <span className="block font-medium leading-none">{label}</span>
       {children}
     </label>
   );
@@ -75,7 +75,7 @@ export function AdminCourseEditor() {
   const [editing, setEditing] = useState<{ moduleId: string; lesson?: AdminLesson } | null>(null);
 
   if (q.isLoading) return <Spinner label="Carregando…" />;
-  if (!q.data) return <p className="text-red-300">Curso não encontrado.</p>;
+  if (!q.data) return <p className="text-danger">Curso não encontrado.</p>;
   const course = q.data.course;
   const modules = [...course.modules].sort((a, b) => a.position - b.position);
 
@@ -85,7 +85,9 @@ export function AdminCourseEditor() {
       <CourseSettings key={q.dataUpdatedAt} course={course} onSaved={refresh} />
       <section>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Módulos e aulas</h2>
+          <h2 className="font-display text-xl font-bold uppercase tracking-tight">
+            Módulos e aulas
+          </h2>
           <AddModule courseId={course.id} onDone={refresh} />
         </div>
         <div className="space-y-4">
@@ -110,7 +112,7 @@ export function AdminCourseEditor() {
               onNewLesson={() => setEditing({ moduleId: m.id })}
             />
           ))}
-          {modules.length === 0 && <p className="text-white/50">Nenhum módulo ainda.</p>}
+          {modules.length === 0 && <p className="text-muted-fg">Nenhum módulo ainda.</p>}
         </div>
       </section>
       {editing && (
@@ -178,8 +180,11 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
     <Card>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{trs['pt-BR']?.title || course.slug}</h1>
-          <p className="text-xs text-white/40">
+          <HudLabel>Editor de curso</HudLabel>
+          <h1 className="mt-1 font-display text-2xl font-bold uppercase tracking-tight">
+            {trs['pt-BR']?.title || course.slug}
+          </h1>
+          <p className="text-xs text-muted-fg">
             /{course.slug} · {STATUS_PT[course.status]}
           </p>
         </div>
@@ -188,7 +193,7 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
         </Button>
       </div>
       {save.isError && (
-        <p role="alert" className="mb-4 text-sm text-red-300">
+        <p role="alert" className="mb-4 text-sm text-danger">
           {errorText(save.error)}
         </p>
       )}
@@ -239,7 +244,7 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
         </label>
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-4">
-        <div className="flex aspect-video w-48 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-ink">
+        <div className="flex aspect-video w-48 items-center justify-center overflow-hidden rounded-lg border border-line bg-ink">
           {coverUrl(form.cover_path) ? (
             <img
               src={coverUrl(form.cover_path) ?? ''}
@@ -247,7 +252,7 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
               className="h-full w-full object-cover"
             />
           ) : (
-            <span className="text-xs text-white/40">Sem capa</span>
+            <span className="text-xs text-muted-fg">Sem capa</span>
           )}
         </div>
         <label className="text-sm">
@@ -270,7 +275,7 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
             }}
           />
           {uploading && (
-            <span role="status" className="mt-1 block text-xs text-white/60">
+            <span role="status" className="mt-1 block text-xs text-muted-fg">
               {uploading}
             </span>
           )}
@@ -505,20 +510,20 @@ function ModuleCard({
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-300">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {error}
         </p>
       )}
 
-      <ul className="mt-4 divide-y divide-white/5 rounded-xl border border-white/5">
+      <ul className="mt-4 divide-y divide-white/5 rounded-xl border border-line/70">
         {lessons.map((l, i) => {
           const pt = l.lesson_translations.find((x) => x.locale === 'pt-BR');
           return (
             <li key={l.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
-              <span className="w-6 text-white/40">{i + 1}</span>
+              <span className="w-6 text-muted-fg">{i + 1}</span>
               <span className="min-w-0 flex-1 truncate">{pt?.title ?? '(sem título pt-BR)'}</span>
-              <span className="text-xs text-white/50">{STATUS_PT[l.status]}</span>
-              <span className="text-xs text-white/40">
+              <span className="text-xs text-muted-fg">{STATUS_PT[l.status]}</span>
+              <span className="text-xs text-muted-fg">
                 {
                   LOCALES.filter((loc) =>
                     l.lesson_translations.some((x) => x.locale === loc && x.video_id),
@@ -565,7 +570,7 @@ function ModuleCard({
                   }
                 }}
               >
-                <Trash2 className="h-4 w-4 text-red-300" />
+                <Trash2 className="h-4 w-4 text-danger" />
               </Button>
             </li>
           );

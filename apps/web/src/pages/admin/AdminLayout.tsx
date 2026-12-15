@@ -8,14 +8,23 @@ export function AdminLayout() {
   const { session, loading, isStaff } = useAuth();
   if (loading) return <Spinner label="Carregando…" />;
   if (!session) return <Navigate to="/login?next=/admin" replace />;
-  if (!isStaff) return <p className="text-white/70">Você não tem acesso à administração.</p>;
+  if (!isStaff)
+    return (
+      <p role="alert" className="rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-sm">
+        Você não tem acesso à administração.
+      </p>
+    );
 
   const item = ({ isActive }: { isActive: boolean }) =>
-    `flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm ${isActive ? 'bg-lime-brand/10 text-lime-brand' : 'text-white/75 hover:bg-white/5'}`;
+    `flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors ${isActive ? 'border-lime-brand/30 bg-lime-brand/10 text-lime-brand' : 'border-transparent text-muted-fg hover:bg-slate-panel hover:text-white'}`;
 
   return (
     <div lang="pt-BR" className="grid gap-6 md:grid-cols-[220px_1fr]">
-      <nav aria-label="Administração" className="flex gap-1 md:flex-col">
+      <nav
+        aria-label="Administração"
+        className="surface-panel flex h-fit gap-1 rounded-xl border border-line p-2 md:sticky md:top-20 md:flex-col"
+      >
+        <p className="hud-label hidden px-2 pt-1 pb-2 text-lime-brand md:block">Command Center</p>
         <NavLink to="/admin" end className={item}>
           <LayoutDashboard className="h-4 w-4" /> Painel
         </NavLink>

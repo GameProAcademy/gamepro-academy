@@ -164,5 +164,11 @@
     "vgl53_register_strength_weak": "Palavra-passe fraca",
     "legal_privacy": "Política de Privacidade",
     "legal_terms": "Termos de Utilização"
-  }
+  },
+  "vgl": {
+    "catalog_subtitle": "{{count}} cursos de Counter-Strike 2 — dos fundamentos ao nível competitivo.",
+    "profile_eyebrow": "A sua conta"
+  },
+  "lesson_counter": "Aula {{current}} de {{total}}",
+  "optional_badge": "Opcional"
 }

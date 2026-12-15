@@ -14,7 +14,10 @@ import {
 import type { Locale } from '@gamepro/shared';
 import { VideoPlayer } from '../components/player/VideoPlayer';
 import { Flag, LOCALE_LABEL } from '../components/LanguageSelector';
-import { Button, Card, ProgressBar, Spinner, cx } from '../components/ui';
+import { Badge, Button, Card, ProgressBar, Spinner, cx } from '../components/ui';
+import { HudLabel } from '../components/vgl/TacticalBackdrop';
+import { MapScene } from '../components/vgl/MapScene';
+import { HUD, mapForKey } from '../lib/cs2/assets';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import {
@@ -40,7 +43,7 @@ function CertificateBlock({ courseId }: { courseId: string }) {
   if (issue.data) {
     return (
       <div className="mt-6 rounded-xl border border-lime-brand/30 p-4 text-left text-sm">
-        <p className="text-white/60">{t('cert_code')}</p>
+        <p className="text-muted-fg">{t('cert_code')}</p>
         <p className="font-mono text-lg text-lime-brand">{issue.data}</p>
         <Link to={`/verify/${issue.data}`} className="mt-2 inline-block text-lime-brand underline">
           {t('cert_verify_link')}
@@ -53,7 +56,7 @@ function CertificateBlock({ courseId }: { courseId: string }) {
       <Button className="mt-6" disabled={issue.isPending} onClick={() => issue.mutate()}>
         {t('cert_issue')}
       </Button>
-      {issue.isError && <p className="mt-2 text-sm text-red-300">{t('error_generic')}</p>}
+      {issue.isError && <p className="mt-2 text-sm text-danger">{t('error_generic')}</p>}
     </>
   );
 }
@@ -75,10 +78,10 @@ function LessonPdf({
     staleTime: 60_000, // signed URL lives 120 s
   });
   if (signed.isLoading) return <Spinner label={t('loading')} />;
-  if (!signed.data) return <p className="text-red-300">{t('error_generic')}</p>;
+  if (!signed.data) return <p className="text-danger">{t('error_generic')}</p>;
   return (
     <section className="mt-6" aria-label={t('lesson_material')}>
-      <h2 className="mb-2 text-sm font-semibold text-white/60">{t('lesson_material')}</h2>
+      <h2 className="hud-label mb-3 text-lime-brand">{t('lesson_material')}</h2>
       <Suspense fallback={<Spinner label={t('loading')} />}>
         <PdfViewer
           url={signed.data.url}
@@ -142,19 +145,33 @@ export function LearnPage() {
 
   if (loading) return <Spinner label={t('loading')} />;
   if (!session) return <Navigate to={`/login?next=/learn/${slug}`} replace />;
-  if (!emailVerified) return <p className="text-amber-300">{t('verify_email_needed')}</p>;
+  if (!emailVerified)
+    return (
+      <p
+        role="alert"
+        className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm"
+      >
+        {t('verify_email_needed')}
+      </p>
+    );
   if (access.isLoading) return <Spinner label={t('loading')} />;
   if (access.data === 'waitlist') {
     return (
-      <Card className="mx-auto max-w-lg text-center">
-        <h1 className="text-xl font-semibold text-lime-brand">{t('private_beta_title')}</h1>
-        <p className="mt-2 text-white/70">{t('private_beta_body')}</p>
+      <Card className="relative mx-auto max-w-lg overflow-hidden text-center">
+        <MapScene map={mapForKey(slug ?? '')} strength={0.35} />
+        <div className="relative">
+          <HudLabel>GamePro Academy</HudLabel>
+          <h1 className="mt-2 font-display text-xl font-bold uppercase tracking-tight text-lime-brand">
+            {t('private_beta_title')}
+          </h1>
+          <p className="mt-2 text-muted-fg">{t('private_beta_body')}</p>
+        </div>
       </Card>
     );
   }
   if (tree.isLoading || progress.isLoading) return <Spinner label={t('loading')} />;
-  if (tree.isError) return <p className="text-red-300">{t('error_generic')}</p>;
-  if (!tree.data || lessons.length === 0) return <p className="text-white/60">{t('not_found')}</p>;
+  if (tree.isError) return <p className="text-danger">{t('error_generic')}</p>;
+  if (!tree.data || lessons.length === 0) return <p className="text-muted-fg">{t('not_found')}</p>;
 
   const course = tree.data;
   const prog = progress.data ?? { lastLessonId: null, completed: new Set<string>() };
@@ -162,14 +179,21 @@ export function LearnPage() {
   if (!lessonId) {
     if (isCourseComplete(course, prog) && !review) {
       return (
-        <Card className="mx-auto max-w-lg text-center">
-          <Trophy className="mx-auto h-12 w-12 text-lime-brand" />
-          <h1 className="mt-4 text-2xl font-bold">{t('course_complete_title')}</h1>
-          <p className="mt-2 text-white/70">{t('course_complete_body')}</p>
-          {course.certificate_enabled && <CertificateBlock courseId={course.id} />}
-          <Button className="mt-6" variant="outline" onClick={() => setReview(true)}>
-            {t('review_lessons')}
-          </Button>
+        <Card className="relative mx-auto max-w-lg overflow-hidden text-center">
+          <MapScene map={mapForKey(course.slug ?? slug ?? '')} strength={0.4} />
+          <div className="relative">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-xl border border-lime-brand/40 bg-lime-brand/10 shadow-[var(--shadow-glow)]">
+              <Trophy className="h-8 w-8 text-lime-brand" />
+            </div>
+            <h1 className="mt-4 font-display text-2xl font-bold uppercase tracking-tight">
+              {t('course_complete_title')}
+            </h1>
+            <p className="mt-2 text-muted-fg">{t('course_complete_body')}</p>
+            {course.certificate_enabled && <CertificateBlock courseId={course.id} />}
+            <Button className="mt-6" variant="outline" onClick={() => setReview(true)}>
+              {t('review_lessons')}
+            </Button>
+          </div>
         </Card>
       );
     }
@@ -197,7 +221,7 @@ export function LearnPage() {
       <ProgressBar percent={percent} label={t('progress_label', { percent })} />
       {course.modules.map((m) => (
         <div key={m.id}>
-          <p className="mb-1 text-xs font-semibold tracking-wide text-white/50 uppercase">
+          <p className="hud-label mb-1.5 text-muted-fg">
             {pick(m.module_translations, i18n.language)?.title ?? '—'}
           </p>
           <ul>
@@ -211,10 +235,10 @@ export function LearnPage() {
                     onClick={() => setDrawer(false)}
                     aria-current={active ? 'page' : undefined}
                     className={cx(
-                      'flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm',
+                      'flex min-h-10 items-center gap-2 rounded-md border px-2 text-sm transition-colors',
                       active
-                        ? 'bg-lime-brand/10 text-lime-brand'
-                        : 'text-white/75 hover:bg-white/5',
+                        ? 'border-lime-brand/30 bg-lime-brand/10 text-lime-brand'
+                        : 'border-transparent text-white/80 hover:bg-slate-panel',
                     )}
                   >
                     {prog.completed.has(l.id) ? (
@@ -239,22 +263,30 @@ export function LearnPage() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="min-w-0">
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <Link
-            to={`/courses/${slug}`}
-            className="line-clamp-1 text-sm text-white/60 hover:text-lime-brand"
-          >
-            ← {courseTitle}
-          </Link>
-          <Button variant="outline" className="lg:hidden" onClick={() => setDrawer(true)}>
+        <div className="relative mb-4 flex items-center justify-between gap-3 overflow-hidden rounded-xl border border-line/70 px-4 py-3">
+          <MapScene map={mapForKey(course.slug ?? slug ?? '')} strength={0.3} />
+          <div className="relative min-w-0">
+            <HudLabel>
+              {t('lesson_counter', { current: index + 1, total: lessons.length })}
+            </HudLabel>
+            <Link
+              to={`/courses/${slug}`}
+              className="mt-1 line-clamp-1 font-display text-sm font-bold uppercase tracking-tight text-white hover:text-lime-brand"
+            >
+              ← {courseTitle}
+            </Link>
+          </div>
+          <Button variant="outline" className="relative lg:hidden" onClick={() => setDrawer(true)}>
             <ListVideo className="h-4 w-4" /> {t('open_modules')}
           </Button>
         </div>
 
         {!tr ? (
           <Card className="text-center">
-            <h1 className="text-xl font-semibold">{t('unavailable_title')}</h1>
-            <p className="mx-auto mt-2 max-w-md text-white/70">{t('unavailable_body')}</p>
+            <h1 className="font-display text-xl font-bold uppercase tracking-tight">
+              {t('unavailable_title')}
+            </h1>
+            <p className="mx-auto mt-2 max-w-md text-muted-fg">{t('unavailable_body')}</p>
             {availableLocales.length > 0 && (
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {availableLocales.map((l: Locale) => (
@@ -275,9 +307,15 @@ export function LearnPage() {
                 lang={i18n.language}
               />
             ) : null}
-            <h1 className="mt-5 text-2xl font-bold">{tr.title}</h1>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {done ? <Badge tone="lime">{t('completed_badge')}</Badge> : null}
+              {!lesson.required ? <Badge>{t('optional_badge')}</Badge> : null}
+            </div>
+            <h1 className="mt-2 font-display text-2xl font-bold uppercase tracking-tight">
+              {tr.title}
+            </h1>
             {tr.description && (
-              <p className="mt-2 whitespace-pre-line text-white/70">{tr.description}</p>
+              <p className="mt-2 whitespace-pre-line text-muted-fg">{tr.description}</p>
             )}
             {tr.pdf_path && (
               <LessonPdf
@@ -287,10 +325,8 @@ export function LearnPage() {
               />
             )}
             {tr.body_md && (
-              <section className="mt-6 rounded-xl border border-white/5 bg-graphite/60 p-5">
-                <h2 className="mb-2 text-sm font-semibold text-white/60">
-                  {t('complementary_text')}
-                </h2>
+              <section className="mt-6 rounded-xl border border-line/70 bg-graphite/60 p-5">
+                <h2 className="hud-label mb-3 text-lime-brand">{t('complementary_text')}</h2>
                 <div className="whitespace-pre-line leading-relaxed text-white/85">
                   {tr.body_md}
                 </div>
@@ -327,11 +363,15 @@ export function LearnPage() {
             {t('next_lesson')} <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
-        {save.isError && <p className="mt-3 text-sm text-red-300">{t('error_generic')}</p>}
+        {save.isError && <p className="mt-3 text-sm text-danger">{t('error_generic')}</p>}
       </div>
 
       <aside className="hidden lg:block">
         <Card className="max-h-[calc(100dvh-8rem)] overflow-y-auto lg:sticky lg:top-24">
+          <div className="mb-4 flex items-center gap-2">
+            <img src={HUD.timer} alt="" aria-hidden className="h-4 w-4 opacity-70 invert" />
+            <p className="hud-label text-white">{t('course_content')}</p>
+          </div>
           {sidebar}
         </Card>
       </aside>
@@ -349,7 +389,7 @@ export function LearnPage() {
             className="absolute inset-0 bg-black/60"
             onClick={() => setDrawer(false)}
           />
-          <div className="absolute inset-y-0 right-0 w-[85%] max-w-sm overflow-y-auto bg-graphite p-5">
+          <div className="absolute inset-y-0 right-0 w-[85%] max-w-sm overflow-y-auto border-l border-line bg-graphite p-5">
             <div className="mb-4 flex justify-end">
               <Button variant="ghost" aria-label={t('close')} onClick={() => setDrawer(false)}>
                 <X className="h-5 w-5" />

@@ -147,10 +147,13 @@ export function LessonEditor({
       ref={dialog}
       onClose={onClose}
       aria-labelledby="lesson-editor-title"
-      className="m-auto w-[min(100%-1rem,56rem)] rounded-2xl border border-white/10 bg-graphite p-0 text-white backdrop:bg-black/70"
+      className="m-auto w-[min(100%-1rem,56rem)] rounded-2xl border border-line bg-graphite p-0 text-white backdrop:bg-black/70"
     >
-      <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-        <h2 id="lesson-editor-title" className="text-lg font-semibold">
+      <div className="flex items-center justify-between border-b border-line px-5 py-4">
+        <h2
+          id="lesson-editor-title"
+          className="font-display text-lg font-bold uppercase tracking-tight"
+        >
           {lesson ? 'Editar aula' : 'Nova aula'}
         </h2>
         <Button variant="ghost" aria-label="Fechar" onClick={() => dialog.current?.close()}>
@@ -255,7 +258,7 @@ export function LessonEditor({
               />
             </Labeled>
           </div>
-          <div className="rounded-lg border border-white/10 p-3 text-sm">
+          <div className="rounded-lg border border-line p-3 text-sm">
             <p className="mb-2 text-white/70">PDF desta aula neste idioma (até 50 MB)</p>
             {d.pdf_path ? (
               <div className="flex flex-wrap items-center gap-2">
@@ -285,7 +288,7 @@ export function LessonEditor({
               />
             )}
             {pdfMsg && (
-              <p role="status" className="mt-1 text-xs text-white/60">
+              <p role="status" className="mt-1 text-xs text-muted-fg">
                 {pdfMsg}
               </p>
             )}
@@ -311,15 +314,15 @@ export function LessonEditor({
               onChange={(e) => set({ transcript: e.target.value })}
             />
           </Labeled>
-          <p className="text-xs text-white/45">
+          <p className="text-xs text-muted-fg">
             Idiomas sem título não são salvos. Para publicar a aula, o português (Brasil) precisa
             estar com status “Publicado”.
           </p>
         </div>
       </div>
-      <div className="flex items-center justify-end gap-3 border-t border-white/10 px-5 py-4">
+      <div className="flex items-center justify-end gap-3 border-t border-line px-5 py-4">
         {save.isError && (
-          <p role="alert" className="mr-auto text-sm text-red-300">
+          <p role="alert" className="mr-auto text-sm text-danger">
             {errorText(save.error)}
           </p>
         )}

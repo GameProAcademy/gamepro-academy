@@ -1,15 +1,16 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Button, Card, Spinner } from '../../components/ui';
+import { Button, Card, PageHeader, Spinner, StatTile } from '../../components/ui';
+import { HUD, weaponIcon } from '../../lib/cs2/assets';
 import { api } from '../../lib/api';
 
-const LABELS: Record<string, string> = {
-  students: 'Contas',
-  courses: 'Cursos',
-  published: 'Cursos publicados',
-  drafts: 'Cursos em rascunho',
-  lessons: 'Aulas',
-  enrollments: 'Matrículas',
-  completedLessons: 'Aulas concluídas',
+const LABELS: Record<string, { label: string; icon: string }> = {
+  students: { label: 'Contas', icon: HUD.ct },
+  courses: { label: 'Cursos', icon: weaponIcon('ak47') },
+  published: { label: 'Cursos publicados', icon: weaponIcon('m4a1_silencer') },
+  drafts: { label: 'Cursos em rascunho', icon: weaponIcon('smokegrenade') },
+  lessons: { label: 'Aulas', icon: weaponIcon('awp') },
+  enrollments: { label: 'Matrículas', icon: weaponIcon('deagle') },
+  completedLessons: { label: 'Aulas concluídas', icon: HUD.headshot },
 };
 
 export function AdminDashboard() {
@@ -19,18 +20,20 @@ export function AdminDashboard() {
   });
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">Painel</h1>
+      <PageHeader
+        eyebrow="Administração"
+        title="Painel"
+        subtitle="Visão geral da Academy em tempo real."
+        map="de_nuke"
+      />
       {stats.isLoading && <Spinner label="Carregando…" />}
       {stats.isError && (
         <p className="text-red-300">Não foi possível carregar as métricas da API.</p>
       )}
       {stats.data && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {Object.entries(LABELS).map(([k, label]) => (
-            <Card key={k}>
-              <p className="text-sm text-white/60">{label}</p>
-              <p className="mt-1 text-3xl font-bold text-lime-brand">{stats.data[k] ?? 0}</p>
-            </Card>
+          {Object.entries(LABELS).map(([k, { label, icon }]) => (
+            <StatTile key={k} label={label} value={stats.data[k] ?? 0} icon={icon} />
           ))}
         </div>
       )}
@@ -54,7 +57,9 @@ function StorageSelftest() {
     <Card className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-semibold">Diagnóstico de armazenamento (R2)</h2>
+          <h2 className="font-display font-bold uppercase tracking-tight">
+            Diagnóstico de armazenamento (R2)
+          </h2>
           <p className="text-xs text-white/50">
             Envia, valida, lê e apaga arquivos de teste no bucket privado.
           </p>

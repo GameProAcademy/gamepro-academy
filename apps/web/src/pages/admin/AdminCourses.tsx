@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { LOCALES, type Locale } from '@gamepro/shared';
 import { Flag } from '../../components/LanguageSelector';
-import { Button, Card, Field, Spinner } from '../../components/ui';
+import { Button, Card, Field, PageHeader, Spinner } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
 
 interface Row {
@@ -61,9 +61,14 @@ export function AdminCourses() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Cursos</h1>
+      <PageHeader
+        eyebrow="Administração"
+        title="Cursos"
+        subtitle="Crie, traduza, publique e organize os cursos da Academy."
+        map="de_inferno"
+      />
       <Card>
-        <h2 className="mb-4 font-semibold">Novo curso</h2>
+        <h2 className="mb-4 font-display font-bold uppercase tracking-tight">Novo curso</h2>
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <Field
             label="Título (pt-BR)"
@@ -86,7 +91,7 @@ export function AdminCourses() {
           </Button>
         </form>
         {create.error && (
-          <p className="mt-3 text-sm text-red-300">
+          <p className="mt-3 text-sm text-danger">
             {create.error instanceof ApiError && create.error.code === 'conflict'
               ? 'Já existe um curso com esse slug.'
               : 'Não foi possível criar o curso.'}
@@ -95,11 +100,11 @@ export function AdminCourses() {
       </Card>
 
       {list.isLoading && <Spinner label="Carregando…" />}
-      {list.isError && <p className="text-red-300">Não foi possível carregar os cursos.</p>}
+      {list.isError && <p className="text-danger">Não foi possível carregar os cursos.</p>}
       {list.data && (
-        <div className="overflow-x-auto rounded-2xl border border-white/5">
+        <div className="overflow-x-auto rounded-2xl border border-line/70">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-graphite text-white/60">
+            <thead className="bg-graphite text-muted-fg">
               <tr>
                 <th className="px-4 py-3">Curso</th>
                 <th className="px-4 py-3">Situação</th>
@@ -119,7 +124,7 @@ export function AdminCourses() {
                       >
                         {pt?.title ?? c.slug}
                       </Link>
-                      <div className="text-xs text-white/40">/{c.slug}</div>
+                      <div className="text-xs text-muted-fg">/{c.slug}</div>
                     </td>
                     <td className="px-4 py-3">{STATUS_PT[c.status] ?? c.status}</td>
                     <td className="px-4 py-3">

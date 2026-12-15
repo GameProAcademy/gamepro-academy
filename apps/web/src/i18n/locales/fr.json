@@ -164,5 +164,11 @@
     "vgl53_register_strength_weak": "Mot de passe faible",
     "legal_privacy": "Politique de confidentialité",
     "legal_terms": "Conditions d'utilisation"
-  }
+  },
+  "vgl": {
+    "catalog_subtitle": "{{count}} cours de Counter-Strike 2 — des bases au niveau compétitif.",
+    "profile_eyebrow": "Ton compte"
+  },
+  "lesson_counter": "Leçon {{current}} sur {{total}}",
+  "optional_badge": "Facultatif"
 }

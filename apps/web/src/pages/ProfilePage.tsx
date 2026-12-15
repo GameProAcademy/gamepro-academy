@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Field } from '../components/ui';
+import { Button, Card, Field, PageHeader } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { db } from '../lib/supabase';
 
@@ -37,10 +37,17 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
-      <Card>
-        <h1 className="mb-5 text-2xl font-bold">{t('profile_title')}</h1>
-        <p className="mb-4 text-sm text-white/60">{session.user.email}</p>
+    <div className="mx-auto max-w-3xl">
+      <PageHeader
+        eyebrow={t('vgl.profile_eyebrow')}
+        title={name.trim() || t('profile_title')}
+        subtitle={session.user.email ?? undefined}
+        map="de_ancient"
+      />
+      <Card className="max-w-md">
+        <h2 className="mb-5 font-display text-lg font-bold uppercase tracking-tight">
+          {t('profile_title')}
+        </h2>
         <form onSubmit={(e) => void submit(e)} className="space-y-4">
           <Field
             label={t('display_name')}
