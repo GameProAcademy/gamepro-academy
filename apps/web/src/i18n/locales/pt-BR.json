@@ -161,6 +161,8 @@
     "vgl53_register_strength_fair": "Senha razoável",
     "vgl53_register_strength_good": "Senha boa",
     "vgl53_register_strength_strong": "Senha forte",
-    "vgl53_register_strength_weak": "Senha fraca"
+    "vgl53_register_strength_weak": "Senha fraca",
+    "legal_privacy": "Política de Privacidade",
+    "legal_terms": "Termos de Uso"
   }
 }

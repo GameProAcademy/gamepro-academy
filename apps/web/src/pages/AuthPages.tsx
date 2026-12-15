@@ -85,6 +85,7 @@ export function LoginPage({ initialMode = 'signIn' }: { initialMode?: 'signIn' |
   const isForgot = mode === 'forgot';
   return (
     <AuthLayout
+      legalLinks={initialMode === 'signIn'}
       title={isForgot ? t(k('login_forgotTitle')) : t(k('login_title'))}
       subtitle={isForgot ? t(k('login_forgotSubtitle')) : t(k('login_subtitle'))}
       footer={
@@ -233,6 +234,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout
+      legalLinks
       title={t(k('register_title'))}
       subtitle={t(k('register_subtitle'))}
       footer={

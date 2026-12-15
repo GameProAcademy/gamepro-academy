@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { cx } from '../ui';
 import { LanguageSelector } from '../LanguageSelector';
 import loginCover from '../../assets/auth/login-cover.jpg';
-import gameproSymbol from '../../assets/auth/gamepro-symbol.png';
+import { AcademyBrand } from '../Brand';
 
 /** Academy rule (stricter than CS2 PRO's 6): the form and docs use the same constant. */
 export const MIN_PASSWORD_LENGTH = 8;
@@ -174,42 +174,20 @@ export function AuthNotice({ children }: { children: ReactNode }) {
 
 /* ---------------------------------------------------------------- layout */
 
-/** GamePro symbol + "GAMEPRO" / "ACADEMY" (same lockup as the CS2 PRO Brand, Academy descriptor). */
-export function AcademyBrand() {
-  return (
-    <Link to="/" className="group flex items-center gap-3" aria-label="GamePro Academy">
-      <span className="relative flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-slate-panel shadow-[var(--shadow-card)] transition-colors group-hover:border-lime-brand/40">
-        <img
-          src={gameproSymbol}
-          alt="GamePro"
-          width={28}
-          height={28}
-          className="size-7 object-contain"
-        />
-      </span>
-      <span className="whitespace-nowrap leading-none">
-        <span className="block font-display text-base font-bold uppercase tracking-[0.14em] text-white">
-          GamePro
-        </span>
-        <span className="-mt-px block font-mono text-xs uppercase leading-none tracking-[0.24em] text-lime-brand">
-          Academy
-        </span>
-      </span>
-    </Link>
-  );
-}
-
 /** Split auth layout: form card on one side, cover art on the other (lg+). */
 export function AuthLayout({
   title,
   subtitle,
   children,
   footer,
+  legalLinks = false,
 }: {
   title: string;
   subtitle?: string | undefined;
   children: ReactNode;
   footer?: ReactNode;
+  /** Privacy/Terms links: only /login and /register show them (same rule as CS2 PRO). */
+  legalLinks?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -245,6 +223,7 @@ export function AuthLayout({
             <div className="mt-6">{children}</div>
           </div>
           {footer ? <div className="mt-6 text-center text-sm">{footer}</div> : null}
+          {legalLinks ? <LegalLinks className="mt-6" /> : null}
         </main>
       </div>
       <div className="relative hidden overflow-hidden lg:block">
@@ -266,5 +245,45 @@ export function AuthLayout({
         </div>
       </div>
     </div>
+  );
+}
+
+/** GamePro legal documents (same documents and URLs as gamepro.network), opened in a new tab. */
+export const LEGAL_URLS = {
+  privacy: 'https://gamepro.network/privacy',
+  terms: 'https://gamepro.network/terms',
+} as const;
+
+export function LegalLinks({ className }: { className?: string }) {
+  const { t } = useTranslation();
+  return (
+    <nav
+      aria-label={`${t('cs2auth.legal_privacy')} · ${t('cs2auth.legal_terms')}`}
+      className={className}
+      data-legal-links
+    >
+      <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-fg">
+        <li>
+          <a
+            href={LEGAL_URLS.privacy}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-white hover:underline"
+          >
+            {t('cs2auth.legal_privacy')}
+          </a>
+        </li>
+        <li>
+          <a
+            href={LEGAL_URLS.terms}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-white hover:underline"
+          >
+            {t('cs2auth.legal_terms')}
+          </a>
+        </li>
+      </ul>
+    </nav>
   );
 }

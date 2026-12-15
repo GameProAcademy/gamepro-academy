@@ -45,7 +45,6 @@ export function renderEmailLayout({
         <tr>
           <td style="padding:0 4px 18px;font-family:${T.fontFamily};font-size:18px;font-weight:800;letter-spacing:1px;color:${T.textPrimary};">
             <img src="${EMAIL_BRAND.logoUrl}" width="${EMAIL_BRAND.logoWidth}" height="${EMAIL_BRAND.logoHeight}" alt="${escapeHtml(EMAIL_BRAND.logoAlt)}" style="display:block;border:0;outline:none;text-decoration:none;height:auto;max-width:${EMAIL_BRAND.logoWidth}px;">
-            <span style="display:block;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:2px;color:${T.textMuted};">${escapeHtml(EMAIL_BRAND.productLabel)}</span>
           </td>
         </tr>
         <tr>

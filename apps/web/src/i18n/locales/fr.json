@@ -161,6 +161,8 @@
     "vgl53_register_strength_fair": "Mot de passe moyen",
     "vgl53_register_strength_good": "Bon mot de passe",
     "vgl53_register_strength_strong": "Mot de passe fort",
-    "vgl53_register_strength_weak": "Mot de passe faible"
+    "vgl53_register_strength_weak": "Mot de passe faible",
+    "legal_privacy": "Politique de confidentialité",
+    "legal_terms": "Conditions d'utilisation"
   }
 }

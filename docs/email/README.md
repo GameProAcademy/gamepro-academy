@@ -5,8 +5,9 @@ locale e a família de autenticação de `email.templates.ts`), copiados para `p
 
 Diferenças em relação ao original (únicas):
 
-1. Cabeçalho: logotipo em texto "GAMEPRO / CS2 PRO INSIGHTS" → imagem oficial do logo GamePro + rótulo "ACADEMY"
-   (`packages/email/src/email.brand.ts`, imagem em `apps/web/public/email/gamepro-logo.png`, 659×142, exibida a 164 px).
+1. Cabeçalho: logotipo em texto "GAMEPRO / CS2 PRO INSIGHTS" → imagem do **mesmo lockup do app** (símbolo + GAMEPRO /
+   ACADEMY, componente `apps/web/src/components/Brand.tsx`), renderizado em 3x por `packages/email/scripts/render-logo.mjs`
+   (`apps/web/public/email/gamepro-academy-logo.png`, 417×156, exibido a 139×52).
 2. Texto operacional: "CS2 PRO INSIGHTS / analisar suas partidas" → "GamePro Academy / seus cursos" (5 idiomas).
 
 ## Inventário de eventos (2026-12-15)
@@ -42,4 +43,4 @@ inalterados. Notificações de segurança do Supabase (senha/e-mail alterados, M
 Teste de envio: recuperação solicitada para a conta de teste do dono `ia@gamepro.academy` em 10:37:00Z —
 `/recover` 200, log `user_recovery_requested` sem erro de SMTP. **Recebimento na caixa e renderização no cliente
 de e-mail dependem de confirmação do dono** (não há acesso à caixa). Logo público confirmado em
-`https://gamepro-academy.pages.dev/email/gamepro-logo.png` (659×142).
+`https://gamepro-academy.pages.dev/email/gamepro-logo.png` (659×142). **Substituído em 2026-12-15 11:xxZ** pelo lockup do app (o dono apontou que o logo não era idêntico ao do app).

@@ -4,15 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { LogOut, Search, Shield, User } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { LanguageSelector } from './LanguageSelector';
+import { AcademyBrand } from './Brand';
 
-export function Logo() {
-  return (
-    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="GamePro Academy">
-      <img src="/gamepro-logo.png" alt="" width={132} height={28} className="h-6 w-auto sm:h-7" />
-      <span className="text-xs font-semibold tracking-[0.25em] text-lime-brand">ACADEMY</span>
-    </Link>
-  );
-}
+/** The single official lockup (header, auth screens and e-mails). */
+export const Logo = AcademyBrand;
 
 export function Layout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();

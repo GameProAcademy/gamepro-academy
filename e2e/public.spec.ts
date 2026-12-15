@@ -93,6 +93,26 @@ test('auth screens follow the CS2 PRO layout and behaviour', async ({ page }) =>
   await expect(page.getByRole('alert')).toBeVisible();
 });
 
+test('legal links only on login and register, pointing to gamepro.network', async ({ page }) => {
+  for (const path of ['/login', '/register']) {
+    await page.goto(path);
+    const nav = page.locator('[data-legal-links]');
+    await expect(nav).toBeVisible();
+    await expect(nav.locator('a[href="https://gamepro.network/privacy"]')).toHaveAttribute(
+      'target',
+      '_blank',
+    );
+    await expect(nav.locator('a[href="https://gamepro.network/terms"]')).toHaveAttribute(
+      'rel',
+      /noopener/,
+    );
+  }
+  for (const path of ['/', '/courses', '/forgot-password', '/reset-password']) {
+    await page.goto(path);
+    await expect(page.locator('[data-legal-links]')).toHaveCount(0);
+  }
+});
+
 test('open redirect is ignored after login page', async ({ page }) => {
   await page.goto('/login?next=//evil.example.com');
   await expect(page).toHaveURL(/gamepro-academy|localhost/);

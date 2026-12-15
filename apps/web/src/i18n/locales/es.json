@@ -161,6 +161,8 @@
     "vgl53_register_strength_fair": "Contraseña aceptable",
     "vgl53_register_strength_good": "Contraseña buena",
     "vgl53_register_strength_strong": "Contraseña fuerte",
-    "vgl53_register_strength_weak": "Contraseña débil"
+    "vgl53_register_strength_weak": "Contraseña débil",
+    "legal_privacy": "Política de Privacidad",
+    "legal_terms": "Términos de Uso"
   }
 }
