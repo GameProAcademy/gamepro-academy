@@ -53,3 +53,16 @@ sem redirecionamento, ≤ 5 MB, assinatura real JPEG/PNG/WebP/AVIF).
 ## Não migrado ainda
 
 Alunos (26), matrículas/progresso, certificados emitidos, vínculo WooCommerce — estão no backup; aguardam decisão.
+
+## Capas e reprodução — verificação em produção (2026-12-15)
+
+- Capas: 25/25 cursos com `cover/2026/12/<uuid>.jpg` no R2 (importadas 18:46:04–18:46:15Z). Desde e7e3801 a API serve os bytes
+  (`/v1/public/covers/*`, 200, `image/jpeg`, cache imutável) em vez de 302 para URL assinada do R2; catálogo em gamepro.academy
+  mostra as capas (verificado no navegador, deploy Railway baac18bc).
+- Dailymotion: os ids privados (`k…`) dão 403 no player genérico (`www.dailymotion.com/embed` → `geo.dailymotion.com/player.html`).
+  Desde 2103fe4 o embed usa o player da GamePro `xppp6` (o mesmo do hub); aula 30 de "ChatGPT" reproduz em gamepro.academy.
+- Bunny (`player.mediadelivery.net`): 404 nas 6 bibliotecas (639404, 647333, 647354, 647379, 647704, 612163), inclusive abrindo
+  o embed direto e no próprio hub (ex.: hub ?p=17922 e ?p=17379 mostram 404). Não é bloqueio de domínio da Academy: os vídeos não
+  existem mais na origem. Em pt-BR, 8 cursos publicados dependem só de Bunny: edicao-de-video (51), tik-tok (47), wordpress (37),
+  facebook-ads (32), youtube (26), pinterest (21), midjourney (21), google-ads (12 de 13); mais 1 aula de counter-strike-2-pro-in-game-1.
+  Decisão pendente do dono (despublicar ou reenviar vídeos).
