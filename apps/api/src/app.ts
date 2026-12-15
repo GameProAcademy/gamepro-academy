@@ -40,7 +40,14 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     .map((o) => o.trim())
     .filter(Boolean);
   await app.register(helmet, { contentSecurityPolicy: false });
-  await app.register(cors, { origin: origins, credentials: false });
+  await app.register(cors, {
+    origin: origins,
+    credentials: false,
+    // The admin panel uses PATCH/PUT/DELETE; without these the browser preflight blocks them.
+    methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    allowedHeaders: ['authorization', 'content-type'],
+    maxAge: 600,
+  });
   await app.register(rateLimit, { max: 300, timeWindow: '1 minute' });
 
   app.decorateRequest('user', undefined);

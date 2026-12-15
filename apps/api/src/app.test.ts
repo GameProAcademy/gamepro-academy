@@ -83,6 +83,27 @@ describe('api', () => {
     expect(res.statusCode).toBe(422);
   });
 
+  it.each(['PATCH', 'PUT', 'DELETE'])(
+    'CORS preflight allows %s with auth header (regression 2026-12-15)',
+    async (method) => {
+      const app = await make();
+      const res = await app.inject({
+        method: 'OPTIONS',
+        url: '/v1/admin/courses/x',
+        headers: {
+          origin: 'https://academy.test',
+          'access-control-request-method': method,
+          'access-control-request-headers': 'authorization,content-type',
+        },
+      });
+      expect(res.statusCode).toBe(204);
+      expect(String(res.headers['access-control-allow-methods'])).toContain(method);
+      expect(String(res.headers['access-control-allow-headers']).toLowerCase()).toContain(
+        'authorization',
+      );
+    },
+  );
+
   it('CORS only allows configured origin', async () => {
     const app = await make();
     const ok = await app.inject({ url: '/health', headers: { origin: 'https://academy.test' } });
