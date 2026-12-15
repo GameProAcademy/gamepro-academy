@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Button, Card, Field } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { db } from '../lib/supabase';
+import { MapScene } from '../components/vgl/MapScene';
+import { HudLabel } from '../components/vgl/TacticalBackdrop';
 
 /** Only same-site relative paths are allowed as post-login redirects (no open redirect). */
 export function safeNext(value: string | null): string {
@@ -12,9 +14,11 @@ export function safeNext(value: string | null): string {
 
 function AuthCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-md py-6">
-      <Card className="p-7">
-        <h1 className="mb-6 text-2xl font-bold">{title}</h1>
+    <div className="relative -mx-4 -my-8 flex min-h-[calc(100dvh-8rem)] items-center justify-center overflow-hidden px-4 py-10">
+      <MapScene map="de_inferno" strength={0.45} />
+      <Card className="relative w-full max-w-md p-7 vgl-rise">
+        <HudLabel>GamePro Academy</HudLabel>
+        <h1 className="mt-2 mb-6 text-2xl font-bold">{title}</h1>
         {children}
       </Card>
     </div>

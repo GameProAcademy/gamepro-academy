@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Locale } from '@gamepro/shared';
 import { pick, type CourseSummary } from '../lib/catalog';
 import { coverUrl } from '../lib/uploads';
+import { mapArt, mapEmblem, mapForKey } from '../lib/cs2/assets';
 import { Flag } from './LanguageSelector';
 import { ProgressBar } from './ui';
 
@@ -28,11 +29,26 @@ export function CourseCard({ course, percent }: { course: CourseSummary; percent
             className="h-full w-full object-cover"
           />
         ) : (
-          <img
-            src="/gamepro-icon.png"
-            alt=""
-            className="h-14 w-14 opacity-80 transition group-hover:opacity-100"
-          />
+          <div className="relative h-full w-full">
+            <img
+              src={mapArt(mapForKey(course.slug))}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width={960}
+              height={540}
+              className="h-full w-full object-cover opacity-70 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-90 motion-reduce:transform-none"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-graphite via-transparent to-transparent" />
+            <img
+              src={mapEmblem(mapForKey(course.slug))}
+              alt=""
+              width={40}
+              height={40}
+              loading="lazy"
+              className="absolute bottom-2 left-2 h-9 w-9 drop-shadow"
+            />
+          </div>
         )}
       </div>
       <h3 className="line-clamp-2 font-semibold leading-snug">{tr?.title ?? fallback?.title}</h3>

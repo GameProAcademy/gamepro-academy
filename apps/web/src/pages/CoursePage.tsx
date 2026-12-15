@@ -5,6 +5,8 @@ import { CheckCircle2, PlayCircle } from 'lucide-react';
 import { Button, Card, Spinner } from '../components/ui';
 import { Flag } from '../components/LanguageSelector';
 import { useAuth } from '../lib/auth';
+import { MapScene } from '../components/vgl/MapScene';
+import { mapForKey } from '../lib/cs2/assets';
 import {
   fetchCourseTree,
   fetchMyAccess,
@@ -52,6 +54,12 @@ export function CoursePage() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
       <div>
+        <div className="relative -mx-4 mb-8 overflow-hidden px-4 py-12 sm:mx-0 sm:rounded-2xl sm:border sm:border-line sm:px-8">
+          <MapScene map={mapForKey(course.slug)} strength={0.6} />
+          <p className="hud-label relative text-lime-brand">
+            {course.level ? t(`level_${course.level}`) : 'CS2'}
+          </p>
+        </div>
         <h1 className="text-3xl font-bold">{tr?.title ?? course.course_translations[0]?.title}</h1>
         {!tr && (
           <p className="mt-3 flex items-center gap-2 text-sm text-amber-300">
