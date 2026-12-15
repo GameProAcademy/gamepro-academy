@@ -155,7 +155,13 @@ function Editor({ page }: { page: PageDetail }) {
             <p className="font-mono text-xs text-muted-fg">/p/{page.slug}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={page.status === 'published' ? 'lime' : 'neutral'}>{page.status}</Badge>
+            <Badge tone={page.status === 'published' ? 'lime' : 'neutral'}>
+              {page.status === 'published'
+                ? 'Publicada'
+                : page.status === 'archived'
+                  ? 'Arquivada'
+                  : 'Rascunho'}
+            </Badge>
             {page.status === 'published' && (
               <Link
                 to={`/p/${page.slug}`}

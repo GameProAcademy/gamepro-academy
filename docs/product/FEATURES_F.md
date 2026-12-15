@@ -54,3 +54,13 @@ Commit `916bfee`. Migration `20261215000800_quizzes_gamification.sql` (aplicada 
 | API (permissões, validação antes de gravar, auditoria)   | 37/37                                                                 |
 | Web (PDF 3 alfabetos, níveis, i18n)                      | 24/24                                                                 |
 | E2E público local                                        | 30/30                                                                 |
+
+## Verificação ao vivo (2026-12-15 11:36Z, conta admin do dono)
+
+- Criar página → editar (destaque, números, aviso) → prévia ao vivo → salvar rascunho → publicar → `/p/teste-editor-visual`
+  renderizou os 3 blocos. Auditoria registrou `create`, `save`, `publish`. Página de teste excluída em seguida.
+- **Bug pré-existente encontrado e corrigido**: a regra de slug de `pages` no schema inicial (`'^[a-z0-9-/]{1,120}$'`)
+  é uma regex inválida — toda criação de página falhava (PostgREST 400 / API 500). Migration
+  `20261215000900_fix_pages_slug_check.sql`; teste `supabase/tests/pages.sql` 6/6.
+- Corrigida também a corrida do painel admin que mostrava "sem acesso" ao abrir `/admin/*` direto antes de os papéis
+  carregarem (`b1d176c`).

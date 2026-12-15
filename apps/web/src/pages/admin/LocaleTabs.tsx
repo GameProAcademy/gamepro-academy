@@ -25,6 +25,7 @@ export function LocaleTabs({
             type="button"
             role="tab"
             aria-selected={value === l}
+            aria-label={LOCALE_LABEL[l]}
             onClick={() => onChange(l)}
             className={cx(
               'flex min-h-10 items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors',
