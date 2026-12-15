@@ -1,42 +1,80 @@
 # CONTINUITY CHECKPOINT — GamePro Academy
 
-Atualizado: 2026-12-15 ~05:30 BRT (sessão 1, parte 4). O estado real (GitHub/Railway/Supabase/Cloudflare) prevalece.
-**Plataforma em fase PRIVADA**: não divulgada, `noindex`, `access_mode = private`. DNS do domínio principal **não** foi alterado.
+Atualizado: 2026-12-15 ~06:10 BRT (sessão 1, parte 5). O estado real prevalece sobre este arquivo.
+**Fase PRIVADA mantida**: `access_mode = private`, `noindex`, DNS do domínio principal intocado, WordPress intocado,
+nenhum recurso do CS2 PRO tocado. Commits vão direto para `main` (sem PRs: o `gh` da sessão não autentica).
 
-## Estado real dos recursos
+## Infraestrutura (verificada)
 
-| Recurso           | Identificador                                                                                           | Estado verificado                                                                                                                                                                                                                                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GitHub            | `GameProAcademy/gamepro-academy` (público)                                                              | `main` = `f8cd3ab`+; CI #1–#5 e #7–#10 verdes; **#6 (98c0f45) falhou no gitleaks** (chave publishable em `apps/web/.env.production`) → corrigido em `f8cd3ab` (arquivo removido, valores na Pages, exceção única em `.gitleaksignore`)                                                                                              |
-| E2E               | workflow `E2E (preview)`, run 49493217603 (commit 8c772f7)                                              | **26 passed, 4 skipped** (desktop Chrome + Pixel 7); os 4 pulados exigem secrets `E2E_STUDENT_EMAIL/PASSWORD`                                                                                                                                                                                                                       |
-| Railway           | projeto `GamePro Academy` `1bb6a336-…`, serviço `academy-api` `91da84db-…`, env production `2087f861-…` | deploy `06e49c8e` SUCCESS em `us-east4`; `/health` → `{"status":"ok"}`; `/ready` → `{"status":"ready","database":true}` (consulta real ao Supabase com a secret key)                                                                                                                                                                |
-| Railway variáveis | NODE_ENV, CORS_ORIGINS, SUPABASE_URL, SUPABASE_SECRET_KEY (dono)                                        | CORS_ORIGINS = pages.dev, academy-preview.gamepro.academy, gamepro.academy. **Teste real**: fetch da origem pages.dev → 200; da origem hub.gamepro.academy → bloqueado                                                                                                                                                              |
-| Railway R2        | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`                                             | **ausentes** → uploads respondem 503 `storage_not_configured`                                                                                                                                                                                                                                                                       |
-| Supabase          | `yojkjzrcjmhrzqsfpkwp` (org GamePro, us-east-1)                                                         | migrations: core_schema, video_providers, open_access, admin_ops, private_launch. Auth: e-mail on, confirm email on, anônimo off, signup on; Site URL `https://gamepro-academy.pages.dev`; Redirect `https://gamepro-academy.pages.dev/**`, `https://academy-preview.gamepro.academy/**` (lidos no painel e em `/auth/v1/settings`) |
-| Cloudflare Pages  | projeto `gamepro-academy`, Git `GameProAcademy/gamepro-academy@main`                                    | deploy `741f430f` (f8cd3ab) success; build `pnpm --filter @gamepro/web build` → `apps/web/dist`; env VITE_API_URL, VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY                                                                                                                                                                 |
-| Cloudflare R2     | bucket `gamepro-academy-private` (ENAM)                                                                 | privado; sem domínio público                                                                                                                                                                                                                                                                                                        |
-| CS2 PRO           | Railway aa2176ec/6499df1e/dffd5add, Lovable                                                             | **não tocados** (apenas listados na Fase 0)                                                                                                                                                                                                                                                                                         |
+| Recurso          | Identificador                                                        | Estado                                                                                                                                                                      |
+| ---------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub           | `GameProAcademy/gamepro-academy` `main` = `09a52a8`                  | CI #17 verde. **#13–#16 falharam** no `pnpm audit` (pdfjs-dist 5.x, GHSA-hq66-cqwq-w95j) → corrigido em `09a52a8` (6.5.438). #6 falhou no gitleaks → corrigido em `f8cd3ab` |
+| Railway API      | projeto `1bb6a336-…` · serviço `academy-api` `91da84db-…` · us-east4 | deploy `c4ee3611` (33beec5) e seguintes SUCCESS; `/ready` → `{"status":"ready","database":true,"storage":true}`                                                             |
+| Cloudflare Pages | `gamepro-academy` (Git main)                                         | deploys automáticos por push; URL `https://gamepro-academy.pages.dev`                                                                                                       |
+| R2               | `gamepro-academy-private` (ENAM)                                     | privado (r2.dev desativado); CORS: PUT/GET/HEAD só de pages.dev, academy-preview.gamepro.academy, gamepro.academy                                                           |
+| Supabase         | `yojkjzrcjmhrzqsfpkwp`                                               | migrations: core_schema, video_providers, open_access, admin_ops, private_launch, certificates                                                                              |
 
-## Validado com evidência
+**Lacuna de pipeline (aberta):** Pages e Railway publicam a cada push **sem esperar a CI**. Ex.: pdfjs-dist vulnerável ficou
+publicado de `5adca19` a `c55eac9` (nenhum PDF existia → sem exposição efetiva). Corrigir: Railway "Wait for CI";
+Pages via deploy pelo GitHub Actions após os gates (exige token Cloudflare como secret).
 
-- Banco (transação + rollback): RLS 17/17, start_course 4/4 (modo open), modo privado 6/6, reordenação atômica.
-- Gates locais e CI: format, lint (0), typecheck (3 pacotes + e2e), testes unitários 63 (shared 21, api 29, web 13), build, `pnpm audit --prod`.
-- E2E na prévia publicada: 5 idiomas com bandeiras SVG e persistência, rotas protegidas, erro genérico no login (chamada real ao Supabase Auth), recuperação sem enumeração, open redirect, sem overflow em 1920/1440/1366/1024/768/390/360, cabeçalhos noindex/XFO.
+## Banco de dados (testes reais, transação + rollback)
 
-## Implementado mas NÃO validado ponta a ponta
+RLS 17/17 · start_course 4/4 · modo privado 6/6 · certificados 7/7 · reordenação atômica OK.
+Arquivos: `supabase/tests/{rls_isolation,open_access,private_launch,certificates}.sql`.
 
-- Cadastro → e-mail de confirmação → login; recuperação de senha completa (dependem de caixa de entrada; ver `docs/qa/AUTH_TEST_PLAN.md`).
-- Painel admin salvando cursos/módulos/aulas em produção (requer conta com papel admin).
-- Player com vídeo real (nenhum curso publicado ainda).
-- Uploads R2 / PDF privado (`/v1/admin/uploads`, `/uploads/confirm`, `/v1/lessons/:id/pdf`): testes unitários 11/11, sem credenciais R2 no Railway.
+## Autenticação e SMTP
+
+- Config verificada (painel + `/auth/v1/settings`): e-mail on, confirmação obrigatória, anônimo off, Site URL pages.dev, redirects pages.dev/** e academy-preview/**.
+- **Cadastro + confirmação (SMTP)**: logs de Auth — `user_confirmation_requested` 08:34:52Z → `user_signedup` 08:35:03Z (ia@gamepro.academy). PASS.
+- **Login**: `login` 08:43:55Z (sessão admin no navegador). PASS.
+- **Recuperação de senha**: disparada pela UI; `user_recovery_requested` 08:46:03Z, sem erro de SMTP. Recebimento e troca de senha **não verificados** (caixa do dono).
+
+## Conta administrativa
+
+`ia@gamepro.academy` = `a70a1358-6da0-4a2c-ae42-df2f2a88bc28` (único usuário do Auth; e-mail confirmado).
+Papéis: `admin`, `student`; `user_has_permission` courses.manage e analytics.read = true; incluída em `access_allowlist`; auditado em `audit_logs`.
+Validado pela UI em produção: painel com métricas reais, diagnóstico R2, criar curso (POST 201), salvar (PATCH, auditado),
+recusa de publicação sem pt-BR publicado (422 com mensagem específica). Curso de homologação `7eaaa646…` está **arquivado**.
+
+## R2 (autoteste real, 2026-12-15T08:48:21Z, botão no painel admin)
+
+PDF e PNG: PUT assinado 200 · assinatura real detectada · GET assinado 200 · **GET sem assinatura 400** · excluídos.
+HTML disfarçado de PDF: rejeitado e excluído. Upload pelo navegador do admin (CORS do bucket) **não exercitado** — exige arquivo local.
+
+## Testes automatizados
+
+- Unitários: 70 (shared 22, api 35, web 13). `pnpm verify` = gates da CI (format, lint, typecheck, test, audit, build).
+- E2E (GitHub Actions `E2E (preview)`, run 49493217603): 26 passed / 4 skipped (sem secrets de aluno). A suíte de conta agora também exige **403 da API** para token de aluno (cursos, estatísticas, criação, upload, autoteste).
+
+## Bugs encontrados e corrigidos nesta etapa (com evidência)
+
+1. CORS não liberava PATCH/PUT/DELETE → painel não editava (log Railway: só OPTIONS 204, sem PATCH). Corrigido `33beec5` + 3 testes de regressão que falham sem a correção.
+2. pdfjs-dist com vulnerabilidade alta → `09a52a8`.
+
+## Funcionalidades
+
+| Funcionalidade                                                                           | Estado                                                                                                                    |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Catálogo, curso, player (vídeo por idioma, retomada, progresso), 5 idiomas, modo privado | implementado; E2E público validado                                                                                        |
+| Admin cursos/módulos/aulas                                                               | validado parcialmente em produção (curso); módulos/aulas pela UI não exercitados                                          |
+| Upload capa/PDF + PDF.js (página salva) + entrega privada de PDF                         | implementado; servidor↔R2 validado; fluxo pelo navegador não exercitado                                                   |
+| Certificados (emissão + `/verify/:code`)                                                 | banco 7/7; página pública validada em produção com código inexistente; geração de PDF do certificado **não implementada** |
+| Editor visual de páginas                                                                 | **não implementado** (schema `pages/page_translations/page_versions` existe)                                              |
+| Quizzes                                                                                  | **não implementado** (sem tabelas)                                                                                        |
+| Gamificação, notificações, comentários                                                   | não implementados                                                                                                         |
 
 ## Pendências (próxima ação exata primeiro)
 
-1. **SMTP (aguardando dono)** — dados necessários listados no relatório da sessão; configurar em Supabase → Authentication → Emails → SMTP Settings.
-2. **R2 (dono)**: Cloudflare → R2 → Manage API Tokens → token "Object Read & Write" restrito ao bucket `gamepro-academy-private`; colar no Railway `academy-api`: `R2_ACCOUNT_ID` (= f518521c9e62f6e4b7d71efe02f6760d), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`. Depois: CORS do bucket para PUT a partir de pages.dev.
-3. Conta admin do dono: após cadastro e confirmação, `insert into user_roles (user_id, role_key) values ('<id>', 'admin')` + incluir e-mail em `access_allowlist`.
-4. Conta de teste E2E confirmada + secrets `E2E_STUDENT_EMAIL/PASSWORD` no GitHub.
-5. Frontend: upload de capa/PDF no editor + leitor PDF.js; page builder; certificados; quizzes; gamificação.
-6. Lighthouse e auditoria de segurança formal; Supabase advisors após dados reais.
-7. Migração de usuários: planejar após a plataforma (decisão do dono).
-8. Subdomínio `academy-preview.gamepro.academy`: exige CNAME na Hostinger (conta do dono) — não feito; raiz `gamepro.academy` intocada.
+1. **Dono**: criar o aluno de teste em Supabase → Authentication → Add user (`e2e-student@gamepro.academy`, "Auto Confirm User") com senha própria, e cadastrar no GitHub (Settings → Secrets → Actions) `E2E_STUDENT_EMAIL` e `E2E_STUDENT_PASSWORD`. Depois: rodar `E2E (preview)` — os 4 testes de conta (incl. 403 da API).
+2. **Dono**: concluir o link de recuperação recebido (ou descartá-lo) e confirmar recebimento dos e-mails.
+3. Gate de deploy: Railway "Wait for CI" + deploy da Pages pelo Actions.
+4. Exercitar no navegador: upload de capa/PDF, módulos/aulas, player com PDF.
+5. Editor visual de páginas → quizzes → PDF do certificado → gamificação.
+6. Lighthouse, auditoria de segurança formal, advisors após dados reais.
+7. Migração de conteúdo e usuários do WordPress (planejamento após a plataforma).
+
+## Próxima fase do roadmap
+
+Fase 7 (editor de páginas: JSON versionado validado no servidor, blocos, preview, versões, 5 idiomas) e
+Fase 8 (quizzes: schema + RLS + correção no servidor), seguidas da homologação com contas reais (Fase 11).
