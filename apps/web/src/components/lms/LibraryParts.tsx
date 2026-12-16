@@ -620,9 +620,16 @@ export function CourseRail({
  * Slot for a card inside a rail: 2 per view on phones, 3 on tablets, 4 from desktop up (the
  * subtracted amounts are the gaps). Stretches its card so every card in a rail has the same height.
  */
-export function RailItem({ children }: { children: ReactNode }) {
+export function RailItem({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="rail-item flex w-[calc((100%-0.75rem)/2)] shrink-0 snap-start sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)] [&>*]:w-full">
+    <div
+      className={cx(
+        'rail-item flex shrink-0 snap-start [&>*]:w-full',
+        wide
+          ? 'w-[300px] sm:w-[380px]'
+          : 'w-[calc((100%-0.75rem)/2)] sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]',
+      )}
+    >
       {children}
     </div>
   );
