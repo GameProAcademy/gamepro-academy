@@ -1,5 +1,23 @@
 # CONTINUITY CHECKPOINT — GamePro Academy
 
+## Missão 3.0 — Reformulação LMS (referência Kajabi) — 2026-12-16
+
+Documentos: `docs/KAJABI_LMS_REDESIGN_AUDIT.md` (auditoria e fontes) e `docs/KAJABI_LMS_REDESIGN.md` (decisões, componentes e limitações).
+
+| Item                                       | Estado            | Evidência                                                                                                                                                                                            |
+| ------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Biblioteca, Explorar, Meus cursos          | NO AR             | CI #51 (`68f22f7`): quality, secrets, e2e, deploy e smoke ✓; verificado em gamepro.academy logado como admin (1440 e 390 px)                                                                         |
+| Página do curso e player Momentum          | NO AR             | idem; vídeo Dailymotion reproduz no novo layout; drawer no mobile                                                                                                                                    |
+| Migration `20261216000100_student_library` | aplicada          | `my_library`, `course_quiz_lessons`; teste SQL 9/9 PASS em transação abortada, sem resíduos                                                                                                          |
+| API de downloads                           | NO AR             | Railway `b7b02fb2` (commit `68f22f7`, CI verde). Foi preciso deploy pontual: o push foi pulado pelos _watch patterns_ e o `7ca10e0` pelo CI vermelho. `GET /v1/attachments/<id>/url` sem token → 401 |
+| E2E de downloads                           | reativado         | guarda temporária aprovada pelo dono em `68f22f7`; removida no commit seguinte, depois que a rota entrou no ar                                                                                       |
+| Comentários, auto advance, retomar posição | não implementados | ver as limitações em `KAJABI_LMS_REDESIGN.md` §6                                                                                                                                                     |
+
+**Próximas ações**
+
+- Testar visualmente quiz, certificado emitido e downloads com conteúdo real: a produção tem 0 quizzes, 0 anexos e 0 certificados.
+- Decidir sobre os 8 cursos que dependem de vídeos Bunny inexistentes.
+
 Atualizado: 2026-12-15 ~10:45 UTC (Missão Mestre 2.0). O estado real prevalece.
 **Fase PRIVADA mantida** (noindex verificado no smoke). DNS, WordPress e recursos do CS2 PRO intocados
 (clone de leitura `24fdf40`, `git status` = 0 alterações).

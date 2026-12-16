@@ -433,7 +433,7 @@ export function CoursePage() {
                   </div>
                   <div className="rounded-lg border border-line/70 p-3">
                     <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-fg">
-                      {t('lms.tab_content')}
+                      {t('lms.modules_label')}
                     </dt>
                     <dd className="mt-1 font-display text-xl font-bold tabular-nums">
                       {course.modules.length}

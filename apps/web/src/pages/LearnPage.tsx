@@ -275,6 +275,7 @@ export function LearnPage() {
       </div>
       <nav
         aria-label={t('course_content')}
+        data-scroll-box
         className="flex-1 overflow-y-auto overscroll-contain p-2"
       >
         <Curriculum
@@ -334,6 +335,7 @@ export function LearnPage() {
               className="shrink-0 lg:hidden"
               onClick={() => setDrawer(true)}
               aria-haspopup="dialog"
+              aria-label={t('open_modules')}
               data-open-curriculum
             >
               <ListVideo className="h-4 w-4" />{' '}

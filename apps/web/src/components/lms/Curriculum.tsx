@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -76,10 +76,23 @@ export function Curriculum({
     [course.modules],
   );
 
+  // Sidebar/drawer: bring the current lesson into view when it changes (DOM only, no state).
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (variant !== 'sidebar' || !currentId) return;
+    const el = root.current?.querySelector<HTMLElement>(`[data-lesson="${currentId}"]`);
+    const box = el?.closest<HTMLElement>('[data-scroll-box]');
+    if (!el || !box) return;
+    // Scroll only the sidebar box (scrollIntoView would also move the page).
+    const a = el.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    box.scrollTop += a.top - b.top - box.clientHeight / 2 + a.height / 2;
+  }, [variant, currentId]);
+
   const allOpen = open.size === course.modules.length;
 
   return (
-    <div data-curriculum={variant}>
+    <div data-curriculum={variant} ref={root}>
       {variant === 'page' && course.modules.length > 1 ? (
         <div className="mb-3 flex justify-end">
           <button

@@ -317,6 +317,7 @@
     "lesson_of": "Leçon {{current}} sur {{total}}",
     "instructor": "Formateur",
     "profile_overview": "Aperçu",
-    "personal_info": "Informations personnelles"
+    "personal_info": "Informations personnelles",
+    "modules_label": "Modules"
   }
 }

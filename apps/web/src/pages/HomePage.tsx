@@ -50,7 +50,7 @@ function PublicHome() {
           alt=""
           aria-hidden="true"
           fetchPriority="high"
-          className="pointer-events-none absolute right-0 bottom-0 hidden w-[44%] max-w-[720px] lg:block"
+          className="pointer-events-none absolute right-0 bottom-28 hidden w-[42%] max-w-[700px] lg:block"
         />
         <div className="relative max-w-3xl vgl-rise">
           <HudLabel>{t('hero_eyebrow')}</HudLabel>

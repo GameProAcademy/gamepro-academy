@@ -204,7 +204,7 @@ h4,
   }
 }
 .lms-drawer {
-  animation: lms-drawer var(--duration-normal) var(--ease-vgl) both;
+  animation: lms-drawer 240ms var(--ease-vgl) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

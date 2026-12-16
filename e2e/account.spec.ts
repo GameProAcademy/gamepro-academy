@@ -108,15 +108,6 @@ test.describe('student account', () => {
   });
 
   test('downloads API refuses lessons the student cannot access', async ({ page, request }) => {
-    // Owner decision 2026-12-16: this suite runs before Railway deploys the commit under test, so
-    // these checks are skipped only while the live API does not expose the downloads routes yet
-    // (an unknown route also answers 404). Re-enabled unconditionally after the deploy.
-    const live =
-      process.env.E2E_API_URL ?? 'https://academy-api-production-cf432d8f.up.railway.app';
-    const probe = await request.get(
-      `${live}/v1/attachments/00000000-0000-4000-8000-000000000000/url`,
-    );
-    test.skip(probe.status() !== 401, 'downloads routes not deployed on the live API yet');
     await page.goto('/login');
     await page.locator('#email').fill(email ?? '');
     await page.locator('#password').fill(password ?? '');

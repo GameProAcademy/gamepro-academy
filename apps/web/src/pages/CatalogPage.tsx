@@ -112,7 +112,7 @@ export function CatalogPage({ mine = false }: { mine?: boolean }) {
                 aria-label={t('lms.filter_category')}
                 value={category}
                 onChange={(e) => set('category', e.target.value)}
-                className="min-h-11 w-auto max-w-[14rem]"
+                className="min-h-11 w-auto! max-w-[16rem]"
               >
                 <option value="">
                   {t('lms.filter_category')}: {t('lms.filter_all')}
@@ -128,7 +128,7 @@ export function CatalogPage({ mine = false }: { mine?: boolean }) {
               aria-label={t('filter_level')}
               value={level}
               onChange={(e) => set('level', e.target.value)}
-              className="min-h-11 w-auto"
+              className="min-h-11 w-auto!"
             >
               <option value="">
                 {t('filter_level')}: {t('lms.filter_all')}

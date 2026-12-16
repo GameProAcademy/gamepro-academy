@@ -1,3 +1,17 @@
+# Matriz de testes — 2026-12-16 (Missão 3.0, LMS)
+
+| Área                          | Teste                                                                                                                   | Onde                                                                            | Resultado                                |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------- |
+| Biblioteca/Explorar           | catálogo real, busca, limpar filtros, filtros na URL                                                                    | `e2e/public.spec.ts` (desktop + Android)                                        | CI #51 ✓                                 |
+| Curso                         | hero, abas, accordion, currículo sem links para visitante                                                               | `e2e/public.spec.ts`                                                            | CI #51 ✓                                 |
+| Rotas                         | `/my-courses` exige sessão                                                                                              | `e2e/public.spec.ts`                                                            | CI #51 ✓                                 |
+| Layout                        | sem overflow horizontal em 1920, 1440, 1366, 1024, 768, 430, 390 e 360 px, incluindo uma página de curso                | `e2e/public.spec.ts`                                                            | CI #51 ✓                                 |
+| Aluno                         | biblioteca → curso → player; sidebar ou drawer (Esc fecha); conclusão persiste após recarregar; estado em "Meus cursos" | `e2e/account.spec.ts` (conta E2E real)                                          | CI #51 ✓                                 |
+| Downloads (API)               | aluno: 404 em aula sem acesso; sem token: 401; admin com token de aluno: 403                                            | `e2e/account.spec.ts` + 7 testes em `apps/api/src/modules/files/routes.test.ts` | unitários ✓; E2E reativado após o deploy |
+| Biblioteca (SQL)              | próxima aula, contagens só de aulas publicadas, isolamento entre alunos, anônimo negado, marcador de quiz só com ids    | `supabase/tests/student_library.sql`                                            | 9/9 ✓ (banco real, transação abortada)   |
+| Estados do curso e formatação | `courseState`, tamanho e extensão de arquivo                                                                            | `apps/web/src/lib/library.test.ts`                                              | 6/6 ✓                                    |
+| i18n                          | paridade de chaves `lms.*` nos 5 idiomas                                                                                | `apps/web/src/i18n/locales.test.ts`                                             | ✓                                        |
+
 # Matriz de testes — 2026-12-15 (Missão 2.0)
 
 | Suíte                              | Onde                                   | Resultado                                                                 | Evidência                                                                                                           |
