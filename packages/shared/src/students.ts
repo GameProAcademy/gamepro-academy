@@ -29,6 +29,8 @@ export const studentCreateInput = z.object({
   /** Sends the existing "set/reset password" e-mail so the student chooses a password. */
   send_access_email: z.boolean().default(true),
   course_ids: z.array(z.string().uuid()).max(100).default([]),
+  /** Internal note (admin only), e.g. where the account was imported from. */
+  note: z.string().trim().max(5000).optional(),
 });
 export type StudentCreateInput = z.infer<typeof studentCreateInput>;
 

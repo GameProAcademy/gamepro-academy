@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Locale, StudentListQuery, StudentPatch } from '@gamepro/shared';
 
@@ -25,12 +26,17 @@ export interface StudentsRepo {
   stats(): Promise<Record<string, number>>;
   detail(id: string): Promise<Record<string, unknown> | null>;
   emailOf(id: string): Promise<string | null>;
-  /** Creates a confirmed account (no password yet). 'exists' when the e-mail is taken. */
+  /**
+   * Creates a confirmed account with a random password that is never returned or stored by us
+   * (the student sets their own through "forgot password"). No e-mail is sent here.
+   * 'exists' when the e-mail is taken.
+   */
   create(input: {
     email: string;
     display_name: string;
     locale: Locale;
     created_by: string;
+    note?: string;
   }): Promise<{ id: string } | 'exists'>;
   update(id: string, patch: StudentPatch): Promise<boolean>;
   /** Bans/unbans in Supabase Auth and records the status (inactive also drops sessions). */
@@ -81,9 +87,10 @@ export function supabaseStudentsRepo(db: SupabaseClient): StudentsRepo {
       if (error || !data.user) return null;
       return data.user.email ?? null;
     },
-    async create({ email, display_name, locale, created_by }) {
+    async create({ email, display_name, locale, created_by, note }) {
       const { data, error } = await db.auth.admin.createUser({
         email,
+        password: randomBytes(24).toString('base64url'),
         email_confirm: true,
         user_metadata: { display_name, locale },
       });
@@ -95,7 +102,10 @@ export function supabaseStudentsRepo(db: SupabaseClient): StudentsRepo {
       const id = data.user.id;
       const { error: e2 } = await db
         .from('student_admin')
-        .upsert({ user_id: id, created_by, signup_ip_source: 'admin' }, { onConflict: 'user_id' });
+        .upsert(
+          { user_id: id, created_by, signup_ip_source: 'admin', note: note || null },
+          { onConflict: 'user_id' },
+        );
       if (e2) throw e2;
       return { id };
     },

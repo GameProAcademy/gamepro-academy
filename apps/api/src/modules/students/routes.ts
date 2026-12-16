@@ -132,6 +132,7 @@ export function studentRoutes(
       display_name: body.display_name,
       locale: body.locale,
       created_by: actor(req),
+      ...(body.note ? { note: body.note } : {}),
     });
     if (created === 'exists') return reply.code(409).send({ error: 'email_exists' });
     for (const courseId of new Set(body.course_ids)) await students.enroll(created.id, courseId);
