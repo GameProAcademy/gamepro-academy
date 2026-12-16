@@ -1,0 +1,4228 @@
+{
+  "module_title": {
+    "pt-BR": "Avaliação final",
+    "pt-PT": "Avaliação final",
+    "en": "Final assessment",
+    "es": "Evaluación final",
+    "fr": "Évaluation finale"
+  },
+  "lesson_title": {
+    "pt-BR": "Quiz final",
+    "pt-PT": "Quiz final",
+    "en": "Final quiz",
+    "es": "Quiz final",
+    "fr": "Quiz final"
+  },
+  "lesson_description": {
+    "pt-BR": "Teste o que você aprendeu no curso com perguntas do fácil ao muito difícil. Acerte pelo menos 70% para concluir o curso. Você pode tentar quantas vezes quiser.",
+    "pt-PT": "Teste o que aprendeu no curso com perguntas do fácil ao muito difícil. Acerte pelo menos 70% para concluir o curso. Pode tentar as vezes que quiser.",
+    "en": "Test what you learned in this course with questions from easy to very hard. Score at least 70% to complete the course. You can try as many times as you like.",
+    "es": "Pon a prueba lo que aprendiste en el curso con preguntas de fácil a muy difícil. Acierta al menos el 70% para completar el curso. Puedes intentarlo las veces que quieras.",
+    "fr": "Testez ce que vous avez appris avec des questions de facile à très difficile. Obtenez au moins 70 % pour terminer le cours. Vous pouvez réessayer autant de fois que vous voulez."
+  },
+  "courses": {
+    "counter-strike-2-pro-in-game-1": {
+      "pass_percent": 70,
+      "max_attempts": null,
+      "questions": [
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Numa partida Competitiva ou Premier do CS2 (formato MR12), quantos rounds um time precisa vencer para ganhar o mapa?",
+              "explanation": "MR12 significa no máximo 12 rounds por metade (24 no tempo normal). Vence quem chegar primeiro a 13. O antigo \"primeiro a 16\" era do CS:GO (MR15)."
+            },
+            "pt-PT": {
+              "prompt": "Numa partida Competitiva ou Premier do CS2 (formato MR12), quantas rondas uma equipa precisa de vencer para ganhar o mapa?",
+              "explanation": "MR12 significa no máximo 12 rondas por metade (24 no tempo regulamentar). Vence quem chegar primeiro a 13. O antigo \"primeiro a 16\" era do CS:GO (MR15)."
+            },
+            "en": {
+              "prompt": "In a CS2 Competitive or Premier match (MR12 format), how many rounds does a team need to win the map?",
+              "explanation": "MR12 means at most 12 rounds per half (24 in regulation). The first team to 13 wins. The old \"first to 16\" was CS:GO's MR15."
+            },
+            "es": {
+              "prompt": "En una partida Competitiva o Premier de CS2 (formato MR12), ¿cuántas rondas necesita ganar un equipo para llevarse el mapa?",
+              "explanation": "MR12 significa como máximo 12 rondas por mitad (24 en tiempo reglamentario). Gana quien llega primero a 13. El antiguo \"primero a 16\" era el MR15 de CS:GO."
+            },
+            "fr": {
+              "prompt": "Dans un match Compétitif ou Premier de CS2 (format MR12), combien de manches une équipe doit-elle gagner pour remporter la carte ?",
+              "explanation": "MR12 signifie 12 manches maximum par mi-temps (24 en temps réglementaire). La première équipe à 13 gagne. L'ancien « premier à 16 » était le MR15 de CS:GO."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "16"
+                },
+                "pt-PT": {
+                  "label": "16"
+                },
+                "en": {
+                  "label": "16"
+                },
+                "es": {
+                  "label": "16"
+                },
+                "fr": {
+                  "label": "16"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "13"
+                },
+                "pt-PT": {
+                  "label": "13"
+                },
+                "en": {
+                  "label": "13"
+                },
+                "es": {
+                  "label": "13"
+                },
+                "fr": {
+                  "label": "13"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "12"
+                },
+                "pt-PT": {
+                  "label": "12"
+                },
+                "en": {
+                  "label": "12"
+                },
+                "es": {
+                  "label": "12"
+                },
+                "fr": {
+                  "label": "12"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "15"
+                },
+                "pt-PT": {
+                  "label": "15"
+                },
+                "en": {
+                  "label": "15"
+                },
+                "es": {
+                  "label": "15"
+                },
+                "fr": {
+                  "label": "15"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Depois de plantada, quanto tempo a C4 leva para explodir no Competitivo do CS2?",
+              "explanation": "A bomba tem 40 segundos no CS2. Os 45 segundos eram do Counter-Strike 1.6 e do Source."
+            },
+            "pt-PT": {
+              "prompt": "Depois de plantada, quanto tempo a C4 demora a explodir no Competitivo do CS2?",
+              "explanation": "A bomba tem 40 segundos no CS2. Os 45 segundos eram do Counter-Strike 1.6 e do Source."
+            },
+            "en": {
+              "prompt": "Once planted, how long does the C4 take to explode in CS2 Competitive?",
+              "explanation": "The bomb timer is 40 seconds in CS2. 45 seconds was Counter-Strike 1.6 and Source."
+            },
+            "es": {
+              "prompt": "Una vez plantada, ¿cuánto tarda la C4 en explotar en el Competitivo de CS2?",
+              "explanation": "La bomba dura 40 segundos en CS2. Los 45 segundos eran de Counter-Strike 1.6 y Source."
+            },
+            "fr": {
+              "prompt": "Une fois posée, combien de temps la C4 met-elle à exploser en Compétitif sur CS2 ?",
+              "explanation": "La bombe dure 40 secondes dans CS2. Les 45 secondes, c'était Counter-Strike 1.6 et Source."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "35 segundos"
+                },
+                "pt-PT": {
+                  "label": "35 segundos"
+                },
+                "en": {
+                  "label": "35 seconds"
+                },
+                "es": {
+                  "label": "35 segundos"
+                },
+                "fr": {
+                  "label": "35 secondes"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "45 segundos"
+                },
+                "pt-PT": {
+                  "label": "45 segundos"
+                },
+                "en": {
+                  "label": "45 seconds"
+                },
+                "es": {
+                  "label": "45 segundos"
+                },
+                "fr": {
+                  "label": "45 secondes"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "40 segundos"
+                },
+                "pt-PT": {
+                  "label": "40 segundos"
+                },
+                "en": {
+                  "label": "40 seconds"
+                },
+                "es": {
+                  "label": "40 segundos"
+                },
+                "fr": {
+                  "label": "40 secondes"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "60 segundos"
+                },
+                "pt-PT": {
+                  "label": "60 segundos"
+                },
+                "en": {
+                  "label": "60 seconds"
+                },
+                "es": {
+                  "label": "60 segundos"
+                },
+                "fr": {
+                  "label": "60 secondes"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Quem tem um papel de líder, que chama as estratégias e toma as decisões do time no meio do round?",
+              "explanation": "O IGL (in-game leader) é quem conduz o time durante a partida. O entry abre o bomb, o lurker joga isolado pegando rotações e o suporte prepara as entradas com utilitários."
+            },
+            "pt-PT": {
+              "prompt": "Qual é a função de líder, que chama as estratégias e toma as decisões da equipa a meio da ronda?",
+              "explanation": "O IGL (in-game leader) é quem conduz a equipa durante a partida. O entry abre o bomb, o lurker joga isolado a apanhar rotações e o suporte prepara as entradas com utilitários."
+            },
+            "en": {
+              "prompt": "Which role leads the team, calling strategies and making mid-round decisions?",
+              "explanation": "The IGL (in-game leader) runs the team during the match. The entry opens the site, the lurker plays alone to catch rotations, and the support sets up entries with utility."
+            },
+            "es": {
+              "prompt": "¿Qué rol lidera al equipo, cantando las estrategias y tomando las decisiones a mitad de ronda?",
+              "explanation": "El IGL (in-game leader) dirige al equipo durante la partida. El entry abre el sitio, el lurker juega solo para cazar rotaciones y el support prepara las entradas con utilidad."
+            },
+            "fr": {
+              "prompt": "Quel rôle dirige l'équipe en annonçant les stratégies et en prenant les décisions en cours de manche ?",
+              "explanation": "L'IGL (in-game leader) dirige l'équipe pendant le match. L'entry ouvre le site, le lurker joue seul pour piéger les rotations et le support prépare les entrées avec les grenades."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Entry fragger"
+                },
+                "pt-PT": {
+                  "label": "Entry fragger"
+                },
+                "en": {
+                  "label": "Entry fragger"
+                },
+                "es": {
+                  "label": "Entry fragger"
+                },
+                "fr": {
+                  "label": "Entry fragger"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Lurker"
+                },
+                "pt-PT": {
+                  "label": "Lurker"
+                },
+                "en": {
+                  "label": "Lurker"
+                },
+                "es": {
+                  "label": "Lurker"
+                },
+                "fr": {
+                  "label": "Lurker"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "IGL (in-game leader)"
+                },
+                "pt-PT": {
+                  "label": "IGL (in-game leader)"
+                },
+                "en": {
+                  "label": "IGL (in-game leader)"
+                },
+                "es": {
+                  "label": "IGL (in-game leader)"
+                },
+                "fr": {
+                  "label": "IGL (in-game leader)"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Suporte"
+                },
+                "pt-PT": {
+                  "label": "Suporte"
+                },
+                "en": {
+                  "label": "Support"
+                },
+                "es": {
+                  "label": "Support"
+                },
+                "fr": {
+                  "label": "Support"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "multiple",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Quais destes são mapas de treino da Oficina Steam muito usados para treinar mira e spray? (marque todas as corretas)",
+              "explanation": "Aim Botz (mira contra bots) e Recoil Master (padrões de spray) são da Oficina Steam. Anubis e Cache são mapas oficiais de partida, não mapas de treino."
+            },
+            "pt-PT": {
+              "prompt": "Quais destes são mapas de treino da Oficina Steam muito usados para treinar pontaria e spray? (assinale todas as corretas)",
+              "explanation": "Aim Botz (pontaria contra bots) e Recoil Master (padrões de spray) são da Oficina Steam. Anubis e Cache são mapas oficiais de partida, não mapas de treino."
+            },
+            "en": {
+              "prompt": "Which of these are popular Steam Workshop training maps for practicing aim and spray? (select all that apply)",
+              "explanation": "Aim Botz (aim against bots) and Recoil Master (spray patterns) are Workshop maps. Anubis and Cache are official match maps, not training maps."
+            },
+            "es": {
+              "prompt": "¿Cuáles de estos son mapas de entrenamiento del Workshop de Steam muy usados para practicar puntería y spray? (marca todas las correctas)",
+              "explanation": "Aim Botz (puntería contra bots) y Recoil Master (patrones de spray) son del Workshop. Anubis y Cache son mapas oficiales de partida, no de entrenamiento."
+            },
+            "fr": {
+              "prompt": "Lesquelles de ces cartes sont des cartes d'entraînement populaires du Workshop Steam pour travailler la visée et le spray ? (cochez toutes les bonnes réponses)",
+              "explanation": "Aim Botz (visée contre des bots) et Recoil Master (patterns de spray) viennent du Workshop. Anubis et Cache sont des cartes officielles de match, pas d'entraînement."
+            }
+          },
+          "options": [
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Aim Botz"
+                },
+                "pt-PT": {
+                  "label": "Aim Botz"
+                },
+                "en": {
+                  "label": "Aim Botz"
+                },
+                "es": {
+                  "label": "Aim Botz"
+                },
+                "fr": {
+                  "label": "Aim Botz"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Anubis"
+                },
+                "pt-PT": {
+                  "label": "Anubis"
+                },
+                "en": {
+                  "label": "Anubis"
+                },
+                "es": {
+                  "label": "Anubis"
+                },
+                "fr": {
+                  "label": "Anubis"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Recoil Master"
+                },
+                "pt-PT": {
+                  "label": "Recoil Master"
+                },
+                "en": {
+                  "label": "Recoil Master"
+                },
+                "es": {
+                  "label": "Recoil Master"
+                },
+                "fr": {
+                  "label": "Recoil Master"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Cache"
+                },
+                "pt-PT": {
+                  "label": "Cache"
+                },
+                "en": {
+                  "label": "Cache"
+                },
+                "es": {
+                  "label": "Cache"
+                },
+                "fr": {
+                  "label": "Cache"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Um CT tem o kit de desarme. Quanto tempo ele precisa ficar no defuse sem ser interrompido?",
+              "explanation": "Com kit são 5 segundos; sem kit, 10. O kit custa $400 e só os CTs compram. Se soltar ou levar tiro, o defuse recomeça do zero."
+            },
+            "pt-PT": {
+              "prompt": "Um CT tem o kit de desarme. Quanto tempo precisa de ficar no defuse sem ser interrompido?",
+              "explanation": "Com kit são 5 segundos; sem kit, 10. O kit custa $400 e só os CTs o compram. Se largar ou levar um tiro, o defuse recomeça do zero."
+            },
+            "en": {
+              "prompt": "A CT has a defuse kit. How long must they hold the defuse without being interrupted?",
+              "explanation": "With a kit it takes 5 seconds; without one, 10. The kit costs $400 and only CTs can buy it. Let go or get shot and the defuse restarts from zero."
+            },
+            "es": {
+              "prompt": "Un CT tiene el kit de desactivación. ¿Cuánto tiempo debe mantener el defuse sin ser interrumpido?",
+              "explanation": "Con kit son 5 segundos; sin kit, 10. El kit cuesta $400 y solo los CT lo compran. Si sueltas o te disparan, el defuse vuelve a empezar."
+            },
+            "fr": {
+              "prompt": "Un CT possède un kit de désamorçage. Combien de temps doit-il désamorcer sans être interrompu ?",
+              "explanation": "Avec un kit il faut 5 secondes ; sans kit, 10. Le kit coûte 400 $ et seuls les CT peuvent l'acheter. Si vous lâchez ou êtes touché, le désamorçage repart de zéro."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "10 segundos"
+                },
+                "pt-PT": {
+                  "label": "10 segundos"
+                },
+                "en": {
+                  "label": "10 seconds"
+                },
+                "es": {
+                  "label": "10 segundos"
+                },
+                "fr": {
+                  "label": "10 secondes"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "3 segundos"
+                },
+                "pt-PT": {
+                  "label": "3 segundos"
+                },
+                "en": {
+                  "label": "3 seconds"
+                },
+                "es": {
+                  "label": "3 segundos"
+                },
+                "fr": {
+                  "label": "3 secondes"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "7,5 segundos"
+                },
+                "pt-PT": {
+                  "label": "7,5 segundos"
+                },
+                "en": {
+                  "label": "7.5 seconds"
+                },
+                "es": {
+                  "label": "7,5 segundos"
+                },
+                "fr": {
+                  "label": "7,5 secondes"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "5 segundos"
+                },
+                "pt-PT": {
+                  "label": "5 segundos"
+                },
+                "en": {
+                  "label": "5 seconds"
+                },
+                "es": {
+                  "label": "5 segundos"
+                },
+                "fr": {
+                  "label": "5 secondes"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Qual destas armas dá a MENOR recompensa por abate no Competitivo?",
+              "explanation": "AWP paga só $100 por abate. Rifles como a AK-47 pagam $300, SMGs como a MP9 pagam $600 e shotguns como a Nova pagam $900. Por isso times em eco preferem SMGs e shotguns."
+            },
+            "pt-PT": {
+              "prompt": "Qual destas armas dá a MENOR recompensa por abate no Competitivo?",
+              "explanation": "A AWP paga só $100 por abate. Espingardas como a AK-47 pagam $300, SMGs como a MP9 pagam $600 e caçadeiras como a Nova pagam $900. Por isso equipas em eco preferem SMGs e caçadeiras."
+            },
+            "en": {
+              "prompt": "Which of these weapons gives the LOWEST kill reward in Competitive?",
+              "explanation": "The AWP pays only $100 per kill. Rifles like the AK-47 pay $300, SMGs like the MP9 pay $600 and shotguns like the Nova pay $900. That's why teams farming money prefer SMGs and shotguns."
+            },
+            "es": {
+              "prompt": "¿Cuál de estas armas da la MENOR recompensa por baja en Competitivo?",
+              "explanation": "La AWP paga solo $100 por baja. Rifles como la AK-47 pagan $300, SMG como la MP9 pagan $600 y escopetas como la Nova pagan $900. Por eso los equipos que buscan dinero prefieren SMG y escopetas."
+            },
+            "fr": {
+              "prompt": "Laquelle de ces armes rapporte la PLUS FAIBLE récompense par élimination en Compétitif ?",
+              "explanation": "L'AWP ne rapporte que 100 $ par élimination. Les fusils comme l'AK-47 rapportent 300 $, les SMG comme le MP9 600 $ et les fusils à pompe comme le Nova 900 $. D'où l'intérêt des SMG et pompes pour faire de l'argent."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "AK-47"
+                },
+                "pt-PT": {
+                  "label": "AK-47"
+                },
+                "en": {
+                  "label": "AK-47"
+                },
+                "es": {
+                  "label": "AK-47"
+                },
+                "fr": {
+                  "label": "AK-47"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "MP9"
+                },
+                "pt-PT": {
+                  "label": "MP9"
+                },
+                "en": {
+                  "label": "MP9"
+                },
+                "es": {
+                  "label": "MP9"
+                },
+                "fr": {
+                  "label": "MP9"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "AWP"
+                },
+                "pt-PT": {
+                  "label": "AWP"
+                },
+                "en": {
+                  "label": "AWP"
+                },
+                "es": {
+                  "label": "AWP"
+                },
+                "fr": {
+                  "label": "AWP"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Nova"
+                },
+                "pt-PT": {
+                  "label": "Nova"
+                },
+                "en": {
+                  "label": "Nova"
+                },
+                "es": {
+                  "label": "Nova"
+                },
+                "fr": {
+                  "label": "Nova"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Qual é o valor MÁXIMO do bônus por derrota (loss bonus) que um jogador pode receber ao perder um round?",
+              "explanation": "O bônus começa em $1.400 e sobe $500 a cada derrota seguida ($1.900, $2.400, $2.900) até o teto de $3.400. Vencer um round reduz essa sequência."
+            },
+            "pt-PT": {
+              "prompt": "Qual é o valor MÁXIMO do bónus por derrota (loss bonus) que um jogador pode receber ao perder uma ronda?",
+              "explanation": "O bónus começa em $1.400 e sobe $500 por cada derrota seguida ($1.900, $2.400, $2.900) até ao teto de $3.400. Vencer uma ronda reduz essa sequência."
+            },
+            "en": {
+              "prompt": "What is the MAXIMUM loss bonus a player can receive for losing a round?",
+              "explanation": "The bonus starts at $1,400 and grows $500 per consecutive loss ($1,900, $2,400, $2,900) up to the $3,400 cap. Winning a round brings the streak down."
+            },
+            "es": {
+              "prompt": "¿Cuál es el valor MÁXIMO del bonus por derrota (loss bonus) que un jugador puede recibir al perder una ronda?",
+              "explanation": "El bonus empieza en $1.400 y sube $500 por cada derrota seguida ($1.900, $2.400, $2.900) hasta el tope de $3.400. Ganar una ronda reduce esa racha."
+            },
+            "fr": {
+              "prompt": "Quel est le bonus de défaite (loss bonus) MAXIMAL qu'un joueur peut recevoir en perdant une manche ?",
+              "explanation": "Le bonus commence à 1 400 $ et augmente de 500 $ par défaite consécutive (1 900, 2 400, 2 900 $) jusqu'au plafond de 3 400 $. Gagner une manche fait redescendre la série."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "$2.900"
+                },
+                "pt-PT": {
+                  "label": "$2.900"
+                },
+                "en": {
+                  "label": "$2,900"
+                },
+                "es": {
+                  "label": "$2.900"
+                },
+                "fr": {
+                  "label": "2 900 $"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "$3.250"
+                },
+                "pt-PT": {
+                  "label": "$3.250"
+                },
+                "en": {
+                  "label": "$3,250"
+                },
+                "es": {
+                  "label": "$3.250"
+                },
+                "fr": {
+                  "label": "3 250 $"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "$3.400"
+                },
+                "pt-PT": {
+                  "label": "$3.400"
+                },
+                "en": {
+                  "label": "$3,400"
+                },
+                "es": {
+                  "label": "$3.400"
+                },
+                "fr": {
+                  "label": "3 400 $"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "$4.000"
+                },
+                "pt-PT": {
+                  "label": "$4.000"
+                },
+                "en": {
+                  "label": "$4,000"
+                },
+                "es": {
+                  "label": "$4.000"
+                },
+                "fr": {
+                  "label": "4 000 $"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Os TRs plantam a C4 faltando 3 segundos no relógio do round. O que acontece?",
+              "explanation": "Ao plantar, o relógio do round é substituído pela contagem da bomba. Uma planta no último segundo vale tanto quanto uma no começo: os CTs têm 40 segundos a partir dali."
+            },
+            "pt-PT": {
+              "prompt": "Os TRs plantam a C4 a faltarem 3 segundos no relógio da ronda. O que acontece?",
+              "explanation": "Ao plantar, o relógio da ronda é substituído pela contagem da bomba. Uma planta no último segundo vale tanto como uma no início: os CTs têm 40 segundos a partir daí."
+            },
+            "en": {
+              "prompt": "The Ts plant the C4 with 3 seconds left on the round clock. What happens?",
+              "explanation": "Planting replaces the round clock with the bomb countdown. A last-second plant is worth as much as an early one: the CTs get 40 seconds from that moment."
+            },
+            "es": {
+              "prompt": "Los T plantan la C4 cuando quedan 3 segundos en el reloj de la ronda. ¿Qué pasa?",
+              "explanation": "Al plantar, el reloj de la ronda se reemplaza por la cuenta de la bomba. Un plant en el último segundo vale lo mismo que uno temprano: los CT tienen 40 segundos desde ese momento."
+            },
+            "fr": {
+              "prompt": "Les T posent la C4 alors qu'il reste 3 secondes à l'horloge de la manche. Que se passe-t-il ?",
+              "explanation": "La pose remplace l'horloge de la manche par le compte à rebours de la bombe. Une pose à la dernière seconde vaut autant qu'une pose rapide : les CT ont 40 secondes à partir de là."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "O round termina em 3 segundos com vitória CT"
+                },
+                "pt-PT": {
+                  "label": "A ronda termina em 3 segundos com vitória CT"
+                },
+                "en": {
+                  "label": "The round ends in 3 seconds with a CT win"
+                },
+                "es": {
+                  "label": "La ronda termina en 3 segundos con victoria CT"
+                },
+                "fr": {
+                  "label": "La manche se termine dans 3 secondes sur une victoire CT"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "O relógio do round para e os CTs têm 40 segundos para desarmar"
+                },
+                "pt-PT": {
+                  "label": "O relógio da ronda para e os CTs têm 40 segundos para desarmar"
+                },
+                "en": {
+                  "label": "The round clock stops and the CTs have 40 seconds to defuse"
+                },
+                "es": {
+                  "label": "El reloj de la ronda se detiene y los CT tienen 40 segundos para desactivar"
+                },
+                "fr": {
+                  "label": "L'horloge s'arrête et les CT ont 40 secondes pour désamorcer"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Os CTs têm 43 segundos (3 + 40)"
+                },
+                "pt-PT": {
+                  "label": "Os CTs têm 43 segundos (3 + 40)"
+                },
+                "en": {
+                  "label": "The CTs have 43 seconds (3 + 40)"
+                },
+                "es": {
+                  "label": "Los CT tienen 43 segundos (3 + 40)"
+                },
+                "fr": {
+                  "label": "Les CT ont 43 secondes (3 + 40)"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "A bomba explode quando o relógio zerar"
+                },
+                "pt-PT": {
+                  "label": "A bomba explode quando o relógio chegar a zero"
+                },
+                "en": {
+                  "label": "The bomb explodes when the clock hits zero"
+                },
+                "es": {
+                  "label": "La bomba explota cuando el reloj llega a cero"
+                },
+                "fr": {
+                  "label": "La bombe explose quand l'horloge arrive à zéro"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "counter-strike-2-pro-in-game-2": {
+      "pass_percent": 70,
+      "max_attempts": null,
+      "questions": [
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Qual modo do CS2 classifica você com um número, o CS Rating?",
+              "explanation": "O Premier usa o CS Rating, um número com faixas de cor. Competitivo e Wingman usam as patentes clássicas (Prata I até Global Elite)."
+            },
+            "pt-PT": {
+              "prompt": "Qual modo do CS2 classifica o jogador com um número, o CS Rating?",
+              "explanation": "O Premier usa o CS Rating, um número com faixas de cor. Competitivo e Wingman usam as patentes clássicas (Prata I até Global Elite)."
+            },
+            "en": {
+              "prompt": "Which CS2 mode ranks you with a number, the CS Rating?",
+              "explanation": "Premier uses the CS Rating, a number shown in color bands. Competitive and Wingman use the classic skill groups (Silver I to Global Elite)."
+            },
+            "es": {
+              "prompt": "¿Qué modo de CS2 te clasifica con un número, el CS Rating?",
+              "explanation": "Premier usa el CS Rating, un número con franjas de color. Competitivo y Wingman usan los rangos clásicos (Plata I a Global Elite)."
+            },
+            "fr": {
+              "prompt": "Quel mode de CS2 vous classe avec un nombre, le CS Rating ?",
+              "explanation": "Premier utilise le CS Rating, un nombre affiché par paliers de couleur. Compétitif et Wingman utilisent les rangs classiques (Argent I à Global Elite)."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Competitivo"
+                },
+                "pt-PT": {
+                  "label": "Competitivo"
+                },
+                "en": {
+                  "label": "Competitive"
+                },
+                "es": {
+                  "label": "Competitivo"
+                },
+                "fr": {
+                  "label": "Compétitif"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Premier"
+                },
+                "pt-PT": {
+                  "label": "Premier"
+                },
+                "en": {
+                  "label": "Premier"
+                },
+                "es": {
+                  "label": "Premier"
+                },
+                "fr": {
+                  "label": "Premier"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Wingman"
+                },
+                "pt-PT": {
+                  "label": "Wingman"
+                },
+                "en": {
+                  "label": "Wingman"
+                },
+                "es": {
+                  "label": "Wingman"
+                },
+                "fr": {
+                  "label": "Wingman"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Deathmatch"
+                },
+                "pt-PT": {
+                  "label": "Deathmatch"
+                },
+                "en": {
+                  "label": "Deathmatch"
+                },
+                "es": {
+                  "label": "Deathmatch"
+                },
+                "fr": {
+                  "label": "Deathmatch"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Qual é a patente mais alta do modo Competitivo?",
+              "explanation": "A escala vai de Prata I até The Global Elite. Supremo (Supreme Master First Class) é a penúltima."
+            },
+            "pt-PT": {
+              "prompt": "Qual é a patente mais alta do modo Competitivo?",
+              "explanation": "A escala vai de Prata I até The Global Elite. Supremo (Supreme Master First Class) é a penúltima."
+            },
+            "en": {
+              "prompt": "What is the highest skill group in Competitive mode?",
+              "explanation": "The ladder goes from Silver I to The Global Elite. Supreme Master First Class is the second highest."
+            },
+            "es": {
+              "prompt": "¿Cuál es el rango más alto del modo Competitivo?",
+              "explanation": "La escala va de Plata I a The Global Elite. Supreme Master First Class es el penúltimo."
+            },
+            "fr": {
+              "prompt": "Quel est le rang le plus élevé du mode Compétitif ?",
+              "explanation": "L'échelle va d'Argent I à The Global Elite. Supreme Master First Class est l'avant-dernier."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Supreme Master First Class"
+                },
+                "pt-PT": {
+                  "label": "Supreme Master First Class"
+                },
+                "en": {
+                  "label": "Supreme Master First Class"
+                },
+                "es": {
+                  "label": "Supreme Master First Class"
+                },
+                "fr": {
+                  "label": "Supreme Master First Class"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Legendary Eagle Master"
+                },
+                "pt-PT": {
+                  "label": "Legendary Eagle Master"
+                },
+                "en": {
+                  "label": "Legendary Eagle Master"
+                },
+                "es": {
+                  "label": "Legendary Eagle Master"
+                },
+                "fr": {
+                  "label": "Legendary Eagle Master"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "The Global Elite"
+                },
+                "pt-PT": {
+                  "label": "The Global Elite"
+                },
+                "en": {
+                  "label": "The Global Elite"
+                },
+                "es": {
+                  "label": "The Global Elite"
+                },
+                "fr": {
+                  "label": "The Global Elite"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Distinguished Master Guardian"
+                },
+                "pt-PT": {
+                  "label": "Distinguished Master Guardian"
+                },
+                "en": {
+                  "label": "Distinguished Master Guardian"
+                },
+                "es": {
+                  "label": "Distinguished Master Guardian"
+                },
+                "fr": {
+                  "label": "Distinguished Master Guardian"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Quantas patentes (skill groups) existem no modo Competitivo?",
+              "explanation": "São 18: 6 Pratas, 4 Ouros (Gold Nova), 4 Guardiões (Master Guardian) e 4 do grupo de elite, até The Global Elite."
+            },
+            "pt-PT": {
+              "prompt": "Quantas patentes (skill groups) existem no modo Competitivo?",
+              "explanation": "São 18: 6 Pratas, 4 Ouros (Gold Nova), 4 Guardiões (Master Guardian) e 4 do grupo de elite, até The Global Elite."
+            },
+            "en": {
+              "prompt": "How many skill groups are there in Competitive mode?",
+              "explanation": "There are 18: 6 Silver, 4 Gold Nova, 4 Master Guardian and 4 in the elite group, up to The Global Elite."
+            },
+            "es": {
+              "prompt": "¿Cuántos rangos (skill groups) hay en el modo Competitivo?",
+              "explanation": "Son 18: 6 Platas, 4 Gold Nova, 4 Master Guardian y 4 del grupo élite, hasta The Global Elite."
+            },
+            "fr": {
+              "prompt": "Combien de rangs (skill groups) existe-t-il en mode Compétitif ?",
+              "explanation": "Il y en a 18 : 6 Argent, 4 Gold Nova, 4 Master Guardian et 4 dans le groupe élite, jusqu'à The Global Elite."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "10"
+                },
+                "pt-PT": {
+                  "label": "10"
+                },
+                "en": {
+                  "label": "10"
+                },
+                "es": {
+                  "label": "10"
+                },
+                "fr": {
+                  "label": "10"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "15"
+                },
+                "pt-PT": {
+                  "label": "15"
+                },
+                "en": {
+                  "label": "15"
+                },
+                "es": {
+                  "label": "15"
+                },
+                "fr": {
+                  "label": "15"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "18"
+                },
+                "pt-PT": {
+                  "label": "18"
+                },
+                "en": {
+                  "label": "18"
+                },
+                "es": {
+                  "label": "18"
+                },
+                "fr": {
+                  "label": "18"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "20"
+                },
+                "pt-PT": {
+                  "label": "20"
+                },
+                "en": {
+                  "label": "20"
+                },
+                "es": {
+                  "label": "20"
+                },
+                "fr": {
+                  "label": "20"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "O que é necessário para jogar o modo Premier?",
+              "explanation": "O Premier exige o status Prime da conta. O Competitivo é gratuito."
+            },
+            "pt-PT": {
+              "prompt": "O que é necessário para jogar o modo Premier?",
+              "explanation": "O Premier exige o estado Prime da conta. O Competitivo é gratuito."
+            },
+            "en": {
+              "prompt": "What do you need to play Premier mode?",
+              "explanation": "Premier requires Prime status on your account. Competitive is free."
+            },
+            "es": {
+              "prompt": "¿Qué necesitas para jugar el modo Premier?",
+              "explanation": "Premier exige el estado Prime en la cuenta. Competitivo es gratuito."
+            },
+            "fr": {
+              "prompt": "Que faut-il pour jouer en mode Premier ?",
+              "explanation": "Premier exige le statut Prime sur le compte. Le Compétitif est gratuit."
+            }
+          },
+          "options": [
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Ter o status Prime"
+                },
+                "pt-PT": {
+                  "label": "Ter o estado Prime"
+                },
+                "en": {
+                  "label": "Prime status"
+                },
+                "es": {
+                  "label": "Tener el estado Prime"
+                },
+                "fr": {
+                  "label": "Avoir le statut Prime"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Ter Global Elite em algum mapa"
+                },
+                "pt-PT": {
+                  "label": "Ter Global Elite num mapa"
+                },
+                "en": {
+                  "label": "Global Elite on any map"
+                },
+                "es": {
+                  "label": "Tener Global Elite en algún mapa"
+                },
+                "fr": {
+                  "label": "Être Global Elite sur une carte"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Ter uma skin de faca"
+                },
+                "pt-PT": {
+                  "label": "Ter uma skin de faca"
+                },
+                "en": {
+                  "label": "Owning a knife skin"
+                },
+                "es": {
+                  "label": "Tener un skin de cuchillo"
+                },
+                "fr": {
+                  "label": "Posséder un skin de couteau"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Jogar sempre com 5 amigos"
+                },
+                "pt-PT": {
+                  "label": "Jogar sempre com 5 amigos"
+                },
+                "en": {
+                  "label": "Always queueing as a 5-stack"
+                },
+                "es": {
+                  "label": "Jugar siempre con 5 amigos"
+                },
+                "fr": {
+                  "label": "Toujours jouer à 5 amis"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Quantas vitórias você precisa no Premier para o seu CS Rating aparecer?",
+              "explanation": "O CS Rating aparece depois de 10 vitórias (derrotas não contam). No Competitivo é diferente: a patente de um mapa aparece após 2 vitórias naquele mapa."
+            },
+            "pt-PT": {
+              "prompt": "Quantas vitórias são precisas no Premier para o CS Rating aparecer?",
+              "explanation": "O CS Rating aparece depois de 10 vitórias (as derrotas não contam). No Competitivo é diferente: a patente de um mapa aparece após 2 vitórias nesse mapa."
+            },
+            "en": {
+              "prompt": "How many Premier wins do you need before your CS Rating is shown?",
+              "explanation": "Your CS Rating appears after 10 wins (losses don't count). Competitive is different: a map's skill group appears after 2 wins on that map."
+            },
+            "es": {
+              "prompt": "¿Cuántas victorias necesitas en Premier para que aparezca tu CS Rating?",
+              "explanation": "El CS Rating aparece tras 10 victorias (las derrotas no cuentan). En Competitivo es distinto: el rango de un mapa aparece tras 2 victorias en ese mapa."
+            },
+            "fr": {
+              "prompt": "Combien de victoires en Premier faut-il pour que votre CS Rating s'affiche ?",
+              "explanation": "Le CS Rating apparaît après 10 victoires (les défaites ne comptent pas). En Compétitif c'est différent : le rang d'une carte apparaît après 2 victoires sur cette carte."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "2"
+                },
+                "pt-PT": {
+                  "label": "2"
+                },
+                "en": {
+                  "label": "2"
+                },
+                "es": {
+                  "label": "2"
+                },
+                "fr": {
+                  "label": "2"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "5"
+                },
+                "pt-PT": {
+                  "label": "5"
+                },
+                "en": {
+                  "label": "5"
+                },
+                "es": {
+                  "label": "5"
+                },
+                "fr": {
+                  "label": "5"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "10"
+                },
+                "pt-PT": {
+                  "label": "10"
+                },
+                "en": {
+                  "label": "10"
+                },
+                "es": {
+                  "label": "10"
+                },
+                "fr": {
+                  "label": "10"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "20"
+                },
+                "pt-PT": {
+                  "label": "20"
+                },
+                "en": {
+                  "label": "20"
+                },
+                "es": {
+                  "label": "20"
+                },
+                "fr": {
+                  "label": "20"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Como funciona a patente no modo Competitivo do CS2?",
+              "explanation": "No Competitivo cada mapa tem sua própria patente: você pode ser Ouro na Nuke e Águia na Mirage ao mesmo tempo. A patente do mapa é revelada depois de 2 vitórias nele."
+            },
+            "pt-PT": {
+              "prompt": "Como funciona a patente no modo Competitivo do CS2?",
+              "explanation": "No Competitivo cada mapa tem a sua própria patente: pode ser Ouro na Nuke e Águia na Mirage ao mesmo tempo. A patente do mapa é revelada depois de 2 vitórias nele."
+            },
+            "en": {
+              "prompt": "How do ranks work in CS2 Competitive mode?",
+              "explanation": "In Competitive each map has its own skill group: you can be Gold Nova on Nuke and Legendary Eagle on Mirage at the same time. A map's rank is revealed after 2 wins on it."
+            },
+            "es": {
+              "prompt": "¿Cómo funciona el rango en el modo Competitivo de CS2?",
+              "explanation": "En Competitivo cada mapa tiene su propio rango: puedes ser Gold Nova en Nuke y Legendary Eagle en Mirage a la vez. El rango del mapa se revela tras 2 victorias en él."
+            },
+            "fr": {
+              "prompt": "Comment fonctionnent les rangs en mode Compétitif de CS2 ?",
+              "explanation": "En Compétitif chaque carte a son propre rang : on peut être Gold Nova sur Nuke et Legendary Eagle sur Mirage en même temps. Le rang d'une carte apparaît après 2 victoires dessus."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Uma patente única para todos os mapas, revelada após 10 vitórias"
+                },
+                "pt-PT": {
+                  "label": "Uma patente única para todos os mapas, revelada após 10 vitórias"
+                },
+                "en": {
+                  "label": "One rank for all maps, revealed after 10 wins"
+                },
+                "es": {
+                  "label": "Un rango único para todos los mapas, revelado tras 10 victorias"
+                },
+                "fr": {
+                  "label": "Un rang unique pour toutes les cartes, révélé après 10 victoires"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Uma patente separada por mapa, revelada após 2 vitórias naquele mapa"
+                },
+                "pt-PT": {
+                  "label": "Uma patente separada por mapa, revelada após 2 vitórias nesse mapa"
+                },
+                "en": {
+                  "label": "A separate rank per map, revealed after 2 wins on that map"
+                },
+                "es": {
+                  "label": "Un rango separado por mapa, revelado tras 2 victorias en ese mapa"
+                },
+                "fr": {
+                  "label": "Un rang distinct par carte, révélé après 2 victoires sur cette carte"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Um número de 0 a 30.000 com faixas de cor"
+                },
+                "pt-PT": {
+                  "label": "Um número de 0 a 30.000 com faixas de cor"
+                },
+                "en": {
+                  "label": "A number from 0 to 30,000 in color bands"
+                },
+                "es": {
+                  "label": "Un número de 0 a 30.000 con franjas de color"
+                },
+                "fr": {
+                  "label": "Un nombre de 0 à 30 000 par paliers de couleur"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Uma patente por arma, baseada em headshots"
+                },
+                "pt-PT": {
+                  "label": "Uma patente por arma, baseada em headshots"
+                },
+                "en": {
+                  "label": "A rank per weapon, based on headshots"
+                },
+                "es": {
+                  "label": "Un rango por arma, basado en headshots"
+                },
+                "fr": {
+                  "label": "Un rang par arme, basé sur les headshots"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "No Premier, a cor do CS Rating muda a cada quantos pontos?",
+              "explanation": "São 7 faixas de cor que mudam a cada 5.000 pontos: cinza abaixo de 5.000 e a cor mais alta a partir de 30.000."
+            },
+            "pt-PT": {
+              "prompt": "No Premier, a cor do CS Rating muda a cada quantos pontos?",
+              "explanation": "São 7 faixas de cor que mudam a cada 5.000 pontos: cinzento abaixo de 5.000 e a cor mais alta a partir de 30.000."
+            },
+            "en": {
+              "prompt": "In Premier, the CS Rating color changes every how many points?",
+              "explanation": "There are 7 color bands changing every 5,000 points: gray below 5,000 and the top color from 30,000 up."
+            },
+            "es": {
+              "prompt": "En Premier, ¿cada cuántos puntos cambia el color del CS Rating?",
+              "explanation": "Hay 7 franjas de color que cambian cada 5.000 puntos: gris por debajo de 5.000 y el color más alto desde 30.000."
+            },
+            "fr": {
+              "prompt": "En Premier, la couleur du CS Rating change tous les combien de points ?",
+              "explanation": "Il y a 7 paliers de couleur qui changent tous les 5 000 points : gris sous 5 000 et la couleur la plus haute à partir de 30 000."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "1.000"
+                },
+                "pt-PT": {
+                  "label": "1.000"
+                },
+                "en": {
+                  "label": "1,000"
+                },
+                "es": {
+                  "label": "1.000"
+                },
+                "fr": {
+                  "label": "1 000"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "2.500"
+                },
+                "pt-PT": {
+                  "label": "2.500"
+                },
+                "en": {
+                  "label": "2,500"
+                },
+                "es": {
+                  "label": "2.500"
+                },
+                "fr": {
+                  "label": "2 500"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "5.000"
+                },
+                "pt-PT": {
+                  "label": "5.000"
+                },
+                "en": {
+                  "label": "5,000"
+                },
+                "es": {
+                  "label": "5.000"
+                },
+                "fr": {
+                  "label": "5 000"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "10.000"
+                },
+                "pt-PT": {
+                  "label": "10.000"
+                },
+                "en": {
+                  "label": "10,000"
+                },
+                "es": {
+                  "label": "10.000"
+                },
+                "fr": {
+                  "label": "10 000"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Desde a atualização de setembro de 2026, como o mapa é definido numa partida Premier?",
+              "explanation": "Cada time escolhe dois dos sete mapas do Active Duty e o jogo sorteia um dos quatro. Antes era um veto em que os times baniam mapas até sobrar um."
+            },
+            "pt-PT": {
+              "prompt": "Desde a atualização de setembro de 2026, como é definido o mapa numa partida Premier?",
+              "explanation": "Cada equipa escolhe dois dos sete mapas do Active Duty e o jogo sorteia um dos quatro. Antes era um veto em que as equipas baniam mapas até sobrar um."
+            },
+            "en": {
+              "prompt": "Since the September 2026 update, how is the map decided in a Premier match?",
+              "explanation": "Each team picks two of the seven Active Duty maps and the game draws one of the four at random. It used to be a veto where teams banned maps down to one."
+            },
+            "es": {
+              "prompt": "Desde la actualización de septiembre de 2026, ¿cómo se define el mapa en una partida Premier?",
+              "explanation": "Cada equipo elige dos de los siete mapas del Active Duty y el juego sortea uno de los cuatro. Antes era un veto en el que se baneaban mapas hasta dejar uno."
+            },
+            "fr": {
+              "prompt": "Depuis la mise à jour de septembre 2026, comment la carte est-elle choisie en Premier ?",
+              "explanation": "Chaque équipe choisit deux des sept cartes de l'Active Duty et le jeu en tire une des quatre au sort. Avant, c'était un veto où l'on bannissait jusqu'à n'en garder qu'une."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Os times banem mapas até sobrar um"
+                },
+                "pt-PT": {
+                  "label": "As equipas banem mapas até sobrar um"
+                },
+                "en": {
+                  "label": "Teams ban maps until one is left"
+                },
+                "es": {
+                  "label": "Los equipos banean mapas hasta que queda uno"
+                },
+                "fr": {
+                  "label": "Les équipes bannissent des cartes jusqu'à n'en garder qu'une"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "O jogador com o maior CS Rating escolhe"
+                },
+                "pt-PT": {
+                  "label": "O jogador com o CS Rating mais alto escolhe"
+                },
+                "en": {
+                  "label": "The player with the highest CS Rating picks"
+                },
+                "es": {
+                  "label": "El jugador con el CS Rating más alto elige"
+                },
+                "fr": {
+                  "label": "Le joueur au CS Rating le plus élevé choisit"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Cada time escolhe dois mapas e o jogo sorteia um dos quatro"
+                },
+                "pt-PT": {
+                  "label": "Cada equipa escolhe dois mapas e o jogo sorteia um dos quatro"
+                },
+                "en": {
+                  "label": "Each team picks two maps and the game draws one of the four"
+                },
+                "es": {
+                  "label": "Cada equipo elige dos mapas y el juego sortea uno de los cuatro"
+                },
+                "fr": {
+                  "label": "Chaque équipe choisit deux cartes et le jeu tire l'une des quatre"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "O mapa é sempre a Mirage"
+                },
+                "pt-PT": {
+                  "label": "O mapa é sempre a Mirage"
+                },
+                "en": {
+                  "label": "It is always Mirage"
+                },
+                "es": {
+                  "label": "Siempre es Mirage"
+                },
+                "fr": {
+                  "label": "C'est toujours Mirage"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "counter-strike-2-pro-in-game-3": {
+      "pass_percent": 70,
+      "max_attempts": null,
+      "questions": [
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Como se calcula o eDPI, usado para comparar sensibilidades?",
+              "explanation": "eDPI = DPI do mouse × sensibilidade do jogo. Ex.: 800 DPI com sensibilidade 1,25 dá eDPI 1.000."
+            },
+            "pt-PT": {
+              "prompt": "Como se calcula o eDPI, usado para comparar sensibilidades?",
+              "explanation": "eDPI = DPI do rato × sensibilidade do jogo. Ex.: 800 DPI com sensibilidade 1,25 dá eDPI 1.000."
+            },
+            "en": {
+              "prompt": "How is eDPI, used to compare sensitivities, calculated?",
+              "explanation": "eDPI = mouse DPI × in-game sensitivity. E.g. 800 DPI at 1.25 sensitivity is 1,000 eDPI."
+            },
+            "es": {
+              "prompt": "¿Cómo se calcula el eDPI, usado para comparar sensibilidades?",
+              "explanation": "eDPI = DPI del ratón × sensibilidad del juego. Ej.: 800 DPI con sensibilidad 1,25 da eDPI 1.000."
+            },
+            "fr": {
+              "prompt": "Comment calcule-t-on l'eDPI, utilisé pour comparer les sensibilités ?",
+              "explanation": "eDPI = DPI de la souris × sensibilité en jeu. Ex. : 800 DPI à 1,25 de sensibilité donne 1 000 d'eDPI."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "DPI ÷ sensibilidade"
+                },
+                "pt-PT": {
+                  "label": "DPI ÷ sensibilidade"
+                },
+                "en": {
+                  "label": "DPI ÷ sensitivity"
+                },
+                "es": {
+                  "label": "DPI ÷ sensibilidad"
+                },
+                "fr": {
+                  "label": "DPI ÷ sensibilité"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "DPI × sensibilidade"
+                },
+                "pt-PT": {
+                  "label": "DPI × sensibilidade"
+                },
+                "en": {
+                  "label": "DPI × sensitivity"
+                },
+                "es": {
+                  "label": "DPI × sensibilidad"
+                },
+                "fr": {
+                  "label": "DPI × sensibilité"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "DPI + sensibilidade"
+                },
+                "pt-PT": {
+                  "label": "DPI + sensibilidade"
+                },
+                "en": {
+                  "label": "DPI + sensitivity"
+                },
+                "es": {
+                  "label": "DPI + sensibilidad"
+                },
+                "fr": {
+                  "label": "DPI + sensibilité"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Sensibilidade × FOV"
+                },
+                "pt-PT": {
+                  "label": "Sensibilidade × FOV"
+                },
+                "en": {
+                  "label": "Sensitivity × FOV"
+                },
+                "es": {
+                  "label": "Sensibilidad × FOV"
+                },
+                "fr": {
+                  "label": "Sensibilité × FOV"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Qual granada, ao explodir, abre um buraco temporário numa smoke do CS2?",
+              "explanation": "A explosão da HE empurra a fumaça e abre uma janela por alguns instantes, depois a smoke volta a preencher o espaço."
+            },
+            "pt-PT": {
+              "prompt": "Qual granada, ao explodir, abre um buraco temporário numa smoke do CS2?",
+              "explanation": "A explosão da HE empurra o fumo e abre uma janela por alguns instantes; depois a smoke volta a preencher o espaço."
+            },
+            "en": {
+              "prompt": "Which grenade, when it explodes, temporarily opens a hole in a CS2 smoke?",
+              "explanation": "The HE blast pushes the smoke away and opens a window for a moment, then the smoke fills back in."
+            },
+            "es": {
+              "prompt": "¿Qué granada, al explotar, abre un hueco temporal en un humo de CS2?",
+              "explanation": "La explosión de la HE empuja el humo y abre una ventana por unos instantes; luego el humo vuelve a llenar el espacio."
+            },
+            "fr": {
+              "prompt": "Quelle grenade, en explosant, ouvre temporairement un trou dans une smoke de CS2 ?",
+              "explanation": "L'explosion de la HE repousse la fumée et ouvre une fenêtre quelques instants, puis la smoke se reforme."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Flashbang"
+                },
+                "pt-PT": {
+                  "label": "Flashbang"
+                },
+                "en": {
+                  "label": "Flashbang"
+                },
+                "es": {
+                  "label": "Flashbang"
+                },
+                "fr": {
+                  "label": "Flashbang"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Decoy"
+                },
+                "pt-PT": {
+                  "label": "Decoy"
+                },
+                "en": {
+                  "label": "Decoy"
+                },
+                "es": {
+                  "label": "Señuelo (decoy)"
+                },
+                "fr": {
+                  "label": "Leurre (decoy)"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Granada HE"
+                },
+                "pt-PT": {
+                  "label": "Granada HE"
+                },
+                "en": {
+                  "label": "HE grenade"
+                },
+                "es": {
+                  "label": "Granada HE"
+                },
+                "fr": {
+                  "label": "Grenade HE"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Molotov"
+                },
+                "pt-PT": {
+                  "label": "Molotov"
+                },
+                "en": {
+                  "label": "Molotov"
+                },
+                "es": {
+                  "label": "Molotov"
+                },
+                "fr": {
+                  "label": "Molotov"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Você joga com 400 DPI e sensibilidade 2,0. Qual configuração tem exatamente o mesmo eDPI?",
+              "explanation": "400 × 2,0 = 800. Só 800 DPI × 1,0 também dá 800. As outras dão 1.600, 1.600 e 400."
+            },
+            "pt-PT": {
+              "prompt": "Joga com 400 DPI e sensibilidade 2,0. Qual configuração tem exatamente o mesmo eDPI?",
+              "explanation": "400 × 2,0 = 800. Só 800 DPI × 1,0 também dá 800. As outras dão 1.600, 1.600 e 400."
+            },
+            "en": {
+              "prompt": "You play at 400 DPI and 2.0 sensitivity. Which setup has exactly the same eDPI?",
+              "explanation": "400 × 2.0 = 800. Only 800 DPI × 1.0 also gives 800. The others give 1,600, 1,600 and 400."
+            },
+            "es": {
+              "prompt": "Juegas con 400 DPI y sensibilidad 2,0. ¿Qué configuración tiene exactamente el mismo eDPI?",
+              "explanation": "400 × 2,0 = 800. Solo 800 DPI × 1,0 también da 800. Las otras dan 1.600, 1.600 y 400."
+            },
+            "fr": {
+              "prompt": "Vous jouez à 400 DPI et 2,0 de sensibilité. Quelle configuration a exactement le même eDPI ?",
+              "explanation": "400 × 2,0 = 800. Seul 800 DPI × 1,0 donne aussi 800. Les autres donnent 1 600, 1 600 et 400."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "800 DPI e sensibilidade 2,0"
+                },
+                "pt-PT": {
+                  "label": "800 DPI e sensibilidade 2,0"
+                },
+                "en": {
+                  "label": "800 DPI and 2.0 sensitivity"
+                },
+                "es": {
+                  "label": "800 DPI y sensibilidad 2,0"
+                },
+                "fr": {
+                  "label": "800 DPI et 2,0 de sensibilité"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "1600 DPI e sensibilidade 1,0"
+                },
+                "pt-PT": {
+                  "label": "1600 DPI e sensibilidade 1,0"
+                },
+                "en": {
+                  "label": "1600 DPI and 1.0 sensitivity"
+                },
+                "es": {
+                  "label": "1600 DPI y sensibilidad 1,0"
+                },
+                "fr": {
+                  "label": "1600 DPI et 1,0 de sensibilité"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "400 DPI e sensibilidade 1,0"
+                },
+                "pt-PT": {
+                  "label": "400 DPI e sensibilidade 1,0"
+                },
+                "en": {
+                  "label": "400 DPI and 1.0 sensitivity"
+                },
+                "es": {
+                  "label": "400 DPI y sensibilidad 1,0"
+                },
+                "fr": {
+                  "label": "400 DPI et 1,0 de sensibilité"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "800 DPI e sensibilidade 1,0"
+                },
+                "pt-PT": {
+                  "label": "800 DPI e sensibilidade 1,0"
+                },
+                "en": {
+                  "label": "800 DPI and 1.0 sensitivity"
+                },
+                "es": {
+                  "label": "800 DPI y sensibilidad 1,0"
+                },
+                "fr": {
+                  "label": "800 DPI et 1,0 de sensibilité"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "O que acontece quando uma smoke cai em cima do fogo de uma molotov ou incendiária?",
+              "explanation": "A smoke apaga o fogo. E vale o contrário: uma molotov jogada dentro de uma smoke não pega fogo. Por isso a smoke é a resposta padrão para limpar uma molotov no caminho."
+            },
+            "pt-PT": {
+              "prompt": "O que acontece quando uma smoke cai em cima do fogo de uma molotov ou incendiária?",
+              "explanation": "A smoke apaga o fogo. E vale o contrário: um molotov atirado para dentro de uma smoke não pega fogo. Por isso a smoke é a resposta padrão para limpar um molotov no caminho."
+            },
+            "en": {
+              "prompt": "What happens when a smoke lands on the fire of a molotov or incendiary?",
+              "explanation": "The smoke puts out the fire. It also works the other way: a molotov thrown into a smoke won't ignite. That's why a smoke is the standard answer to a molotov in your path."
+            },
+            "es": {
+              "prompt": "¿Qué pasa cuando un humo cae sobre el fuego de una molotov o incendiaria?",
+              "explanation": "El humo apaga el fuego. Y al revés: una molotov lanzada dentro de un humo no prende. Por eso el humo es la respuesta estándar a una molotov en tu camino."
+            },
+            "fr": {
+              "prompt": "Que se passe-t-il quand une smoke tombe sur le feu d'un molotov ou d'une incendiaire ?",
+              "explanation": "La smoke éteint le feu. Et inversement : un molotov lancé dans une smoke ne s'enflamme pas. C'est pourquoi la smoke est la réponse classique à un molotov sur votre chemin."
+            }
+          },
+          "options": [
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "A smoke apaga o fogo"
+                },
+                "pt-PT": {
+                  "label": "A smoke apaga o fogo"
+                },
+                "en": {
+                  "label": "The smoke puts out the fire"
+                },
+                "es": {
+                  "label": "El humo apaga el fuego"
+                },
+                "fr": {
+                  "label": "La smoke éteint le feu"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "O fogo queima a smoke"
+                },
+                "pt-PT": {
+                  "label": "O fogo queima a smoke"
+                },
+                "en": {
+                  "label": "The fire burns the smoke away"
+                },
+                "es": {
+                  "label": "El fuego quema el humo"
+                },
+                "fr": {
+                  "label": "Le feu brûle la smoke"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Nada, uma ignora a outra"
+                },
+                "pt-PT": {
+                  "label": "Nada, uma ignora a outra"
+                },
+                "en": {
+                  "label": "Nothing, they ignore each other"
+                },
+                "es": {
+                  "label": "Nada, se ignoran"
+                },
+                "fr": {
+                  "label": "Rien, elles s'ignorent"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "A smoke passa a causar dano"
+                },
+                "pt-PT": {
+                  "label": "A smoke passa a causar dano"
+                },
+                "en": {
+                  "label": "The smoke starts dealing damage"
+                },
+                "es": {
+                  "label": "El humo empieza a hacer daño"
+                },
+                "fr": {
+                  "label": "La smoke inflige des dégâts"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Qual atalho abre o painel de controle de demos (demoui) no CS2?",
+              "explanation": "Shift+F2 (ou o comando demoui no console) abre a barra para pausar, avançar, voltar rounds e mudar a velocidade."
+            },
+            "pt-PT": {
+              "prompt": "Qual atalho abre o painel de controlo de demos (demoui) no CS2?",
+              "explanation": "Shift+F2 (ou o comando demoui na consola) abre a barra para pausar, avançar, recuar rondas e mudar a velocidade."
+            },
+            "en": {
+              "prompt": "Which shortcut opens the demo control panel (demoui) in CS2?",
+              "explanation": "Shift+F2 (or the demoui console command) opens the bar to pause, skip, jump between rounds and change speed."
+            },
+            "es": {
+              "prompt": "¿Qué atajo abre el panel de control de demos (demoui) en CS2?",
+              "explanation": "Shift+F2 (o el comando demoui en la consola) abre la barra para pausar, avanzar, saltar rondas y cambiar la velocidad."
+            },
+            "fr": {
+              "prompt": "Quel raccourci ouvre le panneau de contrôle des démos (demoui) dans CS2 ?",
+              "explanation": "Shift+F2 (ou la commande demoui dans la console) ouvre la barre pour mettre en pause, avancer, changer de manche et de vitesse."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Shift+Tab"
+                },
+                "pt-PT": {
+                  "label": "Shift+Tab"
+                },
+                "en": {
+                  "label": "Shift+Tab"
+                },
+                "es": {
+                  "label": "Shift+Tab"
+                },
+                "fr": {
+                  "label": "Shift+Tab"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "F5"
+                },
+                "pt-PT": {
+                  "label": "F5"
+                },
+                "en": {
+                  "label": "F5"
+                },
+                "es": {
+                  "label": "F5"
+                },
+                "fr": {
+                  "label": "F5"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Shift+F2"
+                },
+                "pt-PT": {
+                  "label": "Shift+F2"
+                },
+                "en": {
+                  "label": "Shift+F2"
+                },
+                "es": {
+                  "label": "Shift+F2"
+                },
+                "fr": {
+                  "label": "Shift+F2"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Ctrl+D"
+                },
+                "pt-PT": {
+                  "label": "Ctrl+D"
+                },
+                "en": {
+                  "label": "Ctrl+D"
+                },
+                "es": {
+                  "label": "Ctrl+D"
+                },
+                "fr": {
+                  "label": "Ctrl+D"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Qual destes rifles mata com UM headshot um adversário de colete + capacete?",
+              "explanation": "A AK-47 tira 1 headshot mesmo com capacete. A M4A4 causa cerca de 92 de dano na cabeça com capacete, então precisa de 2 tiros. FAMAS e Galil também não matam com um."
+            },
+            "pt-PT": {
+              "prompt": "Qual destas espingardas mata com UM headshot um adversário de colete + capacete?",
+              "explanation": "A AK-47 mata com 1 headshot mesmo com capacete. A M4A4 causa cerca de 92 de dano na cabeça com capacete, por isso precisa de 2 tiros. FAMAS e Galil também não matam com um."
+            },
+            "en": {
+              "prompt": "Which of these rifles kills an opponent wearing kevlar + helmet with ONE headshot?",
+              "explanation": "The AK-47 one-taps even through a helmet. The M4A4 does about 92 to a helmeted head, so it needs 2 shots. The FAMAS and Galil can't one-tap either."
+            },
+            "es": {
+              "prompt": "¿Cuál de estos rifles mata con UN headshot a un rival con chaleco + casco?",
+              "explanation": "La AK-47 mata de 1 headshot incluso con casco. La M4A4 hace unos 92 de daño a la cabeza con casco, así que necesita 2 disparos. FAMAS y Galil tampoco matan de uno."
+            },
+            "fr": {
+              "prompt": "Lequel de ces fusils tue d'UN seul headshot un adversaire avec gilet + casque ?",
+              "explanation": "L'AK-47 tue d'un headshot même à travers le casque. La M4A4 inflige environ 92 dégâts à une tête casquée, il faut donc 2 balles. Le FAMAS et le Galil non plus."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "M4A4"
+                },
+                "pt-PT": {
+                  "label": "M4A4"
+                },
+                "en": {
+                  "label": "M4A4"
+                },
+                "es": {
+                  "label": "M4A4"
+                },
+                "fr": {
+                  "label": "M4A4"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "FAMAS"
+                },
+                "pt-PT": {
+                  "label": "FAMAS"
+                },
+                "en": {
+                  "label": "FAMAS"
+                },
+                "es": {
+                  "label": "FAMAS"
+                },
+                "fr": {
+                  "label": "FAMAS"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Galil AR"
+                },
+                "pt-PT": {
+                  "label": "Galil AR"
+                },
+                "en": {
+                  "label": "Galil AR"
+                },
+                "es": {
+                  "label": "Galil AR"
+                },
+                "fr": {
+                  "label": "Galil AR"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "AK-47"
+                },
+                "pt-PT": {
+                  "label": "AK-47"
+                },
+                "en": {
+                  "label": "AK-47"
+                },
+                "es": {
+                  "label": "AK-47"
+                },
+                "fr": {
+                  "label": "AK-47"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Qual comando faz a demo rodar na metade da velocidade?",
+              "explanation": "demo_timescale controla a velocidade: 0.5 é metade, 1 é normal e 2 é o dobro. Ótimo para rever duelos em câmera lenta."
+            },
+            "pt-PT": {
+              "prompt": "Qual comando faz a demo correr a metade da velocidade?",
+              "explanation": "demo_timescale controla a velocidade: 0.5 é metade, 1 é normal e 2 é o dobro. Ótimo para rever duelos em câmara lenta."
+            },
+            "en": {
+              "prompt": "Which command plays a demo at half speed?",
+              "explanation": "demo_timescale sets the speed: 0.5 is half, 1 is normal and 2 is double. Great for reviewing duels in slow motion."
+            },
+            "es": {
+              "prompt": "¿Qué comando reproduce la demo a la mitad de velocidad?",
+              "explanation": "demo_timescale controla la velocidad: 0.5 es la mitad, 1 normal y 2 el doble. Ideal para revisar duelos en cámara lenta."
+            },
+            "fr": {
+              "prompt": "Quelle commande lit une démo à mi-vitesse ?",
+              "explanation": "demo_timescale règle la vitesse : 0.5 = moitié, 1 = normal, 2 = double. Idéal pour revoir des duels au ralenti."
+            }
+          },
+          "options": [
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "demo_timescale 0.5"
+                },
+                "pt-PT": {
+                  "label": "demo_timescale 0.5"
+                },
+                "en": {
+                  "label": "demo_timescale 0.5"
+                },
+                "es": {
+                  "label": "demo_timescale 0.5"
+                },
+                "fr": {
+                  "label": "demo_timescale 0.5"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "demo_speed 50"
+                },
+                "pt-PT": {
+                  "label": "demo_speed 50"
+                },
+                "en": {
+                  "label": "demo_speed 50"
+                },
+                "es": {
+                  "label": "demo_speed 50"
+                },
+                "fr": {
+                  "label": "demo_speed 50"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "host_timescale 2"
+                },
+                "pt-PT": {
+                  "label": "host_timescale 2"
+                },
+                "en": {
+                  "label": "host_timescale 2"
+                },
+                "es": {
+                  "label": "host_timescale 2"
+                },
+                "fr": {
+                  "label": "host_timescale 2"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "demo_slow 1"
+                },
+                "pt-PT": {
+                  "label": "demo_slow 1"
+                },
+                "en": {
+                  "label": "demo_slow 1"
+                },
+                "es": {
+                  "label": "demo_slow 1"
+                },
+                "fr": {
+                  "label": "demo_slow 1"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "multiple",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Quais afirmações sobre as smokes do CS2 são verdadeiras? (marque todas as corretas)",
+              "explanation": "As smokes do CS2 são volumétricas: ocupam o espaço e contornam portas e caixas, e tiros abrem brechas temporárias. A HE abre a smoke só por alguns instantes, não de vez."
+            },
+            "pt-PT": {
+              "prompt": "Quais afirmações sobre as smokes do CS2 são verdadeiras? (assinale todas as corretas)",
+              "explanation": "As smokes do CS2 são volumétricas: ocupam o espaço e contornam portas e caixas, e os tiros abrem brechas temporárias. A HE abre a smoke só por alguns instantes, não de vez."
+            },
+            "en": {
+              "prompt": "Which statements about CS2 smokes are true? (select all that apply)",
+              "explanation": "CS2 smokes are volumetric: they fill the space and flow around doors and boxes, and bullets open temporary gaps. An HE clears the smoke only for a moment, not for good."
+            },
+            "es": {
+              "prompt": "¿Qué afirmaciones sobre los humos de CS2 son verdaderas? (marca todas las correctas)",
+              "explanation": "Los humos de CS2 son volumétricos: llenan el espacio y rodean puertas y cajas, y los disparos abren huecos temporales. La HE despeja el humo solo por un momento, no del todo."
+            },
+            "fr": {
+              "prompt": "Quelles affirmations sur les smokes de CS2 sont vraies ? (cochez toutes les bonnes réponses)",
+              "explanation": "Les smokes de CS2 sont volumétriques : elles remplissent l'espace et contournent portes et caisses, et les balles ouvrent des trouées temporaires. La HE ne dégage la smoke qu'un instant."
+            }
+          },
+          "options": [
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Elas preenchem o espaço e contornam objetos"
+                },
+                "pt-PT": {
+                  "label": "Preenchem o espaço e contornam objetos"
+                },
+                "en": {
+                  "label": "They fill the space and flow around objects"
+                },
+                "es": {
+                  "label": "Llenan el espacio y rodean los objetos"
+                },
+                "fr": {
+                  "label": "Elles remplissent l'espace et contournent les objets"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Tiros abrem brechas temporárias nelas"
+                },
+                "pt-PT": {
+                  "label": "Os tiros abrem brechas temporárias nelas"
+                },
+                "en": {
+                  "label": "Bullets open temporary gaps in them"
+                },
+                "es": {
+                  "label": "Los disparos abren huecos temporales"
+                },
+                "fr": {
+                  "label": "Les balles y ouvrent des trouées temporaires"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Uma HE apaga a smoke de vez"
+                },
+                "pt-PT": {
+                  "label": "Uma HE apaga a smoke de vez"
+                },
+                "en": {
+                  "label": "An HE removes the smoke for good"
+                },
+                "es": {
+                  "label": "Una HE elimina el humo del todo"
+                },
+                "fr": {
+                  "label": "Une HE supprime la smoke définitivement"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Elas atravessam paredes e portas fechadas"
+                },
+                "pt-PT": {
+                  "label": "Atravessam paredes e portas fechadas"
+                },
+                "en": {
+                  "label": "They pass through walls and closed doors"
+                },
+                "es": {
+                  "label": "Atraviesan paredes y puertas cerradas"
+                },
+                "fr": {
+                  "label": "Elles traversent murs et portes fermées"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "counter-strike-2-pro-in-game-4": {
+      "pass_percent": 70,
+      "max_attempts": null,
+      "questions": [
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Quantos bombsites existem em cada mapa oficial do modo Desarme (Defusal)?",
+              "explanation": "Todo mapa oficial de Defusal tem 2 bombsites, A e B. O Wingman usa só um deles."
+            },
+            "pt-PT": {
+              "prompt": "Quantos bombsites existem em cada mapa oficial do modo Desarme (Defusal)?",
+              "explanation": "Todos os mapas oficiais de Defusal têm 2 bombsites, A e B. O Wingman usa só um deles."
+            },
+            "en": {
+              "prompt": "How many bombsites does each official Defusal map have?",
+              "explanation": "Every official Defusal map has 2 bombsites, A and B. Wingman uses only one of them."
+            },
+            "es": {
+              "prompt": "¿Cuántos bombsites tiene cada mapa oficial del modo Desactivación (Defusal)?",
+              "explanation": "Todo mapa oficial de Defusal tiene 2 bombsites, A y B. Wingman usa solo uno."
+            },
+            "fr": {
+              "prompt": "Combien de sites de bombe compte chaque carte officielle du mode Désamorçage (Defusal) ?",
+              "explanation": "Chaque carte officielle Defusal a 2 sites, A et B. Le Wingman n'en utilise qu'un."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "1"
+                },
+                "pt-PT": {
+                  "label": "1"
+                },
+                "en": {
+                  "label": "1"
+                },
+                "es": {
+                  "label": "1"
+                },
+                "fr": {
+                  "label": "1"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "2"
+                },
+                "pt-PT": {
+                  "label": "2"
+                },
+                "en": {
+                  "label": "2"
+                },
+                "es": {
+                  "label": "2"
+                },
+                "fr": {
+                  "label": "2"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "3"
+                },
+                "pt-PT": {
+                  "label": "3"
+                },
+                "en": {
+                  "label": "3"
+                },
+                "es": {
+                  "label": "3"
+                },
+                "fr": {
+                  "label": "3"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "4"
+                },
+                "pt-PT": {
+                  "label": "4"
+                },
+                "en": {
+                  "label": "4"
+                },
+                "es": {
+                  "label": "4"
+                },
+                "fr": {
+                  "label": "4"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Na Inferno, como se chama o corredor curvo que os TRs usam para chegar ao bomb B?",
+              "explanation": "Banana é a passagem curva que leva ao B da Inferno, e o controle dela costuma decidir os rounds no B."
+            },
+            "pt-PT": {
+              "prompt": "Na Inferno, como se chama o corredor curvo que os TRs usam para chegar ao bomb B?",
+              "explanation": "Banana é a passagem curva que leva ao B da Inferno, e o controlo dela costuma decidir as rondas no B."
+            },
+            "en": {
+              "prompt": "On Inferno, what is the curved corridor the Ts use to reach bombsite B called?",
+              "explanation": "Banana is the curved path to Inferno's B site, and controlling it often decides B rounds."
+            },
+            "es": {
+              "prompt": "En Inferno, ¿cómo se llama el pasillo curvo que usan los T para llegar al bombsite B?",
+              "explanation": "Banana es el pasillo curvo que lleva al B de Inferno, y su control suele decidir las rondas en B."
+            },
+            "fr": {
+              "prompt": "Sur Inferno, comment s'appelle le couloir courbe que les T utilisent pour rejoindre le site B ?",
+              "explanation": "Banana est le passage courbe qui mène au B d'Inferno, et son contrôle décide souvent des manches sur B."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Long"
+                },
+                "pt-PT": {
+                  "label": "Long"
+                },
+                "en": {
+                  "label": "Long"
+                },
+                "es": {
+                  "label": "Long"
+                },
+                "fr": {
+                  "label": "Long"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Jungle"
+                },
+                "pt-PT": {
+                  "label": "Jungle"
+                },
+                "en": {
+                  "label": "Jungle"
+                },
+                "es": {
+                  "label": "Jungle"
+                },
+                "fr": {
+                  "label": "Jungle"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Banana"
+                },
+                "pt-PT": {
+                  "label": "Banana"
+                },
+                "en": {
+                  "label": "Banana"
+                },
+                "es": {
+                  "label": "Banana"
+                },
+                "fr": {
+                  "label": "Banana"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Ramp"
+                },
+                "pt-PT": {
+                  "label": "Ramp"
+                },
+                "en": {
+                  "label": "Ramp"
+                },
+                "es": {
+                  "label": "Ramp"
+                },
+                "fr": {
+                  "label": "Ramp"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Na Mirage, o Palácio (Palace) leva os TRs a qual bombsite?",
+              "explanation": "O Palace desemboca no bomb A da Mirage, junto com a Rampa (A Ramp). Por isso o CT do A precisa vigiar as duas entradas."
+            },
+            "pt-PT": {
+              "prompt": "Na Mirage, o Palácio (Palace) leva os TRs a qual bombsite?",
+              "explanation": "O Palace desemboca no bomb A da Mirage, tal como a Rampa (A Ramp). Por isso o CT do A precisa de vigiar as duas entradas."
+            },
+            "en": {
+              "prompt": "On Mirage, Palace leads the Ts to which bombsite?",
+              "explanation": "Palace opens onto Mirage's A site, as does A Ramp. That's why the A anchor has to watch both entries."
+            },
+            "es": {
+              "prompt": "En Mirage, el Palacio (Palace) lleva a los T a qué bombsite?",
+              "explanation": "Palace desemboca en el A de Mirage, igual que la Rampa (A Ramp). Por eso el CT del A debe vigilar ambas entradas."
+            },
+            "fr": {
+              "prompt": "Sur Mirage, le Palace mène les T vers quel site ?",
+              "explanation": "Le Palace débouche sur le site A de Mirage, tout comme la Rampe (A Ramp). L'ancre A doit donc surveiller les deux entrées."
+            }
+          },
+          "options": [
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Bomb A"
+                },
+                "pt-PT": {
+                  "label": "Bomb A"
+                },
+                "en": {
+                  "label": "A site"
+                },
+                "es": {
+                  "label": "Bombsite A"
+                },
+                "fr": {
+                  "label": "Site A"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Bomb B"
+                },
+                "pt-PT": {
+                  "label": "Bomb B"
+                },
+                "en": {
+                  "label": "B site"
+                },
+                "es": {
+                  "label": "Bombsite B"
+                },
+                "fr": {
+                  "label": "Site B"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Meio (Mid)"
+                },
+                "pt-PT": {
+                  "label": "Meio (Mid)"
+                },
+                "en": {
+                  "label": "Mid"
+                },
+                "es": {
+                  "label": "Medio (Mid)"
+                },
+                "fr": {
+                  "label": "Milieu (Mid)"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Spawn CT"
+                },
+                "pt-PT": {
+                  "label": "Spawn CT"
+                },
+                "en": {
+                  "label": "CT spawn"
+                },
+                "es": {
+                  "label": "Spawn CT"
+                },
+                "fr": {
+                  "label": "Spawn CT"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Na Dust 2, onde fica a \"Xbox\"?",
+              "explanation": "Xbox é a caixa grande no meio (mid), perto da subida para a Catwalk/Short. É um ponto clássico para smokes e para subir pelo Short."
+            },
+            "pt-PT": {
+              "prompt": "Na Dust 2, onde fica a \"Xbox\"?",
+              "explanation": "Xbox é a caixa grande no meio (mid), perto da subida para a Catwalk/Short. É um ponto clássico para smokes e para subir pelo Short."
+            },
+            "en": {
+              "prompt": "On Dust 2, where is \"Xbox\"?",
+              "explanation": "Xbox is the big box in mid, near the way up to Catwalk/Short. It's a classic spot for smokes and for going up Short."
+            },
+            "es": {
+              "prompt": "En Dust 2, ¿dónde está la \"Xbox\"?",
+              "explanation": "Xbox es la caja grande del medio (mid), cerca de la subida a Catwalk/Short. Es un punto clásico para humos y para subir por Short."
+            },
+            "fr": {
+              "prompt": "Sur Dust 2, où se trouve la « Xbox » ?",
+              "explanation": "La Xbox est la grande caisse au milieu (mid), près de la montée vers Catwalk/Short. C'est un spot classique pour les smokes et pour monter par Short."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "No Long A, perto das portas"
+                },
+                "pt-PT": {
+                  "label": "No Long A, perto das portas"
+                },
+                "en": {
+                  "label": "Long A, by the doors"
+                },
+                "es": {
+                  "label": "En Long A, junto a las puertas"
+                },
+                "fr": {
+                  "label": "En Long A, près des portes"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "No meio (mid), perto da subida para a Short"
+                },
+                "pt-PT": {
+                  "label": "No meio (mid), perto da subida para a Short"
+                },
+                "en": {
+                  "label": "In mid, near the way up to Short"
+                },
+                "es": {
+                  "label": "En el medio (mid), cerca de la subida a Short"
+                },
+                "fr": {
+                  "label": "Au milieu (mid), près de la montée vers Short"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Dentro dos túneis do B"
+                },
+                "pt-PT": {
+                  "label": "Dentro dos túneis do B"
+                },
+                "en": {
+                  "label": "Inside B tunnels"
+                },
+                "es": {
+                  "label": "Dentro de los túneles de B"
+                },
+                "fr": {
+                  "label": "Dans les tunnels de B"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "No spawn CT"
+                },
+                "pt-PT": {
+                  "label": "No spawn CT"
+                },
+                "en": {
+                  "label": "At CT spawn"
+                },
+                "es": {
+                  "label": "En el spawn CT"
+                },
+                "fr": {
+                  "label": "Au spawn CT"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Na Ancient, o Donut liga o meio a qual bombsite?",
+              "explanation": "O Donut (sala redonda com uma coluna no centro) liga o meio ao A. Já a Caverna (Cave) liga o meio ao B. Controlar o meio abre os dois splits."
+            },
+            "pt-PT": {
+              "prompt": "Na Ancient, o Donut liga o meio a qual bombsite?",
+              "explanation": "O Donut (sala redonda com uma coluna ao centro) liga o meio ao A. Já a Caverna (Cave) liga o meio ao B. Controlar o meio abre os dois splits."
+            },
+            "en": {
+              "prompt": "On Ancient, Donut connects mid to which bombsite?",
+              "explanation": "Donut (a round room with a pillar in the middle) connects mid to A. Cave connects mid to B. Mid control opens both splits."
+            },
+            "es": {
+              "prompt": "En Ancient, ¿el Donut conecta el medio con qué bombsite?",
+              "explanation": "El Donut (sala redonda con una columna en el centro) conecta el medio con el A. La Cueva (Cave) conecta el medio con el B. Controlar el medio abre ambos splits."
+            },
+            "fr": {
+              "prompt": "Sur Ancient, le Donut relie le milieu à quel site ?",
+              "explanation": "Le Donut (salle ronde avec un pilier au centre) relie le milieu au A. La Grotte (Cave) relie le milieu au B. Contrôler le milieu ouvre les deux splits."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Bomb B"
+                },
+                "pt-PT": {
+                  "label": "Bomb B"
+                },
+                "en": {
+                  "label": "B site"
+                },
+                "es": {
+                  "label": "Bombsite B"
+                },
+                "fr": {
+                  "label": "Site B"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Bomb A"
+                },
+                "pt-PT": {
+                  "label": "Bomb A"
+                },
+                "en": {
+                  "label": "A site"
+                },
+                "es": {
+                  "label": "Bombsite A"
+                },
+                "fr": {
+                  "label": "Site A"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Nenhum, é só do spawn TR"
+                },
+                "pt-PT": {
+                  "label": "Nenhum, é só do spawn TR"
+                },
+                "en": {
+                  "label": "Neither, it's T spawn only"
+                },
+                "es": {
+                  "label": "Ninguno, solo es del spawn T"
+                },
+                "fr": {
+                  "label": "Aucun, c'est le spawn T"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Os dois ao mesmo tempo"
+                },
+                "pt-PT": {
+                  "label": "Os dois ao mesmo tempo"
+                },
+                "en": {
+                  "label": "Both at once"
+                },
+                "es": {
+                  "label": "Los dos a la vez"
+                },
+                "fr": {
+                  "label": "Les deux à la fois"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Como os dois bombsites da Nuke estão posicionados?",
+              "explanation": "Na Nuke os bombsites ficam empilhados: o A no andar de cima e o B logo abaixo. Por isso o som vertical e as rotações por escadas e dutos (vents) são tão importantes."
+            },
+            "pt-PT": {
+              "prompt": "Como estão posicionados os dois bombsites da Nuke?",
+              "explanation": "Na Nuke os bombsites estão empilhados: o A no piso de cima e o B logo abaixo. Por isso o som vertical e as rotações por escadas e condutas (vents) são tão importantes."
+            },
+            "en": {
+              "prompt": "How are Nuke's two bombsites laid out?",
+              "explanation": "Nuke's sites are stacked: A on the upper floor and B right below it. That's why vertical sound and rotations through stairs and vents matter so much."
+            },
+            "es": {
+              "prompt": "¿Cómo están ubicados los dos bombsites de Nuke?",
+              "explanation": "En Nuke los bombsites están apilados: el A en la planta de arriba y el B justo debajo. Por eso el sonido vertical y las rotaciones por escaleras y conductos (vents) son tan importantes."
+            },
+            "fr": {
+              "prompt": "Comment les deux sites de Nuke sont-ils disposés ?",
+              "explanation": "Sur Nuke, les sites sont superposés : A à l'étage et B juste en dessous. D'où l'importance du son vertical et des rotations par les escaliers et les conduits (vents)."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Lado a lado, no mesmo andar"
+                },
+                "pt-PT": {
+                  "label": "Lado a lado, no mesmo piso"
+                },
+                "en": {
+                  "label": "Side by side on the same floor"
+                },
+                "es": {
+                  "label": "Uno al lado del otro, en la misma planta"
+                },
+                "fr": {
+                  "label": "Côte à côte au même étage"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Em lados opostos do mapa, ao ar livre"
+                },
+                "pt-PT": {
+                  "label": "Em lados opostos do mapa, ao ar livre"
+                },
+                "en": {
+                  "label": "On opposite sides of the map, outdoors"
+                },
+                "es": {
+                  "label": "En lados opuestos del mapa, al aire libre"
+                },
+                "fr": {
+                  "label": "Aux deux extrémités de la carte, en extérieur"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Empilhados: o A em cima e o B embaixo"
+                },
+                "pt-PT": {
+                  "label": "Empilhados: o A em cima e o B em baixo"
+                },
+                "en": {
+                  "label": "Stacked: A above, B below"
+                },
+                "es": {
+                  "label": "Apilados: el A arriba y el B abajo"
+                },
+                "fr": {
+                  "label": "Superposés : A en haut, B en bas"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Empilhados: o B em cima e o A embaixo"
+                },
+                "pt-PT": {
+                  "label": "Empilhados: o B em cima e o A em baixo"
+                },
+                "en": {
+                  "label": "Stacked: B above, A below"
+                },
+                "es": {
+                  "label": "Apilados: el B arriba y el A abajo"
+                },
+                "fr": {
+                  "label": "Superposés : B en haut, A en bas"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Qual mapa estudado neste curso saiu do Active Duty (pool do Premier e do cenário profissional) em 8 de julho de 2026, dando lugar à Cache?",
+              "explanation": "A Overpass saiu do Active Duty quando a Season 5 do Premier começou e a Cache entrou. Ela continua jogável no Competitivo. O pool atual: Ancient, Anubis, Cache, Dust II, Inferno, Mirage e Nuke."
+            },
+            "pt-PT": {
+              "prompt": "Qual mapa estudado neste curso saiu do Active Duty (pool do Premier e do cenário profissional) a 8 de julho de 2026, dando lugar à Cache?",
+              "explanation": "A Overpass saiu do Active Duty quando a Season 5 do Premier começou e a Cache entrou. Continua jogável no Competitivo. O pool atual: Ancient, Anubis, Cache, Dust II, Inferno, Mirage e Nuke."
+            },
+            "en": {
+              "prompt": "Which map covered in this course left the Active Duty pool (Premier and pro play) on July 8, 2026, replaced by Cache?",
+              "explanation": "Overpass left Active Duty when Premier Season 5 began and Cache came in. It's still playable in Competitive. Current pool: Ancient, Anubis, Cache, Dust II, Inferno, Mirage and Nuke."
+            },
+            "es": {
+              "prompt": "¿Qué mapa de este curso salió del Active Duty (pool de Premier y del profesional) el 8 de julio de 2026, reemplazado por Cache?",
+              "explanation": "Overpass salió del Active Duty al empezar la Season 5 de Premier y entró Cache. Sigue disponible en Competitivo. Pool actual: Ancient, Anubis, Cache, Dust II, Inferno, Mirage y Nuke."
+            },
+            "fr": {
+              "prompt": "Quelle carte étudiée dans ce cours a quitté l'Active Duty (Premier et scène pro) le 8 juillet 2026, remplacée par Cache ?",
+              "explanation": "Overpass a quitté l'Active Duty au début de la Season 5 de Premier, remplacée par Cache. Elle reste jouable en Compétitif. Pool actuel : Ancient, Anubis, Cache, Dust II, Inferno, Mirage et Nuke."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Anubis"
+                },
+                "pt-PT": {
+                  "label": "Anubis"
+                },
+                "en": {
+                  "label": "Anubis"
+                },
+                "es": {
+                  "label": "Anubis"
+                },
+                "fr": {
+                  "label": "Anubis"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Nuke"
+                },
+                "pt-PT": {
+                  "label": "Nuke"
+                },
+                "en": {
+                  "label": "Nuke"
+                },
+                "es": {
+                  "label": "Nuke"
+                },
+                "fr": {
+                  "label": "Nuke"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Overpass"
+                },
+                "pt-PT": {
+                  "label": "Overpass"
+                },
+                "en": {
+                  "label": "Overpass"
+                },
+                "es": {
+                  "label": "Overpass"
+                },
+                "fr": {
+                  "label": "Overpass"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Ancient"
+                },
+                "pt-PT": {
+                  "label": "Ancient"
+                },
+                "en": {
+                  "label": "Ancient"
+                },
+                "es": {
+                  "label": "Ancient"
+                },
+                "fr": {
+                  "label": "Ancient"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "counter-strike-2-pro-in-game-5": {
+      "pass_percent": 70,
+      "max_attempts": null,
+      "questions": [
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Qual faixa de float corresponde a uma skin Factory New (Nova de Fábrica)?",
+              "explanation": "Factory New vai de 0,00 a 0,07. Depois vêm Minimal Wear (0,07–0,15), Field-Tested, Well-Worn e Battle-Scarred, que vai até 1,00."
+            },
+            "pt-PT": {
+              "prompt": "Qual intervalo de float corresponde a uma skin Factory New (Nova de Fábrica)?",
+              "explanation": "Factory New vai de 0,00 a 0,07. Seguem-se Minimal Wear (0,07–0,15), Field-Tested, Well-Worn e Battle-Scarred, que vai até 1,00."
+            },
+            "en": {
+              "prompt": "Which float range is a Factory New skin?",
+              "explanation": "Factory New is 0.00 to 0.07. Then come Minimal Wear (0.07–0.15), Field-Tested, Well-Worn and Battle-Scarred, up to 1.00."
+            },
+            "es": {
+              "prompt": "¿Qué rango de float corresponde a un skin Factory New (Recién fabricado)?",
+              "explanation": "Factory New va de 0,00 a 0,07. Luego vienen Minimal Wear (0,07–0,15), Field-Tested, Well-Worn y Battle-Scarred, hasta 1,00."
+            },
+            "fr": {
+              "prompt": "Quelle plage de float correspond à un skin Factory New (Neuf) ?",
+              "explanation": "Factory New va de 0,00 à 0,07. Viennent ensuite Minimal Wear (0,07–0,15), Field-Tested, Well-Worn et Battle-Scarred, jusqu'à 1,00."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "0,07 – 0,15"
+                },
+                "pt-PT": {
+                  "label": "0,07 – 0,15"
+                },
+                "en": {
+                  "label": "0.07 – 0.15"
+                },
+                "es": {
+                  "label": "0,07 – 0,15"
+                },
+                "fr": {
+                  "label": "0,07 – 0,15"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "0,00 – 0,07"
+                },
+                "pt-PT": {
+                  "label": "0,00 – 0,07"
+                },
+                "en": {
+                  "label": "0.00 – 0.07"
+                },
+                "es": {
+                  "label": "0,00 – 0,07"
+                },
+                "fr": {
+                  "label": "0,00 – 0,07"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "0,15 – 0,38"
+                },
+                "pt-PT": {
+                  "label": "0,15 – 0,38"
+                },
+                "en": {
+                  "label": "0.15 – 0.38"
+                },
+                "es": {
+                  "label": "0,15 – 0,38"
+                },
+                "fr": {
+                  "label": "0,15 – 0,38"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "0,45 – 1,00"
+                },
+                "pt-PT": {
+                  "label": "0,45 – 1,00"
+                },
+                "en": {
+                  "label": "0.45 – 1.00"
+                },
+                "es": {
+                  "label": "0,45 – 1,00"
+                },
+                "fr": {
+                  "label": "0,45 – 1,00"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "O que uma skin StatTrak™ faz?",
+              "explanation": "StatTrak™ só conta os abates feitos com aquela arma pelo dono. Não muda dano, precisão nem o float."
+            },
+            "pt-PT": {
+              "prompt": "O que faz uma skin StatTrak™?",
+              "explanation": "StatTrak™ só conta os abates feitos com essa arma pelo dono. Não muda dano, precisão nem o float."
+            },
+            "en": {
+              "prompt": "What does a StatTrak™ skin do?",
+              "explanation": "StatTrak™ only counts the kills the owner makes with that weapon. It doesn't change damage, accuracy or float."
+            },
+            "es": {
+              "prompt": "¿Qué hace un skin StatTrak™?",
+              "explanation": "StatTrak™ solo cuenta las bajas que el dueño hace con esa arma. No cambia el daño, la precisión ni el float."
+            },
+            "fr": {
+              "prompt": "Que fait un skin StatTrak™ ?",
+              "explanation": "StatTrak™ compte seulement les éliminations du propriétaire avec cette arme. Il ne change ni les dégâts, ni la précision, ni le float."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Aumenta o dano da arma"
+                },
+                "pt-PT": {
+                  "label": "Aumenta o dano da arma"
+                },
+                "en": {
+                  "label": "Increases weapon damage"
+                },
+                "es": {
+                  "label": "Aumenta el daño del arma"
+                },
+                "fr": {
+                  "label": "Augmente les dégâts de l'arme"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Melhora o float com o tempo"
+                },
+                "pt-PT": {
+                  "label": "Melhora o float com o tempo"
+                },
+                "en": {
+                  "label": "Improves the float over time"
+                },
+                "es": {
+                  "label": "Mejora el float con el tiempo"
+                },
+                "fr": {
+                  "label": "Améliore le float avec le temps"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Conta os abates feitos com a arma"
+                },
+                "pt-PT": {
+                  "label": "Conta os abates feitos com a arma"
+                },
+                "en": {
+                  "label": "Counts the kills made with the weapon"
+                },
+                "es": {
+                  "label": "Cuenta las bajas hechas con el arma"
+                },
+                "fr": {
+                  "label": "Compte les éliminations faites avec l'arme"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Deixa a skin isenta de taxas no Mercado"
+                },
+                "pt-PT": {
+                  "label": "Deixa a skin isenta de taxas no Mercado"
+                },
+                "en": {
+                  "label": "Makes the skin fee-free on the Market"
+                },
+                "es": {
+                  "label": "Hace que el skin no pague comisión en el Mercado"
+                },
+                "fr": {
+                  "label": "Exonère le skin des frais du Marché"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "O float de uma skin muda conforme você joga com ela?",
+              "explanation": "Não. O float é definido quando a skin é criada e é permanente: uma Factory New continua Factory New para sempre."
+            },
+            "pt-PT": {
+              "prompt": "O float de uma skin muda à medida que joga com ela?",
+              "explanation": "Não. O float é definido quando a skin é criada e é permanente: uma Factory New continua Factory New para sempre."
+            },
+            "en": {
+              "prompt": "Does a skin's float change as you play with it?",
+              "explanation": "No. The float is set when the skin is created and is permanent: a Factory New stays Factory New forever."
+            },
+            "es": {
+              "prompt": "¿El float de un skin cambia a medida que juegas con él?",
+              "explanation": "No. El float se define al crearse el skin y es permanente: un Factory New sigue siendo Factory New para siempre."
+            },
+            "fr": {
+              "prompt": "Le float d'un skin change-t-il à force de jouer avec ?",
+              "explanation": "Non. Le float est fixé à la création du skin et il est permanent : un Factory New reste Factory New pour toujours."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Sim, desgasta a cada partida"
+                },
+                "pt-PT": {
+                  "label": "Sim, desgasta a cada partida"
+                },
+                "en": {
+                  "label": "Yes, it wears with every match"
+                },
+                "es": {
+                  "label": "Sí, se desgasta en cada partida"
+                },
+                "fr": {
+                  "label": "Oui, il s'use à chaque match"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Não, é permanente"
+                },
+                "pt-PT": {
+                  "label": "Não, é permanente"
+                },
+                "en": {
+                  "label": "No, it's permanent"
+                },
+                "es": {
+                  "label": "No, es permanente"
+                },
+                "fr": {
+                  "label": "Non, il est permanent"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Sim, melhora com os abates"
+                },
+                "pt-PT": {
+                  "label": "Sim, melhora com os abates"
+                },
+                "en": {
+                  "label": "Yes, it improves with kills"
+                },
+                "es": {
+                  "label": "Sí, mejora con las bajas"
+                },
+                "fr": {
+                  "label": "Oui, il s'améliore avec les kills"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Só se a arma for StatTrak™"
+                },
+                "pt-PT": {
+                  "label": "Só se a arma for StatTrak™"
+                },
+                "en": {
+                  "label": "Only on StatTrak™ weapons"
+                },
+                "es": {
+                  "label": "Solo si el arma es StatTrak™"
+                },
+                "fr": {
+                  "label": "Seulement sur les armes StatTrak™"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Qual é a taxa total cobrada do vendedor numa venda de item de CS2 no Mercado da Comunidade Steam?",
+              "explanation": "São 15%: 5% de taxa da Steam mais 10% de taxa do CS2. Vendendo por $100, você recebe cerca de $85 em saldo da Carteira Steam."
+            },
+            "pt-PT": {
+              "prompt": "Qual é a taxa total cobrada ao vendedor numa venda de item de CS2 no Mercado da Comunidade Steam?",
+              "explanation": "São 15%: 5% de taxa da Steam mais 10% de taxa do CS2. Vendendo por $100, recebe cerca de $85 em saldo da Carteira Steam."
+            },
+            "en": {
+              "prompt": "What is the total fee charged to the seller on a CS2 item sale on the Steam Community Market?",
+              "explanation": "It's 15%: a 5% Steam fee plus a 10% CS2 fee. Sell for $100 and you get about $85 in Steam Wallet funds."
+            },
+            "es": {
+              "prompt": "¿Cuál es la comisión total que paga el vendedor al vender un item de CS2 en el Mercado de la Comunidad de Steam?",
+              "explanation": "Es un 15%: 5% de comisión de Steam más 10% de CS2. Si vendes por $100, recibes unos $85 en saldo de la Cartera de Steam."
+            },
+            "fr": {
+              "prompt": "Quels sont les frais totaux facturés au vendeur sur une vente d'objet CS2 sur le Marché de la communauté Steam ?",
+              "explanation": "C'est 15 % : 5 % de frais Steam plus 10 % de frais CS2. Pour une vente à 100 $, vous recevez environ 85 $ sur le porte-monnaie Steam."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "5%"
+                },
+                "pt-PT": {
+                  "label": "5%"
+                },
+                "en": {
+                  "label": "5%"
+                },
+                "es": {
+                  "label": "5%"
+                },
+                "fr": {
+                  "label": "5%"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "10%"
+                },
+                "pt-PT": {
+                  "label": "10%"
+                },
+                "en": {
+                  "label": "10%"
+                },
+                "es": {
+                  "label": "10%"
+                },
+                "fr": {
+                  "label": "10%"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "15%"
+                },
+                "pt-PT": {
+                  "label": "15%"
+                },
+                "en": {
+                  "label": "15%"
+                },
+                "es": {
+                  "label": "15%"
+                },
+                "fr": {
+                  "label": "15%"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "30%"
+                },
+                "pt-PT": {
+                  "label": "30%"
+                },
+                "en": {
+                  "label": "30%"
+                },
+                "es": {
+                  "label": "30%"
+                },
+                "fr": {
+                  "label": "30%"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "No contrato de troca (Trade Up) tradicional, quantas skins da mesma raridade viram uma skin da raridade seguinte?",
+              "explanation": "São 10 itens da mesma raridade por 1 da raridade seguinte. O contrato de 5 itens existe só para as skins Covert (vermelhas), que viram facas ou luvas."
+            },
+            "pt-PT": {
+              "prompt": "No contrato de troca (Trade Up) tradicional, quantas skins da mesma raridade dão uma skin da raridade seguinte?",
+              "explanation": "São 10 itens da mesma raridade por 1 da raridade seguinte. O contrato de 5 itens existe só para as skins Covert (vermelhas), que dão facas ou luvas."
+            },
+            "en": {
+              "prompt": "In a classic Trade Up Contract, how many skins of the same rarity become one skin of the next rarity?",
+              "explanation": "It's 10 items of one rarity for 1 of the next. The 5-item contract exists only for Covert (red) skins, which become knives or gloves."
+            },
+            "es": {
+              "prompt": "En el contrato de intercambio (Trade Up) clásico, ¿cuántos skins de la misma rareza se convierten en uno de la rareza siguiente?",
+              "explanation": "Son 10 items de una rareza por 1 de la siguiente. El contrato de 5 items existe solo para los skins Covert (rojos), que se convierten en cuchillos o guantes."
+            },
+            "fr": {
+              "prompt": "Dans un contrat d'échange (Trade Up) classique, combien de skins de même rareté donnent un skin de la rareté suivante ?",
+              "explanation": "C'est 10 objets d'une rareté pour 1 de la suivante. Le contrat à 5 objets n'existe que pour les skins Covert (rouges), qui deviennent couteaux ou gants."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "3"
+                },
+                "pt-PT": {
+                  "label": "3"
+                },
+                "en": {
+                  "label": "3"
+                },
+                "es": {
+                  "label": "3"
+                },
+                "fr": {
+                  "label": "3"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "5"
+                },
+                "pt-PT": {
+                  "label": "5"
+                },
+                "en": {
+                  "label": "5"
+                },
+                "es": {
+                  "label": "5"
+                },
+                "fr": {
+                  "label": "5"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "10"
+                },
+                "pt-PT": {
+                  "label": "10"
+                },
+                "en": {
+                  "label": "10"
+                },
+                "es": {
+                  "label": "10"
+                },
+                "fr": {
+                  "label": "10"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "20"
+                },
+                "pt-PT": {
+                  "label": "20"
+                },
+                "en": {
+                  "label": "20"
+                },
+                "es": {
+                  "label": "20"
+                },
+                "fr": {
+                  "label": "20"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Desde a atualização de outubro de 2025, o que se obtém num Trade Up de 5 skins Covert (vermelhas) comuns?",
+              "explanation": "5 Covert comuns viram uma faca ou luvas da coleção de um dos itens usados. Com 5 Covert StatTrak™ o resultado é uma faca StatTrak™ (luvas não saem). Essa mudança derrubou o preço de facas e luvas."
+            },
+            "pt-PT": {
+              "prompt": "Desde a atualização de outubro de 2025, o que se obtém num Trade Up de 5 skins Covert (vermelhas) normais?",
+              "explanation": "5 Covert normais dão uma faca ou luvas da coleção de um dos itens usados. Com 5 Covert StatTrak™ o resultado é uma faca StatTrak™ (não saem luvas). Esta mudança fez cair o preço de facas e luvas."
+            },
+            "en": {
+              "prompt": "Since the October 2025 update, what do 5 regular Covert (red) skins give in a Trade Up?",
+              "explanation": "5 regular Coverts give a knife or gloves from the collection of one of the items used. 5 StatTrak™ Coverts give a StatTrak™ knife (no gloves). The change sent knife and glove prices down."
+            },
+            "es": {
+              "prompt": "Desde la actualización de octubre de 2025, ¿qué se obtiene en un Trade Up de 5 skins Covert (rojos) normales?",
+              "explanation": "5 Covert normales dan un cuchillo o guantes de la colección de uno de los items usados. Con 5 Covert StatTrak™ sale un cuchillo StatTrak™ (no guantes). El cambio hundió el precio de cuchillos y guantes."
+            },
+            "fr": {
+              "prompt": "Depuis la mise à jour d'octobre 2025, qu'obtient-on avec un Trade Up de 5 skins Covert (rouges) normaux ?",
+              "explanation": "5 Covert normaux donnent un couteau ou des gants de la collection de l'un des objets utilisés. 5 Covert StatTrak™ donnent un couteau StatTrak™ (pas de gants). Le changement a fait chuter les prix des couteaux et gants."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Uma chave de caixa"
+                },
+                "pt-PT": {
+                  "label": "Uma chave de caixa"
+                },
+                "en": {
+                  "label": "A case key"
+                },
+                "es": {
+                  "label": "Una llave de caja"
+                },
+                "fr": {
+                  "label": "Une clé de caisse"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Uma Covert com float garantido abaixo de 0,01"
+                },
+                "pt-PT": {
+                  "label": "Uma Covert com float garantido abaixo de 0,01"
+                },
+                "en": {
+                  "label": "A Covert with a guaranteed float below 0.01"
+                },
+                "es": {
+                  "label": "Un Covert con float garantizado por debajo de 0,01"
+                },
+                "fr": {
+                  "label": "Un Covert avec un float garanti sous 0,01"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Uma faca ou luvas da coleção de um dos itens"
+                },
+                "pt-PT": {
+                  "label": "Uma faca ou luvas da coleção de um dos itens"
+                },
+                "en": {
+                  "label": "A knife or gloves from one of the items' collections"
+                },
+                "es": {
+                  "label": "Un cuchillo o guantes de la colección de uno de los items"
+                },
+                "fr": {
+                  "label": "Un couteau ou des gants de la collection d'un des objets"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Um adesivo de Major"
+                },
+                "pt-PT": {
+                  "label": "Um autocolante de Major"
+                },
+                "en": {
+                  "label": "A Major sticker"
+                },
+                "es": {
+                  "label": "Una pegatina de Major"
+                },
+                "fr": {
+                  "label": "Un sticker de Major"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "O dinheiro de uma venda no Mercado da Comunidade Steam pode ser sacado para sua conta bancária?",
+              "explanation": "Não. Vendas e compras no Mercado usam a Carteira Steam, e a Valve informa que esses fundos não podem ser sacados nem transferidos."
+            },
+            "pt-PT": {
+              "prompt": "O dinheiro de uma venda no Mercado da Comunidade Steam pode ser levantado para a sua conta bancária?",
+              "explanation": "Não. Vendas e compras no Mercado usam a Carteira Steam, e a Valve indica que esses fundos não podem ser levantados nem transferidos."
+            },
+            "en": {
+              "prompt": "Can money from a Steam Community Market sale be withdrawn to your bank account?",
+              "explanation": "No. Market sales and purchases use the Steam Wallet, and Valve states those funds can't be withdrawn or transferred."
+            },
+            "es": {
+              "prompt": "¿El dinero de una venta en el Mercado de la Comunidad de Steam se puede retirar a tu cuenta bancaria?",
+              "explanation": "No. Las ventas y compras del Mercado usan la Cartera de Steam, y Valve indica que esos fondos no se pueden retirar ni transferir."
+            },
+            "fr": {
+              "prompt": "L'argent d'une vente sur le Marché de la communauté Steam peut-il être retiré sur votre compte bancaire ?",
+              "explanation": "Non. Les ventes et achats du Marché passent par le porte-monnaie Steam, et Valve indique que ces fonds ne peuvent être ni retirés ni transférés."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Sim, a qualquer momento"
+                },
+                "pt-PT": {
+                  "label": "Sim, a qualquer momento"
+                },
+                "en": {
+                  "label": "Yes, anytime"
+                },
+                "es": {
+                  "label": "Sí, en cualquier momento"
+                },
+                "fr": {
+                  "label": "Oui, à tout moment"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Sim, depois de 7 dias"
+                },
+                "pt-PT": {
+                  "label": "Sim, depois de 7 dias"
+                },
+                "en": {
+                  "label": "Yes, after 7 days"
+                },
+                "es": {
+                  "label": "Sí, después de 7 días"
+                },
+                "fr": {
+                  "label": "Oui, après 7 jours"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Só via PayPal"
+                },
+                "pt-PT": {
+                  "label": "Só via PayPal"
+                },
+                "en": {
+                  "label": "Only through PayPal"
+                },
+                "es": {
+                  "label": "Solo por PayPal"
+                },
+                "fr": {
+                  "label": "Uniquement via PayPal"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "Não, fica como saldo da Carteira Steam"
+                },
+                "pt-PT": {
+                  "label": "Não, fica como saldo da Carteira Steam"
+                },
+                "en": {
+                  "label": "No, it stays as Steam Wallet funds"
+                },
+                "es": {
+                  "label": "No, queda como saldo de la Cartera de Steam"
+                },
+                "fr": {
+                  "label": "Non, il reste sur le porte-monnaie Steam"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "single",
+          "translations": {
+            "pt-BR": {
+              "prompt": "Sobre a Proteção de Trocas (Trade Protection) do CS2, criada em julho de 2025, qual afirmação está correta?",
+              "explanation": "Por 7 dias os itens recebidos ficam protegidos e a troca pode ser revertida. Reverter desfaz as trocas protegidas desse período e bloqueia trocas e Mercado por 30 dias."
+            },
+            "pt-PT": {
+              "prompt": "Sobre a Proteção de Trocas (Trade Protection) do CS2, criada em julho de 2025, qual afirmação está correta?",
+              "explanation": "Durante 7 dias os itens recebidos ficam protegidos e a troca pode ser revertida. Reverter desfaz as trocas protegidas desse período e bloqueia trocas e Mercado durante 30 dias."
+            },
+            "en": {
+              "prompt": "About CS2 Trade Protection, introduced in July 2025, which statement is correct?",
+              "explanation": "For 7 days the received items are protected and the trade can be reversed. Reversing undoes the protected trades from that window and locks trading and the Market for 30 days."
+            },
+            "es": {
+              "prompt": "Sobre la Protección de Intercambios (Trade Protection) de CS2, creada en julio de 2025, ¿qué afirmación es correcta?",
+              "explanation": "Durante 7 días los items recibidos quedan protegidos y el intercambio puede revertirse. Revertir deshace los intercambios protegidos de ese periodo y bloquea intercambios y Mercado 30 días."
+            },
+            "fr": {
+              "prompt": "À propos de la Protection des échanges (Trade Protection) de CS2, introduite en juillet 2025, quelle affirmation est correcte ?",
+              "explanation": "Pendant 7 jours, les objets reçus sont protégés et l'échange peut être annulé. Annuler défait les échanges protégés de cette période et bloque échanges et Marché pendant 30 jours."
+            }
+          },
+          "options": [
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "A troca pode ser revertida por 15 dias, sem penalidade"
+                },
+                "pt-PT": {
+                  "label": "A troca pode ser revertida durante 15 dias, sem penalização"
+                },
+                "en": {
+                  "label": "Trades can be reversed for 15 days, with no penalty"
+                },
+                "es": {
+                  "label": "El intercambio puede revertirse durante 15 días, sin penalización"
+                },
+                "fr": {
+                  "label": "L'échange peut être annulé pendant 15 jours, sans pénalité"
+                }
+              }
+            },
+            {
+              "is_correct": true,
+              "translations": {
+                "pt-BR": {
+                  "label": "A troca pode ser revertida por 7 dias, e reverter bloqueia trocas e Mercado por 30 dias"
+                },
+                "pt-PT": {
+                  "label": "A troca pode ser revertida durante 7 dias, e reverter bloqueia trocas e Mercado durante 30 dias"
+                },
+                "en": {
+                  "label": "Trades can be reversed for 7 days, and reversing locks trading and the Market for 30 days"
+                },
+                "es": {
+                  "label": "El intercambio puede revertirse durante 7 días, y revertir bloquea intercambios y Mercado 30 días"
+                },
+                "fr": {
+                  "label": "L'échange peut être annulé pendant 7 jours, et l'annulation bloque échanges et Marché 30 jours"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Só o suporte da Steam pode reverter, em até 30 dias"
+                },
+                "pt-PT": {
+                  "label": "Só o suporte da Steam pode reverter, até 30 dias"
+                },
+                "en": {
+                  "label": "Only Steam Support can reverse it, within 30 days"
+                },
+                "es": {
+                  "label": "Solo el soporte de Steam puede revertirlo, en hasta 30 días"
+                },
+                "fr": {
+                  "label": "Seul le support Steam peut l'annuler, sous 30 jours"
+                }
+              }
+            },
+            {
+              "is_correct": false,
+              "translations": {
+                "pt-BR": {
+                  "label": "Vale para itens de qualquer jogo da Steam"
+                },
+                "pt-PT": {
+                  "label": "Aplica-se a itens de qualquer jogo da Steam"
+                },
+                "en": {
+                  "label": "It applies to items from any Steam game"
+                },
+                "es": {
+                  "label": "Se aplica a items de cualquier juego de Steam"
+                },
+                "fr": {
+                  "label": "Elle s'applique aux objets de n'importe quel jeu Steam"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

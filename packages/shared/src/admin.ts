@@ -110,3 +110,29 @@ export function slugify(value: string, max = 64): string {
     .slice(0, max)
     .replace(/-+$/g, '');
 }
+
+/* ------------------------------------------------------------------------------ quizzes (admin) */
+
+/** Default titles of the "final quiz" module + lesson created from Admin › Cursos › Quizzes. */
+export const FINAL_QUIZ_TITLES = {
+  module: {
+    'pt-BR': 'Avaliação final',
+    'pt-PT': 'Avaliação final',
+    en: 'Final assessment',
+    es: 'Evaluación final',
+    fr: 'Évaluation finale',
+  },
+  lesson: {
+    'pt-BR': 'Quiz final',
+    'pt-PT': 'Quiz final',
+    en: 'Final quiz',
+    es: 'Quiz final',
+    fr: 'Quiz final',
+  },
+} as const;
+
+/** Creates a draft "final quiz" lesson (in its own module) at the end of a course. */
+export const quizLessonCreateInput = z.object({ course_id: z.string().uuid() });
+
+/** Deleting a quiz can also delete its lesson (and the module, when it becomes empty). */
+export const quizDeleteQuery = z.object({ lesson: z.enum(['0', '1']).optional() });

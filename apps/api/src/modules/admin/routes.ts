@@ -15,6 +15,9 @@ import {
   quizInput,
   reorderInput,
   idListInput,
+  FINAL_QUIZ_TITLES,
+  quizDeleteQuery,
+  quizLessonCreateInput,
   slugify,
   trackInput,
   trackPatch,
@@ -283,6 +286,72 @@ export function adminRoutes(app: FastifyInstance, repo: AdminRepo): void {
   });
 
   /* ------------------------------------------------------------------ quizzes (per lesson) */
+
+  app.get('/v1/admin/quizzes', manage, async () => ({ quizzes: await repo.listQuizzes() }));
+
+  // New "final quiz": a draft module + draft lesson at the end of the course, titled in every
+  // locale. The admin fills the questions and publishes from Admin › Cursos › Quizzes.
+  app.post('/v1/admin/quizzes', manage, async (req, reply) => {
+    const { course_id } = parse(quizLessonCreateInput, req.body);
+    const course = await repo.translationsOf('course_translations', 'course_id', course_id);
+    if (course.length === 0) return reply.code(404).send({ error: 'not_found' });
+    const position = await repo.nextPosition('modules', 'course_id', course_id);
+    const mod = await repo.insert('modules', { course_id, position, status: 'draft' });
+    await repo.upsertTranslations(
+      'module_translations',
+      'module_id',
+      mod.id,
+      Object.entries(FINAL_QUIZ_TITLES.module).map(([locale, title]) => ({
+        locale: locale as TranslationRow['locale'],
+        status: 'published',
+        title,
+      })),
+    );
+    const lesson = await repo.insert('lessons', {
+      module_id: mod.id,
+      position: 1,
+      status: 'draft',
+      required: true,
+    });
+    await repo.upsertTranslations(
+      'lesson_translations',
+      'lesson_id',
+      lesson.id,
+      Object.entries(FINAL_QUIZ_TITLES.lesson).map(([locale, title]) => ({
+        locale: locale as TranslationRow['locale'],
+        status: 'published',
+        title,
+      })),
+    );
+    await repo.audit(actor(req), 'create', 'quiz_lesson', lesson.id, {
+      course_id,
+      module_id: mod.id,
+    });
+    return reply.code(201).send({ lesson_id: lesson.id, module_id: mod.id });
+  });
+
+  // Removes the quiz (attempt history is kept). With ?lesson=1 also removes the lesson, and the
+  // module too when it is left without lessons.
+  app.delete('/v1/admin/quizzes/:id', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const { lesson } = parse(quizDeleteQuery, req.query);
+    const moduleId = await repo.parentOf('lessons', id);
+    if (!moduleId) return reply.code(404).send({ error: 'not_found' });
+    await repo.saveQuiz(id, { pass_percent: 70, max_attempts: null, questions: [] });
+    let removedLesson = false;
+    let removedModule = false;
+    if (lesson === '1') {
+      removedLesson = await repo.remove('lessons', id);
+      if (removedLesson && (await repo.countLessons(moduleId)) === 0) {
+        removedModule = await repo.remove('modules', moduleId);
+      }
+    }
+    await repo.audit(actor(req), 'delete', 'quiz', id, {
+      lesson: removedLesson,
+      module: removedModule,
+    });
+    return { ok: true, removed_lesson: removedLesson, removed_module: removedModule };
+  });
 
   app.get('/v1/admin/lessons/:id/quiz', manage, async (req) => {
     const { id } = parse(idParam, req.params);

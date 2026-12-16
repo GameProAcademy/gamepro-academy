@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { quizInput, type Locale, type QuizInput } from '@gamepro/shared';
 import { Badge, Button, cx } from '../../components/ui';
@@ -50,9 +50,14 @@ function QuizForm({
   const [doc, setDoc] = useState<QuizInput>(initial);
   const [problems, setProblems] = useState<string[]>([]);
 
+  const qc = useQueryClient();
   const save = useMutation({
     mutationFn: (body: QuizInput) =>
       api(`/v1/admin/lessons/${lessonId}/quiz`, { method: 'PUT', body: JSON.stringify(body) }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin-quizzes'] });
+      void qc.invalidateQueries({ queryKey: ['admin-quiz', lessonId] });
+    },
   });
 
   const setQ = (i: number, patch: Partial<Q>) =>

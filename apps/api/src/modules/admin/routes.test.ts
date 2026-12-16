@@ -384,3 +384,123 @@ describe('admin routes — learning tracks', () => {
     expect(r.statusCode).toBe(404);
   });
 });
+
+describe('admin routes — quizzes', () => {
+  const LESSON = '33333333-3333-4333-8333-333333333333';
+  const MODULE = '44444444-4444-4444-8444-444444444444';
+  const staff = (o = {}) => fakeRepo({ hasPermission: async () => true, ...o });
+
+  it('students cannot list, create or delete quizzes', async () => {
+    const app = await make(fakeRepo());
+    for (const [method, url] of [
+      ['GET', '/v1/admin/quizzes'],
+      ['POST', '/v1/admin/quizzes'],
+      ['DELETE', `/v1/admin/quizzes/${LESSON}`],
+    ] as const) {
+      expect((await app.inject({ method, url, headers: auth, payload: {} })).statusCode).toBe(403);
+    }
+  });
+
+  it('creates a draft final-quiz module and lesson titled in every locale', async () => {
+    const repo = staff({
+      translationsOf: vi.fn(async () => [
+        { locale: 'pt-BR' as const, status: 'published', title: 'C' },
+      ]),
+      insert: vi.fn().mockResolvedValueOnce({ id: MODULE }).mockResolvedValueOnce({ id: LESSON }),
+      nextPosition: vi.fn(async () => 5),
+    });
+    const app = await make(repo);
+    const r = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/quizzes',
+      headers: auth,
+      payload: { course_id: COURSE },
+    });
+    expect(r.statusCode).toBe(201);
+    expect(r.json()).toEqual({ lesson_id: LESSON, module_id: MODULE });
+    expect(repo.insert).toHaveBeenNthCalledWith(1, 'modules', {
+      course_id: COURSE,
+      position: 5,
+      status: 'draft',
+    });
+    expect(repo.insert).toHaveBeenNthCalledWith(2, 'lessons', {
+      module_id: MODULE,
+      position: 1,
+      status: 'draft',
+      required: true,
+    });
+    const lessonRows = (repo.upsertTranslations as ReturnType<typeof vi.fn>).mock.calls[1]?.[3];
+    expect(lessonRows).toHaveLength(5);
+    expect(repo.audit).toHaveBeenCalled();
+  });
+
+  it('404 for an unknown course and 400 for a bad id', async () => {
+    const app = await make(staff());
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/v1/admin/quizzes',
+          headers: auth,
+          payload: { course_id: COURSE },
+        })
+      ).statusCode,
+    ).toBe(404);
+    expect(
+      (
+        await app.inject({
+          method: 'POST',
+          url: '/v1/admin/quizzes',
+          headers: auth,
+          payload: { course_id: 'x' },
+        })
+      ).statusCode,
+    ).toBe(400);
+  });
+
+  it('deletes only the quiz by default', async () => {
+    const repo = staff({ parentOf: vi.fn(async () => MODULE) });
+    const app = await make(repo);
+    const r = await app.inject({
+      method: 'DELETE',
+      url: `/v1/admin/quizzes/${LESSON}`,
+      headers: auth,
+    });
+    expect(r.statusCode).toBe(200);
+    expect(repo.saveQuiz).toHaveBeenCalledWith(LESSON, {
+      pass_percent: 70,
+      max_attempts: null,
+      questions: [],
+    });
+    expect(repo.remove).not.toHaveBeenCalled();
+  });
+
+  it('with ?lesson=1 also removes the lesson and the module left empty', async () => {
+    const repo = staff({ parentOf: vi.fn(async () => MODULE), countLessons: vi.fn(async () => 0) });
+    const app = await make(repo);
+    const r = await app.inject({
+      method: 'DELETE',
+      url: `/v1/admin/quizzes/${LESSON}?lesson=1`,
+      headers: auth,
+    });
+    expect(r.json()).toEqual({ ok: true, removed_lesson: true, removed_module: true });
+    expect(repo.remove).toHaveBeenCalledWith('lessons', LESSON);
+    expect(repo.remove).toHaveBeenCalledWith('modules', MODULE);
+  });
+
+  it('keeps the module when other lessons remain; 404 for an unknown lesson', async () => {
+    const repo = staff({ parentOf: vi.fn(async () => MODULE), countLessons: vi.fn(async () => 2) });
+    const app = await make(repo);
+    const r = await app.inject({
+      method: 'DELETE',
+      url: `/v1/admin/quizzes/${LESSON}?lesson=1`,
+      headers: auth,
+    });
+    expect(r.json()).toEqual({ ok: true, removed_lesson: true, removed_module: false });
+    const none = await make(staff());
+    expect(
+      (await none.inject({ method: 'DELETE', url: `/v1/admin/quizzes/${LESSON}`, headers: auth }))
+        .statusCode,
+    ).toBe(404);
+  });
+});

@@ -1,5 +1,5 @@
 import { NavLink, Navigate, Outlet } from 'react-router-dom';
-import { BookOpen, FileText, LayoutDashboard, Route } from 'lucide-react';
+import { BookOpen, FileText, LayoutDashboard, ListChecks, Route } from 'lucide-react';
 import { Spinner } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 
@@ -33,6 +33,9 @@ export function AdminLayout() {
         </NavLink>
         <NavLink to="/admin/tracks" className={(s) => `${item(s)} md:ml-4`}>
           <Route className="h-4 w-4" /> Trilhas
+        </NavLink>
+        <NavLink to="/admin/quizzes" className={(s) => `${item(s)} md:ml-4`}>
+          <ListChecks className="h-4 w-4" /> Quizzes
         </NavLink>
         <NavLink to="/admin/pages" className={item}>
           <FileText className="h-4 w-4" /> Páginas

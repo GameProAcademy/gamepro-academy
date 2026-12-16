@@ -31,6 +31,9 @@ export interface AdminRepo {
   parentOf(table: 'modules' | 'lessons', id: string): Promise<string | null>;
   getQuiz(lessonId: string): Promise<QuizInput | null>;
   saveQuiz(lessonId: string, doc: QuizInput): Promise<void>;
+  /** Every quiz with its course/module/lesson titles and per-locale question coverage. */
+  listQuizzes(): Promise<QuizSummary[]>;
+  countLessons(moduleId: string): Promise<number>;
   listPages(): Promise<unknown[]>;
   createPage(slug: string, createdBy: string): Promise<{ id: string }>;
   getPage(id: string): Promise<unknown | null>;
@@ -61,6 +64,68 @@ export interface TrackRow {
   position: number;
   names: Record<string, string>;
   course_ids: string[];
+}
+
+export interface QuizSummary {
+  lesson_id: string;
+  pass_percent: number;
+  max_attempts: number | null;
+  updated_at: string;
+  questions: number;
+  /** Number of questions that have a prompt in each locale. */
+  coverage: Partial<Record<Locale, number>>;
+  lesson: { status: string; titles: Partial<Record<Locale, string>> };
+  module: { id: string; status: string; titles: Partial<Record<Locale, string>> };
+  course: { id: string; slug: string; status: string; titles: Partial<Record<Locale, string>> };
+}
+
+interface QuizListRow {
+  lesson_id: string;
+  pass_percent: number;
+  max_attempts: number | null;
+  updated_at: string;
+  quiz_questions: { id: string; quiz_question_translations: { locale: Locale }[] }[];
+  lessons: {
+    id: string;
+    status: string;
+    lesson_translations: { locale: Locale; title: string }[];
+    modules: {
+      id: string;
+      status: string;
+      module_translations: { locale: Locale; title: string }[];
+      courses: {
+        id: string;
+        slug: string;
+        status: string;
+        course_translations: { locale: Locale; title: string }[];
+      };
+    };
+  };
+}
+
+const titles = (rows: { locale: Locale; title: string }[]) =>
+  Object.fromEntries(rows.map((r) => [r.locale, r.title])) as Partial<Record<Locale, string>>;
+
+export function quizListRowToSummary(row: QuizListRow): QuizSummary {
+  const coverage: Partial<Record<Locale, number>> = {};
+  for (const q of row.quiz_questions) {
+    for (const t of q.quiz_question_translations)
+      coverage[t.locale] = (coverage[t.locale] ?? 0) + 1;
+  }
+  const l = row.lessons;
+  const m = l.modules;
+  const c = m.courses;
+  return {
+    lesson_id: row.lesson_id,
+    pass_percent: row.pass_percent,
+    max_attempts: row.max_attempts,
+    updated_at: row.updated_at,
+    questions: row.quiz_questions.length,
+    coverage,
+    lesson: { status: l.status, titles: titles(l.lesson_translations) },
+    module: { id: m.id, status: m.status, titles: titles(m.module_translations) },
+    course: { id: c.id, slug: c.slug, status: c.status, titles: titles(c.course_translations) },
+  };
 }
 
 interface QuizRow {
@@ -262,6 +327,28 @@ export function supabaseAdminRepo(db: SupabaseClient): AdminRepo {
     async saveQuiz(lessonId, doc) {
       const { error } = await db.rpc('admin_save_quiz', { p_lesson_id: lessonId, p_doc: doc });
       if (error) throw error;
+    },
+    async listQuizzes() {
+      const { data, error } = await db
+        .from('quizzes')
+        .select(
+          `lesson_id, pass_percent, max_attempts, updated_at,
+           quiz_questions(id, quiz_question_translations(locale)),
+           lessons!inner(id, status, lesson_translations(locale, title),
+             modules!inner(id, status, module_translations(locale, title),
+               courses!inner(id, slug, status, course_translations(locale, title))))`,
+        )
+        .order('updated_at', { ascending: false });
+      if (error) throw error;
+      return ((data ?? []) as unknown as QuizListRow[]).map(quizListRowToSummary);
+    },
+    async countLessons(moduleId) {
+      const { count, error } = await db
+        .from('lessons')
+        .select('id', { count: 'exact', head: true })
+        .eq('module_id', moduleId);
+      if (error) throw error;
+      return count ?? 0;
     },
     async listPages() {
       const { data, error } = await db
