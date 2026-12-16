@@ -246,25 +246,26 @@ select option:checked {
   }
 }
 
-/* Course rails: cards slide/fade in as they enter the rail's view (staggered per batch). */
-.rail-item {
+/* Course rails: cards fade and grow in as they enter the rail's view (staggered per batch). The
+   effect is on the card, not the slot, so snap positions and scroll width never move; "backwards"
+   fill leaves no transform behind, so the card's own hover lift still works. */
+@keyframes rail-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.rail-item > * {
   opacity: 0;
-  transform: translateX(28px) scale(0.97);
-  transition:
-    opacity 480ms var(--ease-vgl),
-    transform 560ms var(--ease-vgl);
-  transition-delay: calc(var(--rail-i, 0) * 70ms);
 }
-.rail-item[data-shown] {
+.rail-item[data-shown] > * {
   opacity: 1;
-  transform: none;
-}
-.rail-item .vgl-rise {
-  animation: none;
+  transform-origin: 50% 60%;
+  animation: rail-in 560ms var(--ease-vgl) backwards;
+  animation-delay: calc(var(--rail-i, 0) * 70ms);
 }
 @media (prefers-reduced-motion: reduce) {
-  .rail-item {
+  .rail-item > * {
     opacity: 1;
-    transform: none;
   }
 }
