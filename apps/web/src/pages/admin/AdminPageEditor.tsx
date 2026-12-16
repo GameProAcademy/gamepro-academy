@@ -160,7 +160,9 @@ function Editor({ page }: { page: PageDetail }) {
             <h1 className="mt-1 font-display text-2xl font-bold uppercase tracking-tight">
               {titles['pt-BR'] || page.slug}
             </h1>
-            <p className="font-mono text-xs text-muted-fg">/p/{page.slug}</p>
+            <p className="font-mono text-xs text-muted-fg">
+              {page.slug === HOME_PAGE_SLUG ? '/ (página inicial)' : `/p/${page.slug}`}
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={page.status === 'published' ? 'lime' : 'neutral'}>
@@ -232,6 +234,11 @@ function Editor({ page }: { page: PageDetail }) {
                   >
                     <span className="mr-2 font-mono text-xs text-lime-brand">{i + 1}</span>
                     {BLOCK_LABEL[b.type]}
+                    {b.type === 'track' ? (
+                      <span className="ml-2 font-mono text-xs text-muted-fg">
+                        {b.track || 'escolha a trilha'}
+                      </span>
+                    ) : null}
                   </button>
                   <Button variant="ghost" aria-label="Subir" onClick={() => move(i, -1)}>
                     <ArrowUp />

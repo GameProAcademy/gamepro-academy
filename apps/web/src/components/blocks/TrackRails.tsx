@@ -5,7 +5,14 @@ import { ArrowRight } from 'lucide-react';
 import type { CourseSummary } from '../../lib/catalog';
 import { categoryName, courseCategoryIds, fetchCategories, type Category } from '../../lib/library';
 import { useLibrary } from '../../lib/useLibrary';
-import { CourseRail, LibraryCourseCard, RailItem, resumeHref } from '../lms/LibraryParts';
+import {
+  CardSkeletons,
+  CourseRail,
+  LibraryCourseCard,
+  RailItem,
+  resumeHref,
+} from '../lms/LibraryParts';
+import { LoadError } from '../lms/LoadError';
 
 export function useTracks() {
   return useQuery({ queryKey: ['categories'], queryFn: fetchCategories });
@@ -60,7 +67,16 @@ export function TrackRails({ slug, heading }: { slug?: string; heading?: string 
   const courses = catalog.data ?? [];
   const all = tracks.data ?? [];
   const selected = slug === undefined ? all : all.filter((t) => t.slug === slug);
-  if (tracks.isLoading || catalog.isLoading) return null;
+  if (tracks.isLoading || catalog.isLoading) return <CardSkeletons count={5} />;
+  if (tracks.isError || catalog.isError)
+    return (
+      <LoadError
+        onRetry={() => {
+          void tracks.refetch();
+          void catalog.refetch();
+        }}
+      />
+    );
   return (
     <div className="space-y-10" data-track-rails>
       {selected.map((t) => (

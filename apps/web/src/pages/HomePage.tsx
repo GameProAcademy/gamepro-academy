@@ -19,7 +19,7 @@ import {
   Meter,
   SectionHeader,
 } from '../components/lms/LibraryParts';
-import { Button } from '../components/ui';
+import { LoadError } from '../components/lms/LoadError';
 import { HOME_PAGE_SLUG } from '@gamepro/shared';
 import { fetchPublishedPage } from '../lib/pages';
 import { PageBlocks } from '../components/blocks/PageBlocks';
@@ -294,6 +294,8 @@ function StudentHome() {
   );
 }
 
+export { LoadError };
+
 export function CompletedList({
   entries,
   byId,
@@ -350,20 +352,5 @@ export function CompletedList({
         })}
       </ul>
     </section>
-  );
-}
-
-export function LoadError({ onRetry }: { onRetry: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <div
-      role="alert"
-      className="flex flex-wrap items-center gap-3 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm"
-    >
-      <span className="flex-1">{t('lms.error_load')}</span>
-      <Button variant="outline" onClick={onRetry}>
-        {t('lms.retry')}
-      </Button>
-    </div>
   );
 }
