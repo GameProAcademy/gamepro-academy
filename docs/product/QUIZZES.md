@@ -23,8 +23,11 @@ Permissão: `courses.manage`. Toda ação vai para o audit log.
 
 ## Quizzes finais da trilha Treinamento Counter-Strike
 
-Conteúdo em `docs/content/cs2_final_quizzes.json` (5 idiomas, 7–8 perguntas por curso, do fácil
+Conteúdo gravado direto no banco e editável em Admin › Cursos › Quizzes (5 idiomas, 7–8 perguntas por curso, do fácil
 ao muito difícil, nota mínima 70%, tentativas ilimitadas). Fatos conferidos em dezembro de 2026
 (economia, bomba/defuse, MR12, patentes e CS Rating, pool Active Duty com Cache no lugar da
 Overpass desde 08/07/2026, Trade Up de facas/luvas de out/2025, Trade Protection de jul/2025,
 taxa de 15% do Mercado Steam). Revise quando a Valve mudar essas regras.
+
+O gabarito **não** fica no repositório (que é público): a fonte é o banco, lido só pelo admin
+e corrigido no servidor.
