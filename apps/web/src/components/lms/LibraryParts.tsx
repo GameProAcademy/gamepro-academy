@@ -234,18 +234,16 @@ export function LibraryCourseCard({
         ) : null}
       </div>
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <h3 className="line-clamp-2 min-h-[2.75em] font-display text-[15px] font-bold leading-snug tracking-tight text-white sm:text-base">
-          {tr?.title}
-        </h3>
+        <h3 className="sr-only">{tr?.title}</h3>
         {nextTitle !== undefined ? (
           <p
-            className="mt-1.5 line-clamp-2 min-h-[3.25em] text-xs leading-relaxed text-muted-fg sm:text-sm"
+            className="line-clamp-2 min-h-[3.25em] text-xs leading-relaxed text-muted-fg sm:text-sm"
             data-next-lesson
           >
             <span className="text-white/50">{t('lms.next_lesson_label')}:</span> {nextTitle}
           </p>
         ) : (
-          <div className="mt-1.5 hidden min-h-[3.25em] text-sm leading-relaxed sm:block">
+          <div className="hidden min-h-[3.25em] text-sm leading-relaxed sm:block">
             <p className="line-clamp-2 text-muted-fg">{tr?.description}</p>
           </div>
         )}
@@ -560,22 +558,22 @@ export function CourseRail({
   };
 
   const arrow =
-    'flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-full border border-line bg-ink/90 text-white shadow-lg transition-[color,border-color,opacity,transform] duration-200 hover:border-lime-brand hover:text-lime-brand active:scale-95 disabled:pointer-events-none disabled:opacity-25 sm:h-11 sm:w-11';
+    'absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-ink/90 text-white shadow-lg backdrop-blur transition hover:border-lime-brand hover:text-lime-brand disabled:pointer-events-none disabled:opacity-0 sm:flex';
 
   return (
     <section aria-label={title} data-rail={railId} className="relative">
       <SectionHeader title={title} action={action} />
-      <div className="flex items-stretch gap-1.5 sm:gap-3">
+      <div className="relative">
         <button
           type="button"
-          className={arrow}
+          className={cx(arrow, '-left-3')}
           onClick={() => go(-1)}
           disabled={!edges.left}
           aria-label={t('lms.rail_prev')}
           aria-controls={`rail-${railId}`}
           data-rail-prev
         >
-          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <div
           id={`rail-${railId}`}
@@ -594,7 +592,7 @@ export function CourseRail({
           }}
           onDragStart={(e) => e.preventDefault()}
           className={cx(
-            'flex min-w-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto pt-1 pb-3 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden',
+            'flex snap-x snap-mandatory gap-3 overflow-x-auto pt-1 pb-3 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden',
             dragging ? 'cursor-grabbing select-none' : 'sm:cursor-grab',
           )}
         >
@@ -602,14 +600,14 @@ export function CourseRail({
         </div>
         <button
           type="button"
-          className={arrow}
+          className={cx(arrow, '-right-3')}
           onClick={() => go(1)}
           disabled={!edges.right}
           aria-label={t('lms.rail_next')}
           aria-controls={`rail-${railId}`}
           data-rail-next
         >
-          <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+          <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
     </section>
