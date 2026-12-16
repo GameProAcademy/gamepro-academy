@@ -245,3 +245,26 @@ select option:checked {
     transform: none;
   }
 }
+
+/* Course rails: cards slide/fade in as they enter the rail's view (staggered per batch). */
+.rail-item {
+  opacity: 0;
+  transform: translateX(28px) scale(0.97);
+  transition:
+    opacity 480ms var(--ease-vgl),
+    transform 560ms var(--ease-vgl);
+  transition-delay: calc(var(--rail-i, 0) * 70ms);
+}
+.rail-item[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+.rail-item .vgl-rise {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-item {
+    opacity: 1;
+    transform: none;
+  }
+}

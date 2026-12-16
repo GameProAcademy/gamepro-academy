@@ -104,7 +104,7 @@ export function Curriculum({
           </button>
         </div>
       ) : null}
-      <ol className={variant === 'page' ? 'space-y-3' : 'space-y-1.5'}>
+      <ol className={'space-y-3'}>
         {course.modules.map((m, mi) => {
           const isOpen = open.has(m.id);
           const done = m.lessons.filter((l) => completed.has(l.id)).length;
@@ -139,7 +139,7 @@ export function Curriculum({
                     'flex w-full items-center gap-3 text-left transition-colors',
                     variant === 'page'
                       ? 'min-h-16 px-4 py-3 hover:bg-white/[0.03] sm:px-5'
-                      : 'min-h-12 rounded-lg px-2 py-2 hover:bg-white/[0.04]',
+                      : 'min-h-14 rounded-lg px-2.5 py-3 hover:bg-white/[0.04]',
                   )}
                 >
                   <span
@@ -167,7 +167,8 @@ export function Curriculum({
                     </span>
                     <span
                       className={cx(
-                        'mt-0.5 block font-semibold leading-snug',
+                        'block font-semibold leading-snug',
+                        variant === 'page' ? 'mt-0.5' : 'mt-1.5',
                         variant === 'page' ? 'text-base' : 'text-sm',
                       )}
                     >
@@ -194,7 +195,9 @@ export function Curriculum({
                 <div inert={!isOpen}>
                   <ul
                     className={cx(
-                      variant === 'page' ? 'border-t border-line/60 py-1' : 'pb-1 pl-2',
+                      variant === 'page'
+                        ? 'border-t border-line/60 py-1'
+                        : 'space-y-1 pt-1 pb-2 pl-2',
                     )}
                   >
                     {m.lessons.map((l, li) => {
@@ -226,7 +229,7 @@ export function Curriculum({
                           <span className="min-w-0 flex-1">
                             <span className="line-clamp-2 leading-snug">{lt?.title ?? '—'}</span>
                             {isCurrent || isNext ? (
-                              <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-lime-brand">
+                              <span className="mt-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-lime-brand">
                                 {isCurrent ? t('lms.lesson_current') : t('lms.next_lesson_label')}
                               </span>
                             ) : null}
@@ -269,7 +272,7 @@ export function Curriculum({
                         'relative flex items-center gap-2.5 text-sm transition-colors',
                         variant === 'page'
                           ? 'min-h-12 px-4 py-2 sm:px-5'
-                          : 'min-h-11 rounded-md px-2 py-1.5',
+                          : 'min-h-12 rounded-md px-2.5 py-2.5',
                         isCurrent
                           ? 'bg-lime-brand/10 text-white before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded before:bg-lime-brand'
                           : isNext

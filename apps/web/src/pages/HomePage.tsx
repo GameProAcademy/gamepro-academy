@@ -13,10 +13,12 @@ import type { LibraryEntry } from '../lib/library';
 import { useLessonTitles, useLibrary } from '../lib/useLibrary';
 import {
   CardSkeletons,
-  ContinueCard,
   CourseCover,
   CourseRail,
+  LibraryCourseCard,
   Meter,
+  RailItem,
+  resumeHref,
   SectionHeader,
 } from '../components/lms/LibraryParts';
 import { LoadError } from '../components/lms/LoadError';
@@ -258,14 +260,18 @@ function StudentHome() {
             {inProgress.map((e, i) => {
               const c = byId.get(e.course_id);
               return c ? (
-                <div key={e.course_id} className="w-[300px] shrink-0 snap-start sm:w-[380px]">
-                  <ContinueCard
+                <RailItem key={e.course_id}>
+                  <LibraryCourseCard
                     course={c}
                     entry={e}
+                    state="in_progress"
                     index={i}
-                    nextTitle={e.next_lesson_id ? titles.data?.get(e.next_lesson_id) : undefined}
+                    href={resumeHref(c, e)}
+                    nextTitle={
+                      (e.next_lesson_id ? titles.data?.get(e.next_lesson_id) : undefined) ?? ''
+                    }
                   />
-                </div>
+                </RailItem>
               ) : null;
             })}
           </CourseRail>

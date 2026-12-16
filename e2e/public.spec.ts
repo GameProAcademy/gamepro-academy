@@ -167,6 +167,30 @@ test('home: learning-track rails scroll with arrows and cards open the lesson', 
   await expect(rail).toBeVisible();
   const card = rail.locator('[data-course-card]').first();
   await expect(card).toHaveAttribute('href', /^\/learn\//);
+  // Layout: 4 whole cards on desktop, 3 on tablet, 2 on phones; equal heights; arrows beside
+  // the cards (in their own gutters), never on top of them.
+  const layout = await rail.evaluate((r) => {
+    const rect = (sel: string) => r.querySelector(sel)?.getBoundingClientRect() ?? new DOMRect();
+    const box = rect('[id^="rail-"]');
+    const items = Array.from(r.querySelectorAll<HTMLElement>('.rail-item')).map((i) =>
+      i.getBoundingClientRect(),
+    );
+    const prev = rect('[data-rail-prev]');
+    const next = rect('[data-rail-next]');
+    const whole = items.filter((i) => i.left >= box.left - 1 && i.right <= box.right + 1).length;
+    const heights = new Set(items.map((i) => Math.round(i.height)));
+    return {
+      width: window.innerWidth,
+      count: items.length,
+      whole,
+      heights: heights.size,
+      arrowsOutside: prev.right <= box.left + 1 && next.left >= box.right - 1,
+    };
+  });
+  const perView = layout.width >= 1024 ? 4 : layout.width >= 640 ? 3 : 2;
+  expect(layout.whole).toBe(Math.min(perView, layout.count));
+  expect(layout.heights).toBe(1);
+  expect(layout.arrowsOutside).toBe(true);
   if (!isMobile) {
     // Find a rail that overflows; its "previous" arrow starts disabled (first card).
     const rails = page.locator('[data-home-blocks] [data-rail]');

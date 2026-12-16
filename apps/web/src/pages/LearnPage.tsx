@@ -236,6 +236,7 @@ export function LearnPage() {
     ? pick(currentModule.module_translations, i18n.language)?.title
     : undefined;
   const nextTitle = next ? pick(next.lesson_translations, i18n.language)?.title : undefined;
+  const prevTitle = prev ? pick(prev.lesson_translations, i18n.language)?.title : undefined;
   const isLast = !next;
 
   const lessonIdNow = lesson.id;
@@ -256,7 +257,7 @@ export function LearnPage() {
 
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="border-b border-line/70 p-4">
+      <div className="border-b border-line/70 px-4 py-5">
         <Link
           to={`/courses/${slug}`}
           className="line-clamp-2 font-display text-sm font-bold uppercase tracking-tight text-white hover:text-lime-brand"
@@ -276,7 +277,7 @@ export function LearnPage() {
       <nav
         aria-label={t('course_content')}
         data-scroll-box
-        className="flex-1 overflow-y-auto overscroll-contain p-2"
+        className="flex-1 overflow-y-auto overscroll-contain px-2 py-3"
       >
         <Curriculum
           course={course}
@@ -294,7 +295,7 @@ export function LearnPage() {
   return (
     <div className="-mx-4 -my-8 lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
       <aside
-        className="hidden border-r border-line/70 bg-graphite/40 lg:sticky lg:top-[var(--header-h,65px)] lg:block lg:h-[calc(100dvh-var(--header-h,65px))]"
+        className="relative hidden border-r border-line/70 bg-graphite/40 before:pointer-events-none before:absolute before:inset-y-0 before:right-full before:w-[50vw] before:bg-graphite/40 lg:sticky lg:top-[var(--header-h,65px)] lg:block lg:h-[calc(100dvh-var(--header-h,65px))]"
         data-player-sidebar
       >
         {sidebar}
@@ -424,10 +425,19 @@ export function LearnPage() {
             <Button
               variant="outline"
               disabled={!prev}
-              className="min-h-11"
+              className="min-h-11 justify-start"
               onClick={() => prev && navigate(`/learn/${slug}/${prev.id}`)}
+              data-prev-lesson
             >
-              <ChevronLeft className="h-4 w-4" /> {t('prev_lesson')}
+              <ChevronLeft className="h-4 w-4 shrink-0" />
+              <span className="flex min-w-0 flex-col items-start text-left">
+                <span>{t('prev_lesson')}</span>
+                {prevTitle ? (
+                  <span className="max-w-[16rem] truncate text-[11px] font-normal text-muted-fg">
+                    {prevTitle}
+                  </span>
+                ) : null}
+              </span>
             </Button>
             <div className="flex justify-center">
               {hasQuiz && !done ? (

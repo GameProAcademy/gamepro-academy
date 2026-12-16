@@ -183,6 +183,7 @@ export function LibraryCourseCard({
   state,
   index = 0,
   href,
+  nextTitle,
 }: {
   course: CourseSummary;
   entry?: LibraryEntry;
@@ -190,6 +191,8 @@ export function LibraryCourseCard({
   index?: number;
   /** Destination; defaults to the course page. Home rails open the lesson to resume instead. */
   href?: string;
+  /** Next lesson to watch (continue rail): replaces the description line. */
+  nextTitle?: string;
 }) {
   const { t, i18n } = useTranslation();
   const tr = pick(course.course_translations, i18n.language);
@@ -231,16 +234,21 @@ export function LibraryCourseCard({
         ) : null}
       </div>
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <h3 className="line-clamp-2 font-display text-[15px] font-bold leading-snug tracking-tight text-white sm:text-base">
+        <h3 className="line-clamp-2 min-h-[2.75em] font-display text-[15px] font-bold leading-snug tracking-tight text-white sm:text-base">
           {tr?.title}
         </h3>
-        {tr?.description ? (
-          <div className="hidden sm:block">
-            <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-fg">
-              {tr.description}
-            </p>
+        {nextTitle !== undefined ? (
+          <p
+            className="mt-1.5 line-clamp-2 min-h-[3.25em] text-xs leading-relaxed text-muted-fg sm:text-sm"
+            data-next-lesson
+          >
+            <span className="text-white/50">{t('lms.next_lesson_label')}:</span> {nextTitle}
+          </p>
+        ) : (
+          <div className="mt-1.5 hidden min-h-[3.25em] text-sm leading-relaxed sm:block">
+            <p className="line-clamp-2 text-muted-fg">{tr?.description}</p>
           </div>
-        ) : null}
+        )}
         {!native ? (
           <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-warning">
             {t('available_in')}:
@@ -258,13 +266,13 @@ export function LibraryCourseCard({
               {entry.percent}%
             </span>
           ) : course.level ? (
-            <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-white/60">
+            <span className="hidden truncate font-mono text-[11px] uppercase tracking-[0.1em] text-white/60 sm:inline">
               {t(`level_${course.level}`)}
             </span>
           ) : (
             <span />
           )}
-          <span className="inline-flex items-center gap-1 text-sm font-semibold text-lime-brand group-hover:underline">
+          <span className="ml-auto inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-lime-brand group-hover:underline">
             {state === 'completed' && entry?.certificate_code ? (
               <Award className="h-4 w-4" aria-hidden="true" />
             ) : null}
@@ -382,10 +390,13 @@ export function resumeHref(course: Pick<CourseSummary, 'slug'>, entry?: LibraryE
     : `/learn/${course.slug}`;
 }
 
+const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
+
 /**
- * Horizontal course rail with previous/next arrows (Netflix-style). The left arrow is disabled at
- * the first card and the right one at the last; arrows scroll by about one viewport of cards.
- * Touch and trackpad scrolling work natively (scroll-snap).
+ * Horizontal course rail. Four cards fit on desktop, three on tablets and two on phones (widths are
+ * set by RailItem). Arrows sit in their own gutters beside the cards, the left one is disabled at
+ * the first card. Moves are animated (eased, by one page of cards); touch scrolls natively with
+ * snapping and a mouse can drag the rail with the left button. Cards fade/slide in as they enter.
  */
 export function CourseRail({
   title,
@@ -400,7 +411,13 @@ export function CourseRail({
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
+  const anim = useRef<number | null>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean; v: number; t: number } | null>(
+    null,
+  );
+  const suppressClick = useRef(false);
   const [edges, setEdges] = useState({ left: false, right: false });
+  const [dragging, setDragging] = useState(false);
 
   const measure = useCallback(() => {
     const el = ref.current;
@@ -411,63 +428,202 @@ export function CourseRail({
     });
   }, []);
 
+  // Reveal items as they come into the rail's view (and into the page).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const items = Array.from(el.children) as HTMLElement[];
+    if (typeof IntersectionObserver === 'undefined') {
+      items.forEach((i) => (i.dataset.shown = ''));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (list) => {
+        let n = 0;
+        for (const e of list) {
+          if (!e.isIntersecting) continue;
+          const item = e.target as HTMLElement;
+          item.style.setProperty('--rail-i', String(n++));
+          item.dataset.shown = '';
+          io.unobserve(item);
+        }
+      },
+      { threshold: 0.15 },
+    );
+    items.forEach((i) => {
+      if (!('shown' in i.dataset)) io.observe(i);
+    });
+    return () => io.disconnect();
+  }, [children]);
+
   useEffect(() => {
     measure();
     const el = ref.current;
     if (!el) return;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      if (anim.current) cancelAnimationFrame(anim.current);
+    };
   }, [measure, children]);
+
+  /** Distance between the starts of two consecutive cards. */
+  const stride = () => {
+    const el = ref.current;
+    const [a, b] = el ? (Array.from(el.children) as HTMLElement[]) : [];
+    if (!a) return 0;
+    return b ? b.offsetLeft - a.offsetLeft : a.offsetWidth;
+  };
+
+  const animateTo = (target: number, ms = 520) => {
+    const el = ref.current;
+    if (!el) return;
+    if (anim.current) cancelAnimationFrame(anim.current);
+    const max = el.scrollWidth - el.clientWidth;
+    const to = Math.max(0, Math.min(max, target));
+    const from = el.scrollLeft;
+    if (Math.abs(to - from) < 1) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      el.scrollLeft = to;
+      return;
+    }
+    el.style.scrollSnapType = 'none';
+    const t0 = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - t0) / ms);
+      el.scrollLeft = from + (to - from) * easeInOut(p);
+      if (p < 1) anim.current = requestAnimationFrame(step);
+      else {
+        anim.current = null;
+        el.style.scrollSnapType = '';
+        measure();
+      }
+    };
+    anim.current = requestAnimationFrame(step);
+  };
+
+  const snapIndex = (x: number) => {
+    const s = stride();
+    return s ? Math.round(x / s) * s : x;
+  };
 
   const go = (dir: 1 | -1) => {
     const el = ref.current;
-    if (el) el.scrollBy({ left: dir * Math.max(200, el.clientWidth * 0.85), behavior: 'smooth' });
+    const s = stride();
+    if (!el || !s) return;
+    const perPage = Math.max(
+      1,
+      Math.round((el.clientWidth + (s - (el.children[0] as HTMLElement).offsetWidth)) / s),
+    );
+    animateTo(snapIndex(el.scrollLeft) + dir * perPage * s);
+  };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    if (anim.current) cancelAnimationFrame(anim.current);
+    drag.current = {
+      x: e.clientX,
+      left: e.currentTarget.scrollLeft,
+      moved: false,
+      v: 0,
+      t: e.timeStamp,
+    };
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    const el = ref.current;
+    if (!d || !el) return;
+    const dx = e.clientX - d.x;
+    if (!d.moved && Math.abs(dx) < 6) return;
+    if (!d.moved) {
+      d.moved = true;
+      el.setPointerCapture(e.pointerId);
+      el.style.scrollSnapType = 'none';
+      setDragging(true);
+    }
+    const prev = el.scrollLeft;
+    el.scrollLeft = d.left - dx;
+    const dt = Math.max(1, e.timeStamp - d.t);
+    d.v = (el.scrollLeft - prev) / dt;
+    d.t = e.timeStamp;
+  };
+  const endDrag = () => {
+    const d = drag.current;
+    const el = ref.current;
+    drag.current = null;
+    if (!d?.moved || !el) return;
+    suppressClick.current = true;
+    setDragging(false);
+    // Glide a little in the drag direction, then settle on a card edge.
+    animateTo(snapIndex(el.scrollLeft + d.v * 180), 420);
   };
 
   const arrow =
-    'absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-ink/90 text-white shadow-lg backdrop-blur transition hover:border-lime-brand hover:text-lime-brand disabled:pointer-events-none disabled:opacity-0 sm:flex';
+    'flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-full border border-line bg-ink/90 text-white shadow-lg transition-[color,border-color,opacity,transform] duration-200 hover:border-lime-brand hover:text-lime-brand active:scale-95 disabled:pointer-events-none disabled:opacity-25 sm:h-11 sm:w-11';
 
   return (
     <section aria-label={title} data-rail={railId} className="relative">
       <SectionHeader title={title} action={action} />
-      <div className="relative">
+      <div className="flex items-stretch gap-1.5 sm:gap-3">
         <button
           type="button"
-          className={cx(arrow, '-left-3')}
+          className={arrow}
           onClick={() => go(-1)}
           disabled={!edges.left}
           aria-label={t('lms.rail_prev')}
           aria-controls={`rail-${railId}`}
           data-rail-prev
         >
-          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
         </button>
         <div
           id={`rail-${railId}`}
           ref={ref}
           onScroll={measure}
-          className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onClickCapture={(e) => {
+            if (suppressClick.current) {
+              suppressClick.current = false;
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          }}
+          onDragStart={(e) => e.preventDefault()}
+          className={cx(
+            'flex min-w-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto pt-1 pb-3 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden',
+            dragging ? 'cursor-grabbing select-none' : 'sm:cursor-grab',
+          )}
         >
           {children}
         </div>
         <button
           type="button"
-          className={cx(arrow, '-right-3')}
+          className={arrow}
           onClick={() => go(1)}
           disabled={!edges.right}
           aria-label={t('lms.rail_next')}
           aria-controls={`rail-${railId}`}
           data-rail-next
         >
-          <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
         </button>
       </div>
     </section>
   );
 }
 
-/** Fixed-width slot for a card inside a rail. */
+/**
+ * Slot for a card inside a rail: 2 per view on phones, 3 on tablets, 4 from desktop up (the
+ * subtracted amounts are the gaps). Stretches its card so every card in a rail has the same height.
+ */
 export function RailItem({ children }: { children: ReactNode }) {
-  return <div className="w-[158px] shrink-0 snap-start sm:w-[190px] lg:w-[214px]">{children}</div>;
+  return (
+    <div className="rail-item flex w-[calc((100%-0.75rem)/2)] shrink-0 snap-start sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)] [&>*]:w-full">
+      {children}
+    </div>
+  );
 }
