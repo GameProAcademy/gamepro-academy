@@ -82,3 +82,32 @@ Continuam inalterados:
 - **Velocidade e legendas**: são controles nativos de cada provedor.
 - **Dados vazios na produção**: duração das aulas (0 de 495), objetivos (0), instrutor (0), anexos (0), quizzes (0). As telas só mostram esses campos quando existem.
 - **Vídeos Bunny**: inexistentes na origem (ver `docs/migration/IMPORT_REPORT.md`); oito cursos em pt-BR dependem deles.
+
+## 7. Testes e publicação
+
+- Gates locais (`pnpm verify`): format, lint, typecheck, testes e auditoria de dependências passaram.
+  - API: 47 testes, 7 deles novos (downloads).
+  - Web: 30 testes, 6 deles novos.
+  - Shared: 26 · e-mail: 13.
+- SQL `student_library.sql`: 9/9 no banco real, em transação abortada.
+- CI:
+  - #50 (`7ca10e0`): 46 de 48 E2E passaram. As 2 falhas vieram do teste de downloads, que esperava a API nova antes de ela ir ao ar.
+  - #51 (`68f22f7`, com guarda temporária aprovada pelo dono): todos os jobs verdes, publicado.
+  - #52 (`673f939`, guarda removida): 48/48 E2E, incluindo downloads ✓, deploy ✓ e smoke ✓.
+- Railway: deploy `b7b02fb2` (commit `68f22f7`) SUCCESS; a rota de downloads responde 401 sem token.
+
+## 8. Capturas (produção, conta admin, 16/12)
+
+Ficam em `docs/qa/screenshots-3.0/`:
+
+- 01 biblioteca 1440
+- 02 explorar 1440
+- 03 explorar 390
+- 04 curso 1440
+- 05 aba certificado (bloqueado)
+- 06 player 1440
+- 07 player 390
+- 08 drawer 390
+- 09 editor de aula com downloads
+
+Quiz, certificado emitido e downloads com arquivo não foram capturados: a produção não tem nenhum desses conteúdos.

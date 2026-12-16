@@ -152,7 +152,7 @@ function NameForm({ userId, initial }: { userId: string; initial: string }) {
   return (
     <Card>
       <h2 className="mb-5 font-display text-lg font-bold uppercase tracking-tight">
-        {t('profile_title')}
+        {t('lms.personal_info')}
       </h2>
       <form onSubmit={(e) => void submit(e)} className="space-y-4">
         <Field
