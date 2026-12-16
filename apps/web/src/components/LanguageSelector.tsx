@@ -107,9 +107,9 @@ export function LanguageSelector() {
             openMenu();
           }
         }}
-        className="flex h-9 w-auto cursor-pointer items-center gap-2 whitespace-nowrap rounded-md border border-line/80 bg-graphite/60 px-3 text-xs font-medium shadow-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-lime-brand"
+        className="flex h-9 w-auto cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-line/80 bg-graphite/60 px-2.5 sm:gap-2 sm:px-3 text-xs font-medium shadow-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-lime-brand"
       >
-        <Globe className="size-3.5 text-muted-fg" aria-hidden="true" />
+        <Globe className="hidden size-3.5 text-muted-fg sm:block" aria-hidden="true" />
         <span className="flex items-center gap-1.5">
           <Flag locale={current} />
           <span className="sr-only">{LOCALE_LABEL[current]}</span>

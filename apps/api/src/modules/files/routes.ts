@@ -264,29 +264,49 @@ export function fileRoutes(
     return { ok: true };
   });
 
-  /** Course covers are not secret: redirect to a short-lived signed URL (bucket stays private). */
-  app.get('/v1/public/covers/*', async (req, reply) => {
-    const key = `cover/${(req.params as { '*': string })['*']}`;
-    if (!KEY_PATTERN.test(key)) return reply.code(404).send({ error: 'not_found' });
-    const s = ready();
-    if (s.get) {
-      // Served from the API origin (no expiring third-party URL; cacheable forever: keys are UUIDs
-      // and never rewritten). Only real images are ever sent, whatever the stored metadata says.
-      const bytes = await s.get(key);
-      if (!bytes) return reply.code(404).send({ error: 'not_found' });
-      const type = sniffMime(bytes);
-      if (!type || !(UPLOAD_KINDS.cover.types as readonly string[]).includes(type))
-        return reply.code(404).send({ error: 'not_found' });
-      return reply
-        .header('content-type', type)
-        .header('cache-control', 'public, max-age=31536000, immutable')
-        .header('x-content-type-options', 'nosniff')
-        .header('cross-origin-resource-policy', 'cross-origin')
-        .send(Buffer.from(bytes));
-    }
-    const url = await s.presignGet(key);
-    return reply.header('cache-control', 'public, max-age=60').redirect(url, 302);
-  });
+  /**
+   * Course covers are not secret. A page with course rails loads ~25 covers at once, so this route
+   * has its own, larger rate-limit bucket, and recently served covers are kept in a small in-memory
+   * cache (keys are immutable UUIDs, so a cached cover can never be stale).
+   */
+  const coverCache = new Map<string, { bytes: Uint8Array; type: string }>();
+  const COVER_CACHE_MAX = 64;
+  app.get(
+    '/v1/public/covers/*',
+    { config: { rateLimit: { max: 3000, timeWindow: '1 minute' } } },
+    async (req, reply) => {
+      const key = `cover/${(req.params as { '*': string })['*']}`;
+      if (!KEY_PATTERN.test(key)) return reply.code(404).send({ error: 'not_found' });
+      const s = ready();
+      if (s.get) {
+        // Served from the API origin (no expiring third-party URL; cacheable forever: keys are UUIDs
+        // and never rewritten). Only real images are ever sent, whatever the stored metadata says.
+        let hit = coverCache.get(key);
+        if (!hit) {
+          const bytes = await s.get(key);
+          if (!bytes) return reply.code(404).send({ error: 'not_found' });
+          const sniffed = sniffMime(bytes);
+          if (!sniffed || !(UPLOAD_KINDS.cover.types as readonly string[]).includes(sniffed))
+            return reply.code(404).send({ error: 'not_found' });
+          hit = { bytes, type: sniffed };
+          if (coverCache.size >= COVER_CACHE_MAX) {
+            const oldest = coverCache.keys().next().value;
+            if (oldest) coverCache.delete(oldest);
+          }
+          coverCache.set(key, hit);
+        }
+        const { bytes, type } = hit;
+        return reply
+          .header('content-type', type)
+          .header('cache-control', 'public, max-age=31536000, immutable')
+          .header('x-content-type-options', 'nosniff')
+          .header('cross-origin-resource-policy', 'cross-origin')
+          .send(Buffer.from(bytes));
+      }
+      const url = await s.presignGet(key);
+      return reply.header('cache-control', 'public, max-age=60').redirect(url, 302);
+    },
+  );
 
   /** Private PDF delivery: authorization in the DB, short-lived signed URL, bucket never public. */
   app.get('/v1/lessons/:id/pdf', { preHandler: app.requireUser }, async (req, reply) => {

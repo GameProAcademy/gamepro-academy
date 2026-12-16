@@ -17,6 +17,51 @@ import type { CourseState, LibraryEntry } from '../../lib/library';
 import { Flag } from '../LanguageSelector';
 import { cx } from '../ui';
 
+/**
+ * Loads the image only when it comes within ~1 card of the viewport (also horizontally inside a
+ * rail). Native lazy loading prefetches up to a few thousand pixels away, which on a home page with
+ * several rails means dozens of covers nobody looks at.
+ */
+function NearViewportImg({
+  src,
+  sizes,
+  className,
+}: {
+  src: string;
+  sizes?: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (near || !ref.current) return;
+    const io = new IntersectionObserver(
+      (items) => {
+        if (items.some((i) => i.isIntersecting)) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '240px' },
+    );
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [near]);
+  return near ? (
+    <img
+      src={src}
+      alt=""
+      decoding="async"
+      width={1000}
+      height={1300}
+      sizes={sizes}
+      className={cx('h-full w-full object-cover', className)}
+    />
+  ) : (
+    <div ref={ref} className="h-full w-full bg-graphite" aria-hidden="true" />
+  );
+}
+
 /** Course cover (portrait poster from the catalogue) or, when missing, the course's map art. */
 export function CourseCover({
   course,
@@ -31,17 +76,18 @@ export function CourseCover({
 }) {
   const src = coverUrl(course.cover_path);
   if (src) {
-    return (
+    return eager ? (
       <img
         src={src}
         alt=""
-        loading={eager ? 'eager' : 'lazy'}
         decoding="async"
         width={1000}
         height={1300}
         sizes={sizes}
         className={cx('h-full w-full object-cover', className)}
       />
+    ) : (
+      <NearViewportImg src={src} sizes={sizes} className={className} />
     );
   }
   const map = mapForKey(course.slug);

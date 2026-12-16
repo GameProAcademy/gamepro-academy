@@ -220,6 +220,13 @@ describe('controlled deletion and covers', () => {
       url: '/v1/public/covers/2026/12/1f8fad5b-d9cb-469f-a165-70867728950e.jpg',
     });
     expect(html.statusCode).toBe(404);
+    // Second read of the same cover comes from the in-memory cache.
+    await app.inject({ url: '/v1/public/covers/2026/12/0f8fad5b-d9cb-469f-a165-70867728950e.jpg' });
+    expect(
+      (s.get as ReturnType<typeof vi.fn>).mock.calls.filter((c) =>
+        String(c[0]).includes('0f8fad5b'),
+      ),
+    ).toHaveLength(1);
   });
   it('cover redirect only for cover/ keys', async () => {
     const app = await make();
