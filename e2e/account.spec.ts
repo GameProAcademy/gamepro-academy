@@ -64,4 +64,75 @@ test.describe('student account', () => {
       403,
     );
   });
+
+  test('library, course page and lesson player (progress persists)', async ({ page, isMobile }) => {
+    await page.goto('/login');
+    await page.locator('#email').fill(email ?? '');
+    await page.locator('#password').fill(password ?? '');
+    await page.locator('form button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator('[data-library-hero] h1')).toBeVisible();
+
+    // Open a course from Explore and start/continue it.
+    await page.goto('/courses');
+    await page.locator('[data-course-card]').first().click();
+    const cta = page.locator('[data-course-hero] [data-course-cta]');
+    await expect(cta).toBeVisible();
+    await cta.click();
+    await expect(page).toHaveURL(/\/learn\/[^/]+\/[0-9a-f-]{36}$/);
+    const lessonUrl = page.url();
+
+    // Curriculum: sidebar on desktop, drawer on mobile; current lesson is marked.
+    if (isMobile) {
+      await page.locator('[data-open-curriculum]').click();
+      await expect(page.getByRole('dialog')).toBeVisible();
+      await expect(page.locator('[role="dialog"] [aria-current="page"]')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    } else {
+      await expect(page.locator('[data-player-sidebar] [aria-current="page"]')).toBeVisible();
+    }
+
+    // Completing a lesson persists across a reload (server-side progress).
+    const mark = page.locator('[data-mark-complete]');
+    if ((await mark.count()) > 0 && (await mark.isEnabled())) {
+      await mark.click();
+      await expect(page.getByRole('status').filter({ hasText: /!/ })).toBeVisible();
+      await page.goto(lessonUrl);
+      await expect(page.locator('[data-mark-complete]')).toBeDisabled();
+    }
+
+    // The course now appears in "My courses" with a real state.
+    await page.goto('/my-courses');
+    await expect(page.locator('[data-course-card] [data-course-state]').first()).toBeVisible();
+  });
+
+  test('downloads API refuses lessons the student cannot access', async ({ page, request }) => {
+    await page.goto('/login');
+    await page.locator('#email').fill(email ?? '');
+    await page.locator('#password').fill(password ?? '');
+    await page.locator('form button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/$/);
+    const token = await page.evaluate(() => {
+      const k = Object.keys(localStorage).find((x) => x.endsWith('-auth-token'));
+      return k
+        ? (JSON.parse(localStorage.getItem(k) ?? '{}') as { access_token?: string }).access_token
+        : '';
+    });
+    const api = process.env.E2E_API_URL ?? 'https://academy-api-production-cf432d8f.up.railway.app';
+    const h = { authorization: `Bearer ${token}` };
+    const fake = '00000000-0000-4000-8000-000000000000';
+    expect(
+      (
+        await request.get(`${api}/v1/lessons/${fake}/attachments?locale=pt-BR`, { headers: h })
+      ).status(),
+    ).toBe(404);
+    expect((await request.get(`${api}/v1/attachments/${fake}/url`, { headers: h })).status()).toBe(
+      404,
+    );
+    expect((await request.get(`${api}/v1/attachments/${fake}/url`)).status()).toBe(401);
+    expect(
+      (await request.get(`${api}/v1/admin/lessons/${fake}/attachments`, { headers: h })).status(),
+    ).toBe(403);
+  });
 });

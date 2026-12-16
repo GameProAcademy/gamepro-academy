@@ -22,13 +22,20 @@ function storage(
 }
 
 async function make(
-  opts: { staff?: boolean; pdfKey?: string | null; s?: ObjectStorage | null } = {},
+  opts: {
+    staff?: boolean;
+    pdfKey?: string | null;
+    s?: ObjectStorage | null;
+    extra?: Partial<FilesRepo>;
+  } = {},
 ) {
   const files: FilesRepo = {
+    ...opts.extra,
     canManage: async () => opts.staff ?? false,
     isReferenced: async (k) => k.includes('aaaaaaaa'),
     lessonPdfFor: async () => (opts.pdfKey === undefined ? null : opts.pdfKey),
   };
+  Object.assign(files, opts.extra);
   return buildApp({
     env: loadEnv({ NODE_ENV: 'test' }),
     verifyToken: async (t) => {
@@ -296,5 +303,136 @@ describe('WordPress cover import (migration helper)', () => {
       })) as unknown as typeof fetch;
     const ok = await fetchWpCover(url, jpg);
     expect('contentType' in ok && ok.contentType).toBe('image/jpeg');
+  });
+});
+
+describe('lesson downloads', () => {
+  const LESSON = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  const ATT = '1f8fad5b-d9cb-469f-a165-70867728950e';
+  const KEY = 'attachment/2026/12/2f8fad5b-d9cb-469f-a165-70867728950e.pdf';
+  const att = {
+    id: ATT,
+    file_name: 'Mapa Mirage.pdf',
+    mime_type: 'application/pdf',
+    size_bytes: 2048,
+  };
+
+  it('requires auth and returns 404 when the user is not enrolled', async () => {
+    const app = await make({ extra: { lessonAttachmentsFor: async () => null } });
+    const anon = await app.inject({ url: `/v1/lessons/${LESSON}/attachments?locale=pt-BR` });
+    expect(anon.statusCode).toBe(401);
+    const r = await app.inject({
+      url: `/v1/lessons/${LESSON}/attachments?locale=pt-BR`,
+      headers: auth,
+    });
+    expect(r.statusCode).toBe(404);
+  });
+
+  it('lists only safe metadata (no storage key) for enrolled students', async () => {
+    const app = await make({ extra: { lessonAttachmentsFor: async () => [att] } });
+    const r = await app.inject({
+      url: `/v1/lessons/${LESSON}/attachments?locale=en`,
+      headers: auth,
+    });
+    expect(r.statusCode).toBe(200);
+    expect(r.body).not.toContain('attachment/');
+    expect(r.json().attachments[0].file_name).toBe('Mapa Mirage.pdf');
+  });
+
+  it('signs a short-lived download URL only when authorised', async () => {
+    const s = storage();
+    const denied = await make({ s, extra: { attachmentFor: async () => null } });
+    expect(
+      (await denied.inject({ url: `/v1/attachments/${ATT}/url`, headers: auth })).statusCode,
+    ).toBe(404);
+    const ok = await make({
+      s,
+      extra: { attachmentFor: async () => ({ ...att, file_path: KEY }) },
+    });
+    const r = await ok.inject({ url: `/v1/attachments/${ATT}/url`, headers: auth });
+    expect(r.statusCode).toBe(200);
+    expect(r.json().expiresIn).toBe(120);
+    expect(s.presignGet).toHaveBeenCalledWith(KEY, 'Mapa Mirage.pdf', 'attachment');
+    expect(r.headers['cache-control']).toBe('no-store');
+  });
+
+  it('never signs keys outside attachment/', async () => {
+    const app = await make({
+      extra: {
+        attachmentFor: async () => ({
+          ...att,
+          file_path: 'cover/2026/12/2f8fad5b-d9cb-469f-a165-70867728950e.jpg',
+        }),
+      },
+    });
+    expect(
+      (await app.inject({ url: `/v1/attachments/${ATT}/url`, headers: auth })).statusCode,
+    ).toBe(404);
+  });
+
+  it('admin add: staff only, type and size from stored bytes', async () => {
+    const add = vi.fn(async (row: { mime_type: string; size_bytes: number }) => ({
+      ...att,
+      mime_type: row.mime_type,
+      size_bytes: row.size_bytes,
+    }));
+    const student = await make({ extra: { adminAddAttachment: add as never } });
+    const payload = { key: KEY, file_name: 'Mapa Mirage.pdf' };
+    expect(
+      (
+        await student.inject({
+          method: 'POST',
+          url: `/v1/admin/lessons/${LESSON}/attachments`,
+          headers: auth,
+          payload,
+        })
+      ).statusCode,
+    ).toBe(403);
+    const staff = await make({ staff: true, extra: { adminAddAttachment: add as never } });
+    const r = await staff.inject({
+      method: 'POST',
+      url: `/v1/admin/lessons/${LESSON}/attachments`,
+      headers: auth,
+      payload,
+    });
+    expect(r.statusCode).toBe(201);
+    expect(add).toHaveBeenCalledWith(
+      expect.objectContaining({ mime_type: 'application/pdf', size_bytes: 100, locale: null }),
+    );
+    const bad = await staff.inject({
+      method: 'POST',
+      url: `/v1/admin/lessons/${LESSON}/attachments`,
+      headers: auth,
+      payload: { key: KEY, file_name: '../../etc/passwd' },
+    });
+    expect(bad.statusCode).toBe(400);
+  });
+
+  it('admin add rejects files whose bytes are not an allowed type', async () => {
+    const s = storage(enc('<html>'), 10);
+    const app = await make({ staff: true, s, extra: { adminAddAttachment: vi.fn() as never } });
+    const r = await app.inject({
+      method: 'POST',
+      url: `/v1/admin/lessons/${LESSON}/attachments`,
+      headers: auth,
+      payload: { key: KEY, file_name: 'x.pdf' },
+    });
+    expect(r.statusCode).toBe(422);
+  });
+
+  it('admin delete removes the object when no longer referenced', async () => {
+    const s = storage();
+    const app = await make({
+      staff: true,
+      s,
+      extra: { adminRemoveAttachment: async () => KEY },
+    });
+    const r = await app.inject({
+      method: 'DELETE',
+      url: `/v1/admin/attachments/${ATT}`,
+      headers: auth,
+    });
+    expect(r.statusCode).toBe(204);
+    expect(s.remove).toHaveBeenCalledWith(KEY);
   });
 });

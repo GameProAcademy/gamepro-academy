@@ -14,6 +14,7 @@ import { uploadFile, UPLOAD_ERRORS } from '../../lib/uploads';
 import { errorText, input, Labeled, textarea } from './AdminCourseEditor';
 import { LocaleTabs, TR_STATUS_OPTIONS } from './LocaleTabs';
 import { QuizEditor } from './QuizEditor';
+import { AttachmentsEditor } from './AttachmentsEditor';
 
 export interface LessonTr {
   locale: Locale;
@@ -320,9 +321,14 @@ export function LessonEditor({
             estar com status “Publicado”.
           </p>
           {lesson ? (
-            <QuizEditor lessonId={lesson.id} locale={locale} />
+            <>
+              <AttachmentsEditor lessonId={lesson.id} />
+              <QuizEditor lessonId={lesson.id} locale={locale} />
+            </>
           ) : (
-            <p className="text-xs text-muted-fg">Salve a aula para adicionar um quiz.</p>
+            <p className="text-xs text-muted-fg">
+              Salve a aula para adicionar materiais para download e um quiz.
+            </p>
           )}
         </div>
       </div>

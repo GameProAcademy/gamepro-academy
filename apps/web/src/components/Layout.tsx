@@ -35,8 +35,13 @@ export function Layout({ children }: { children: ReactNode }) {
             <NavLink to="/" end className={link}>
               {t('nav_home')}
             </NavLink>
+            {session ? (
+              <NavLink to="/my-courses" className={link}>
+                {t('lms.nav_my_courses')}
+              </NavLink>
+            ) : null}
             <NavLink to="/courses" className={link}>
-              {t('nav_courses')}
+              {t('lms.nav_explore')}
             </NavLink>
           </nav>
           <form
@@ -94,23 +99,24 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         </div>
         <nav className="flex border-t border-line/70 md:hidden" aria-label="Principal (mobile)">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `flex-1 py-2 text-center text-sm ${isActive ? 'text-lime-brand' : 'text-white/70'}`
-            }
-          >
-            {t('nav_home')}
-          </NavLink>
-          <NavLink
-            to="/courses"
-            className={({ isActive }) =>
-              `flex-1 py-2 text-center text-sm ${isActive ? 'text-lime-brand' : 'text-white/70'}`
-            }
-          >
-            {t('nav_courses')}
-          </NavLink>
+          {(
+            [
+              ['/', 'nav_home', true],
+              ...(session ? ([['/my-courses', 'lms.nav_my_courses', false]] as const) : []),
+              ['/courses', 'lms.nav_explore', false],
+            ] as const
+          ).map(([to, label, end]) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                `flex min-h-11 flex-1 items-center justify-center text-sm ${isActive ? 'text-lime-brand' : 'text-white/70'}`
+              }
+            >
+              {t(label)}
+            </NavLink>
+          ))}
         </nav>
       </header>
       <main id="main" className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-8">

@@ -2,25 +2,22 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import {
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  ListVideo,
-  PlayCircle,
-  Trophy,
-  X,
-} from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, ListVideo, Trophy, X } from 'lucide-react';
 import type { Locale } from '@gamepro/shared';
 import { VideoPlayer } from '../components/player/VideoPlayer';
-import { CertificateDownload } from '../components/cert/CertificateDownload';
 import { QuizPanel } from '../components/quiz/QuizPanel';
 import { fetchQuiz } from '../lib/quiz';
 import { Flag, LOCALE_LABEL } from '../components/LanguageSelector';
-import { Badge, Button, Card, ProgressBar, Spinner, cx } from '../components/ui';
+import { Badge, Button, Card, Spinner } from '../components/ui';
 import { HudLabel } from '../components/vgl/TacticalBackdrop';
 import { MapScene } from '../components/vgl/MapScene';
-import { HUD, mapForKey } from '../lib/cs2/assets';
+import { mapForKey } from '../lib/cs2/assets';
+import { fetchQuizLessons } from '../lib/library';
+import { useLibrary } from '../lib/useLibrary';
+import { Meter } from '../components/lms/LibraryParts';
+import { Curriculum } from '../components/lms/Curriculum';
+import { LessonDownloads } from '../components/lms/LessonDownloads';
+import { CertificateCard } from '../components/lms/CertificateCard';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import {
@@ -29,7 +26,6 @@ import {
   flatLessons,
   isCourseComplete,
   fetchMyAccess,
-  issueCertificate,
   pick,
   resolveEntryLesson,
   saveProgress,
@@ -39,33 +35,6 @@ import {
 const PdfViewer = lazy(() =>
   import('../components/pdf/PdfViewer').then((m) => ({ default: m.PdfViewer })),
 );
-
-function CertificateBlock({ courseId }: { courseId: string }) {
-  const { t, i18n } = useTranslation();
-  const issue = useMutation({ mutationFn: () => issueCertificate(courseId, i18n.language) });
-  if (issue.data) {
-    return (
-      <div className="mt-6 rounded-xl border border-lime-brand/30 p-4 text-left text-sm">
-        <p className="text-muted-fg">{t('cert_code')}</p>
-        <p className="font-mono text-lg text-lime-brand">{issue.data}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <CertificateDownload code={issue.data} />
-          <Link to={`/verify/${issue.data}`} className="text-sm text-lime-brand underline">
-            {t('cert_verify_link')}
-          </Link>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <>
-      <Button className="mt-6" disabled={issue.isPending} onClick={() => issue.mutate()}>
-        {t('cert_issue')}
-      </Button>
-      {issue.isError && <p className="mt-2 text-sm text-danger">{t('error_generic')}</p>}
-    </>
-  );
-}
 
 function LessonPdf({
   lessonId,
@@ -105,8 +74,23 @@ export function LearnPage() {
   const { session, loading, emailVerified, setLocale } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { entries } = useLibrary();
   const [drawer, setDrawer] = useState(false);
   const [review, setReview] = useState(false);
+  const [celebrate, setCelebrate] = useState<string | null>(null);
+
+  // Drawer: Esc closes, page behind does not scroll.
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setDrawer(false);
+    document.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [drawer]);
 
   const access = useQuery({
     queryKey: ['my-access', session?.user.id],
@@ -134,12 +118,18 @@ export function LearnPage() {
     enabled: Boolean(tree.data),
   });
 
+  const quizLessons = useQuery({
+    queryKey: ['quiz-lessons', tree.data?.id, session?.user.id],
+    queryFn: () => fetchQuizLessons(tree.data?.id ?? ''),
+    enabled: Boolean(tree.data),
+  });
+
   const save = useMutation({
     mutationFn: ({ id, completed }: { id: string; completed: boolean }) =>
       saveProgress(id, completed),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['progress'] });
-      void qc.invalidateQueries({ queryKey: ['my-enrollments'] });
+      void qc.invalidateQueries({ queryKey: ['my-library'] });
     },
   });
 
@@ -193,7 +183,7 @@ export function LearnPage() {
   if (!lessonId) {
     if (isCourseComplete(course, prog) && !review) {
       return (
-        <Card className="relative mx-auto max-w-lg overflow-hidden text-center">
+        <Card className="relative mx-auto max-w-2xl overflow-hidden text-center">
           <MapScene map={mapForKey(course.slug ?? slug ?? '')} strength={0.4} />
           <div className="relative">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-xl border border-lime-brand/40 bg-lime-brand/10 shadow-[var(--shadow-glow)]">
@@ -203,7 +193,16 @@ export function LearnPage() {
               {t('course_complete_title')}
             </h1>
             <p className="mt-2 text-muted-fg">{t('course_complete_body')}</p>
-            {course.certificate_enabled && <CertificateBlock courseId={course.id} />}
+            {course.certificate_enabled ? (
+              <div className="mt-6 text-left">
+                <CertificateCard
+                  courseId={course.id}
+                  enabled
+                  code={entries.get(course.id)?.certificate_code ?? null}
+                  percent={100}
+                />
+              </div>
+            ) : null}
             <Button className="mt-6" variant="outline" onClick={() => setReview(true)}>
               {t('review_lessons')}
             </Button>
@@ -227,182 +226,259 @@ export function LearnPage() {
   const percent = required.length
     ? Math.round((100 * required.filter((l) => prog.completed.has(l.id)).length) / required.length)
     : 0;
+  const doneCount = lessons.filter((l) => prog.completed.has(l.id)).length;
   const courseTitle =
     pick(course.course_translations, i18n.language)?.title ?? course.course_translations[0]?.title;
 
+  const currentModule = course.modules.find((m) => m.lessons.some((l) => l.id === lesson.id));
+  const moduleIndex = currentModule ? course.modules.indexOf(currentModule) : -1;
+  const moduleTitle = currentModule
+    ? pick(currentModule.module_translations, i18n.language)?.title
+    : undefined;
+  const nextTitle = next ? pick(next.lesson_translations, i18n.language)?.title : undefined;
+  const isLast = !next;
+
+  const lessonIdNow = lesson.id;
+  function completeAndAdvance() {
+    save.mutate(
+      { id: lessonIdNow, completed: true },
+      {
+        onSuccess: () => {
+          setCelebrate(lessonIdNow);
+          window.setTimeout(() => {
+            setCelebrate(null);
+            navigate(next ? `/learn/${slug}/${next.id}` : `/learn/${slug}`);
+          }, 900);
+        },
+      },
+    );
+  }
+
   const sidebar = (
-    <nav aria-label={t('course_content')} className="space-y-4">
-      <ProgressBar percent={percent} label={t('progress_label', { percent })} />
-      {course.modules.map((m) => (
-        <div key={m.id}>
-          <p className="hud-label mb-1.5 text-muted-fg">
-            {pick(m.module_translations, i18n.language)?.title ?? '—'}
-          </p>
-          <ul>
-            {m.lessons.map((l) => {
-              const lt = pick(l.lesson_translations, i18n.language);
-              const active = l.id === lesson.id;
-              return (
-                <li key={l.id}>
-                  <Link
-                    to={`/learn/${slug}/${l.id}`}
-                    onClick={() => setDrawer(false)}
-                    aria-current={active ? 'page' : undefined}
-                    className={cx(
-                      'flex min-h-10 items-center gap-2 rounded-md border px-2 text-sm transition-colors',
-                      active
-                        ? 'border-lime-brand/30 bg-lime-brand/10 text-lime-brand'
-                        : 'border-transparent text-white/80 hover:bg-slate-panel',
-                    )}
-                  >
-                    {prog.completed.has(l.id) ? (
-                      <CheckCircle2
-                        className="h-4 w-4 shrink-0 text-lime-brand"
-                        aria-label={t('completed_badge')}
-                      />
-                    ) : (
-                      <PlayCircle className="h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
-                    )}
-                    <span className="line-clamp-2">{lt?.title ?? '—'}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+    <div className="flex h-full flex-col">
+      <div className="border-b border-line/70 p-4">
+        <Link
+          to={`/courses/${slug}`}
+          className="line-clamp-2 font-display text-sm font-bold uppercase tracking-tight text-white hover:text-lime-brand"
+        >
+          {courseTitle}
+        </Link>
+        <div className="mt-3 flex items-baseline justify-between font-mono text-[11px]">
+          <span className="uppercase tracking-[0.12em] text-muted-fg">
+            {t('lms.your_progress')}
+          </span>
+          <span className="tabular-nums text-white">
+            {percent}% · {doneCount}/{lessons.length}
+          </span>
         </div>
-      ))}
-    </nav>
+        <Meter percent={percent} label={t('progress_label', { percent })} className="mt-1.5" />
+      </div>
+      <nav
+        aria-label={t('course_content')}
+        className="flex-1 overflow-y-auto overscroll-contain p-2"
+      >
+        <Curriculum
+          course={course}
+          completed={prog.completed}
+          currentId={lesson.id}
+          quizLessons={quizLessons.data}
+          linkable
+          variant="sidebar"
+          onNavigate={() => setDrawer(false)}
+        />
+      </nav>
+    </div>
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="min-w-0">
-        <div className="relative mb-4 flex items-center justify-between gap-3 overflow-hidden rounded-xl border border-line/70 px-4 py-3">
-          <MapScene map={mapForKey(course.slug ?? slug ?? '')} strength={0.3} />
-          <div className="relative min-w-0">
-            <HudLabel>
-              {t('lesson_counter', { current: index + 1, total: lessons.length })}
-            </HudLabel>
-            <Link
-              to={`/courses/${slug}`}
-              className="mt-1 line-clamp-1 font-display text-sm font-bold uppercase tracking-tight text-white hover:text-lime-brand"
-            >
-              ← {courseTitle}
-            </Link>
-          </div>
-          <Button variant="outline" className="relative lg:hidden" onClick={() => setDrawer(true)}>
-            <ListVideo className="h-4 w-4" /> {t('open_modules')}
-          </Button>
-        </div>
-
-        {!tr ? (
-          <Card className="text-center">
-            <h1 className="font-display text-xl font-bold uppercase tracking-tight">
-              {t('unavailable_title')}
-            </h1>
-            <p className="mx-auto mt-2 max-w-md text-muted-fg">{t('unavailable_body')}</p>
-            {availableLocales.length > 0 && (
-              <div className="mt-5 flex flex-wrap justify-center gap-2">
-                {availableLocales.map((l: Locale) => (
-                  <Button key={l} variant="outline" onClick={() => void setLocale(l)}>
-                    <Flag locale={l} /> {LOCALE_LABEL[l]}
-                  </Button>
-                ))}
-              </div>
-            )}
-          </Card>
-        ) : (
-          <article>
-            {tr.video_provider && tr.video_id ? (
-              <VideoPlayer
-                provider={tr.video_provider}
-                videoId={tr.video_id}
-                title={tr.title}
-                lang={i18n.language}
-              />
-            ) : null}
-            <div className="mt-5 flex flex-wrap items-center gap-2">
-              {done ? <Badge tone="lime">{t('completed_badge')}</Badge> : null}
-              {!lesson.required ? <Badge>{t('optional_badge')}</Badge> : null}
-            </div>
-            <h1 className="mt-2 font-display text-2xl font-bold uppercase tracking-tight">
-              {tr.title}
-            </h1>
-            {tr.description && (
-              <p className="mt-2 whitespace-pre-line text-muted-fg">{tr.description}</p>
-            )}
-            {tr.pdf_path && (
-              <LessonPdf
-                lessonId={lesson.id}
-                locale={tr.locale}
-                allowDownload={lesson.allow_pdf_download}
-              />
-            )}
-            {tr.body_md && (
-              <section className="mt-6 rounded-xl border border-line/70 bg-graphite/60 p-5">
-                <h2 className="hud-label mb-3 text-lime-brand">{t('complementary_text')}</h2>
-                <div className="whitespace-pre-line leading-relaxed text-white/85">
-                  {tr.body_md}
-                </div>
-              </section>
-            )}
-            <QuizPanel
-              lessonId={lesson.id}
-              onPassed={() => {
-                void qc.invalidateQueries({ queryKey: ['progress'] });
-                void qc.invalidateQueries({ queryKey: ['my-enrollments'] });
-              }}
-            />
-          </article>
-        )}
-
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Button
-            variant="outline"
-            disabled={!prev}
-            onClick={() => prev && navigate(`/learn/${slug}/${prev.id}`)}
-          >
-            <ChevronLeft className="h-4 w-4" /> {t('prev_lesson')}
-          </Button>
-          {hasQuiz && !done ? (
-            <span className="text-sm text-muted-fg">{t('quiz_required_note')}</span>
-          ) : (
-            <Button
-              variant={done ? 'outline' : 'primary'}
-              disabled={done || save.isPending}
-              onClick={() =>
-                save.mutate(
-                  { id: lesson.id, completed: true },
-                  { onSuccess: () => next && navigate(`/learn/${slug}/${next.id}`) },
-                )
-              }
-            >
-              <CheckCircle2 className="h-4 w-4" />{' '}
-              {done ? t('completed_badge') : t('mark_complete')}
-            </Button>
-          )}
-          <Button
-            variant="outline"
-            className="ml-auto"
-            onClick={() => navigate(next ? `/learn/${slug}/${next.id}` : `/learn/${slug}`)}
-          >
-            {t('next_lesson')} <ChevronRight className="h-4 w-4" />
-          </Button>
-        </div>
-        {save.isError && <p className="mt-3 text-sm text-danger">{t('error_generic')}</p>}
-      </div>
-
-      <aside className="hidden lg:block">
-        <Card className="max-h-[calc(100dvh-8rem)] overflow-y-auto lg:sticky lg:top-24">
-          <div className="mb-4 flex items-center gap-2">
-            <img src={HUD.timer} alt="" aria-hidden className="h-4 w-4 opacity-70 invert" />
-            <p className="hud-label text-white">{t('course_content')}</p>
-          </div>
-          {sidebar}
-        </Card>
+    <div className="-mx-4 -my-8 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)]">
+      <aside
+        className="hidden border-r border-line/70 bg-graphite/40 lg:sticky lg:top-[var(--header-h,65px)] lg:block lg:h-[calc(100dvh-var(--header-h,65px))]"
+        data-player-sidebar
+      >
+        {sidebar}
       </aside>
 
-      {drawer && (
+      <div className="min-w-0 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+        <div className="mx-auto max-w-[1120px]">
+          {/* Lesson header + breadcrumbs */}
+          <div className="mb-4 flex items-start justify-between gap-3">
+            <nav aria-label={t('lms.breadcrumbs')} className="min-w-0">
+              <ol className="flex flex-wrap items-center gap-1 text-xs text-muted-fg">
+                <li>
+                  <Link to="/my-courses" className="hover:text-lime-brand">
+                    {t('lms.nav_my_courses')}
+                  </Link>
+                </li>
+                <li aria-hidden="true">/</li>
+                <li className="min-w-0">
+                  <Link to={`/courses/${slug}`} className="line-clamp-1 hover:text-lime-brand">
+                    {courseTitle}
+                  </Link>
+                </li>
+                {moduleTitle ? (
+                  <>
+                    <li aria-hidden="true">/</li>
+                    <li className="line-clamp-1 text-white/70">
+                      {t('lms.module_n', { n: moduleIndex + 1 })} · {moduleTitle}
+                    </li>
+                  </>
+                ) : null}
+              </ol>
+              <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] text-lime-brand">
+                {t('lms.lesson_of', { current: index + 1, total: lessons.length })} · {percent}%
+              </p>
+            </nav>
+            <Button
+              variant="outline"
+              className="shrink-0 lg:hidden"
+              onClick={() => setDrawer(true)}
+              aria-haspopup="dialog"
+              data-open-curriculum
+            >
+              <ListVideo className="h-4 w-4" />{' '}
+              <span className="hidden min-[400px]:inline">{t('open_modules')}</span>
+            </Button>
+          </div>
+
+          {!tr ? (
+            <Card className="text-center">
+              <h1 className="font-display text-xl font-bold uppercase tracking-tight">
+                {t('unavailable_title')}
+              </h1>
+              <p className="mx-auto mt-2 max-w-md text-muted-fg">{t('unavailable_body')}</p>
+              {availableLocales.length > 0 && (
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {availableLocales.map((l: Locale) => (
+                    <Button key={l} variant="outline" onClick={() => void setLocale(l)}>
+                      <Flag locale={l} /> {LOCALE_LABEL[l]}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </Card>
+          ) : (
+            <article key={lesson.id} className="vgl-rise">
+              {tr.video_provider && tr.video_id ? (
+                <VideoPlayer
+                  provider={tr.video_provider}
+                  videoId={tr.video_id}
+                  title={tr.title}
+                  lang={i18n.language}
+                />
+              ) : null}
+
+              <div className="mt-5 flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {done ? <Badge tone="lime">{t('completed_badge')}</Badge> : null}
+                    {!lesson.required ? <Badge>{t('optional_badge')}</Badge> : null}
+                    {hasQuiz ? <Badge tone="context">{t('lms.lesson_quiz')}</Badge> : null}
+                  </div>
+                  <h1 className="mt-2 font-display text-2xl font-bold uppercase leading-tight tracking-tight sm:text-3xl">
+                    {tr.title}
+                  </h1>
+                </div>
+              </div>
+              {tr.description ? (
+                <p className="mt-3 max-w-3xl whitespace-pre-line leading-relaxed text-white/75">
+                  {tr.description}
+                </p>
+              ) : null}
+
+              <div className="mt-6 space-y-6">
+                <LessonDownloads lessonId={lesson.id} locale={tr.locale} />
+                {tr.pdf_path ? (
+                  <LessonPdf
+                    lessonId={lesson.id}
+                    locale={tr.locale}
+                    allowDownload={lesson.allow_pdf_download}
+                  />
+                ) : null}
+                {tr.body_md ? (
+                  <section className="rounded-xl border border-line/70 bg-graphite/60 p-5">
+                    <h2 className="hud-label mb-3 text-lime-brand">{t('complementary_text')}</h2>
+                    <div className="max-w-3xl whitespace-pre-line leading-relaxed text-white/85">
+                      {tr.body_md}
+                    </div>
+                  </section>
+                ) : null}
+                <QuizPanel
+                  lessonId={lesson.id}
+                  onPassed={() => {
+                    void qc.invalidateQueries({ queryKey: ['progress'] });
+                    void qc.invalidateQueries({ queryKey: ['my-library'] });
+                  }}
+                />
+              </div>
+            </article>
+          )}
+
+          {/* Lesson navigation */}
+          <div
+            className="mt-8 grid gap-3 border-t border-line/70 pt-5 sm:grid-cols-[auto_1fr_auto] sm:items-center"
+            data-lesson-nav
+          >
+            <Button
+              variant="outline"
+              disabled={!prev}
+              className="min-h-11"
+              onClick={() => prev && navigate(`/learn/${slug}/${prev.id}`)}
+            >
+              <ChevronLeft className="h-4 w-4" /> {t('prev_lesson')}
+            </Button>
+            <div className="flex justify-center">
+              {hasQuiz && !done ? (
+                <span className="text-center text-sm text-muted-fg">{t('quiz_required_note')}</span>
+              ) : (
+                <Button
+                  variant={done ? 'outline' : 'primary'}
+                  disabled={done || save.isPending || celebrate === lesson.id}
+                  className="min-h-11 w-full sm:w-auto"
+                  onClick={completeAndAdvance}
+                  data-mark-complete
+                >
+                  <CheckCircle2 className="h-4 w-4" />{' '}
+                  {done
+                    ? t('completed_badge')
+                    : isLast
+                      ? t('lms.finish_course')
+                      : t('mark_complete')}
+                </Button>
+              )}
+            </div>
+            <Button
+              variant="outline"
+              className="min-h-11 justify-between sm:justify-center"
+              onClick={() => navigate(next ? `/learn/${slug}/${next.id}` : `/learn/${slug}`)}
+            >
+              <span className="flex min-w-0 flex-col items-start text-left sm:items-end sm:text-right">
+                <span>{next ? t('next_lesson') : t('lms.next_activity')}</span>
+                {nextTitle ? (
+                  <span className="max-w-[16rem] truncate text-[11px] font-normal text-muted-fg">
+                    {nextTitle}
+                  </span>
+                ) : null}
+              </span>
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+          {save.isError ? <p className="mt-3 text-sm text-danger">{t('error_generic')}</p> : null}
+        </div>
+      </div>
+
+      {celebrate === lesson.id ? (
+        <div
+          role="status"
+          className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4"
+        >
+          <div className="lms-pop inline-flex items-center gap-2 rounded-full border border-lime-brand bg-ink/95 px-5 py-3 text-sm font-semibold text-lime-brand shadow-glow">
+            <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> {t('lms.marked_complete')}
+          </div>
+        </div>
+      ) : null}
+
+      {drawer ? (
         <div
           className="fixed inset-0 z-40 lg:hidden"
           role="dialog"
@@ -412,19 +488,25 @@ export function LearnPage() {
           <button
             type="button"
             aria-label={t('close')}
-            className="absolute inset-0 bg-black/60"
+            className="absolute inset-0 bg-black/70"
             onClick={() => setDrawer(false)}
           />
-          <div className="absolute inset-y-0 right-0 w-[85%] max-w-sm overflow-y-auto border-l border-line bg-graphite p-5">
-            <div className="mb-4 flex justify-end">
-              <Button variant="ghost" aria-label={t('close')} onClick={() => setDrawer(false)}>
+          <div className="lms-drawer absolute inset-y-0 left-0 flex w-[88%] max-w-sm flex-col border-r border-line bg-graphite shadow-2xl">
+            <div className="flex items-center justify-between border-b border-line/70 px-4 py-2">
+              <p className="hud-label text-white">{t('course_content')}</p>
+              <Button
+                variant="ghost"
+                aria-label={t('close')}
+                onClick={() => setDrawer(false)}
+                autoFocus
+              >
                 <X className="h-5 w-5" />
               </Button>
             </div>
-            {sidebar}
+            <div className="min-h-0 flex-1">{sidebar}</div>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

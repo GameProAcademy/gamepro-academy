@@ -18,6 +18,9 @@ import { HudLabel } from '../components/vgl/TacticalBackdrop';
 import { CertificateDownload } from '../components/cert/CertificateDownload';
 import { useAuth } from '../lib/auth';
 import { db } from '../lib/supabase';
+import { useLessonTitles, useLibrary } from '../lib/useLibrary';
+import { CardSkeletons, ContinueCard, SectionHeader } from '../components/lms/LibraryParts';
+import { CompletedList } from './HomePage';
 import { HUD, weaponIcon } from '../lib/cs2/assets';
 import {
   BADGES,
@@ -71,8 +74,9 @@ export function ProfilePage() {
         map="de_ancient"
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-8">
           <Progression />
+          <MyLearning />
           <Certificates />
         </div>
         <div className="space-y-6">
@@ -81,6 +85,53 @@ export function ProfilePage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** In-progress and completed courses, from the same library rows as the home page. */
+function MyLearning() {
+  const { t, i18n } = useTranslation();
+  const { catalog, library, states } = useLibrary();
+  const byId = new Map((catalog.data ?? []).map((c) => [c.id, c]));
+  const rows = (library.data ?? []).filter((e) => byId.has(e.course_id));
+  const inProgress = rows.filter((e) => states.get(e.course_id) === 'in_progress');
+  const completed = rows.filter((e) => states.get(e.course_id) === 'completed');
+  const titles = useLessonTitles(
+    inProgress.map((e) => e.next_lesson_id).filter((x): x is string => Boolean(x)),
+  );
+  if (catalog.isLoading || library.isLoading) return <CardSkeletons count={2} />;
+  return (
+    <>
+      <section aria-label={t('lms.continue_title')} data-profile-in-progress>
+        <SectionHeader title={t('lms.stat_in_progress')} count={inProgress.length} />
+        {inProgress.length === 0 ? (
+          <p className="text-sm text-muted-fg">
+            {t('lms.my_courses_empty')}{' '}
+            <Link to="/courses" className="text-lime-brand hover:underline">
+              {t('lms.explore_cta')}
+            </Link>
+          </p>
+        ) : (
+          <div className="grid gap-3">
+            {inProgress.map((e, i) => {
+              const c = byId.get(e.course_id);
+              return c ? (
+                <ContinueCard
+                  key={e.course_id}
+                  course={c}
+                  entry={e}
+                  index={i}
+                  nextTitle={e.next_lesson_id ? titles.data?.get(e.next_lesson_id) : undefined}
+                />
+              ) : null;
+            })}
+          </div>
+        )}
+      </section>
+      {completed.length > 0 ? (
+        <CompletedList entries={completed} byId={byId} lang={i18n.language} />
+      ) : null}
+    </>
   );
 }
 

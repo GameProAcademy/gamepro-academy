@@ -12,6 +12,38 @@ const admin =
     ? createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } })
     : null;
 
+/** Course of a published lesson in a published module, if the user holds an active enrollment. */
+async function enrolledCourseOfLesson(
+  db: NonNullable<typeof admin>,
+  userId: string,
+  lessonId: string,
+): Promise<string | null> {
+  const { data: l } = await db
+    .from('lessons')
+    .select('status, modules!inner(status, course_id, courses!inner(status))')
+    .eq('id', lessonId)
+    .maybeSingle();
+  const row = l as unknown as {
+    status: string;
+    modules: { status: string; course_id: string; courses: { status: string } };
+  } | null;
+  if (
+    !row ||
+    row.status !== 'published' ||
+    row.modules.status !== 'published' ||
+    row.modules.courses.status !== 'published'
+  )
+    return null;
+  const { data: enr } = await db
+    .from('enrollments')
+    .select('status')
+    .eq('user_id', userId)
+    .eq('course_id', row.modules.course_id)
+    .in('status', ['active', 'completed'])
+    .maybeSingle();
+  return enr ? row.modules.course_id : null;
+}
+
 const app = await buildApp({
   env,
   verifyToken: env.SUPABASE_URL
@@ -50,15 +82,19 @@ const app = await buildApp({
     },
     isReferenced: async (key) => {
       if (!admin) return true;
-      const [c, l] = await Promise.all([
+      const [c, l, a] = await Promise.all([
         admin.from('courses').select('id', { count: 'exact', head: true }).eq('cover_path', key),
         admin
           .from('lesson_translations')
           .select('lesson_id', { count: 'exact', head: true })
           .eq('pdf_path', key),
+        admin
+          .from('lesson_attachments')
+          .select('id', { count: 'exact', head: true })
+          .eq('file_path', key),
       ]);
-      if (c.error || l.error) return true; // fail closed
-      return (c.count ?? 0) + (l.count ?? 0) > 0;
+      if (c.error || l.error || a.error) return true; // fail closed
+      return (c.count ?? 0) + (l.count ?? 0) + (a.count ?? 0) > 0;
     },
     wpCoverJobs: async () => {
       if (!admin) return [];
@@ -78,6 +114,73 @@ const app = await buildApp({
       if (!admin) return;
       const { error } = await admin.from('courses').update({ cover_path: key }).eq('id', courseId);
       if (error) throw error;
+    },
+    lessonAttachmentsFor: async (userId, lessonId, locale) => {
+      if (!admin) return null;
+      const course = await enrolledCourseOfLesson(admin, userId, lessonId);
+      if (!course) return null;
+      const { data, error } = await admin
+        .from('lesson_attachments')
+        .select('id, file_name, mime_type, size_bytes, locale')
+        .eq('lesson_id', lessonId)
+        .or(`locale.is.null,locale.eq.${locale}`)
+        .order('created_at');
+      if (error) throw error;
+      return (data ?? []).map(({ id, file_name, mime_type, size_bytes }) => ({
+        id,
+        file_name,
+        mime_type,
+        size_bytes: Number(size_bytes),
+      }));
+    },
+    attachmentFor: async (userId, attachmentId) => {
+      if (!admin) return null;
+      const { data } = await admin
+        .from('lesson_attachments')
+        .select('id, lesson_id, file_path, file_name, mime_type, size_bytes')
+        .eq('id', attachmentId)
+        .maybeSingle();
+      if (!data) return null;
+      const course = await enrolledCourseOfLesson(admin, userId, data.lesson_id as string);
+      if (!course) return null;
+      return {
+        id: data.id as string,
+        file_path: data.file_path as string,
+        file_name: data.file_name as string,
+        mime_type: data.mime_type as string,
+        size_bytes: Number(data.size_bytes),
+      };
+    },
+    adminListAttachments: async (lessonId) => {
+      if (!admin) return [];
+      const { data, error } = await admin
+        .from('lesson_attachments')
+        .select('id, file_name, mime_type, size_bytes, locale')
+        .eq('lesson_id', lessonId)
+        .order('created_at');
+      if (error) throw error;
+      return (data ?? []).map((r) => ({ ...r, size_bytes: Number(r.size_bytes) })) as never;
+    },
+    adminAddAttachment: async (row) => {
+      if (!admin) throw new Error('database_not_configured');
+      const { data, error } = await admin
+        .from('lesson_attachments')
+        .insert(row)
+        .select('id, file_name, mime_type, size_bytes')
+        .single();
+      if (error) throw error;
+      return { ...data, size_bytes: Number(data.size_bytes) } as never;
+    },
+    adminRemoveAttachment: async (attachmentId) => {
+      if (!admin) return null;
+      const { data, error } = await admin
+        .from('lesson_attachments')
+        .delete()
+        .eq('id', attachmentId)
+        .select('file_path')
+        .maybeSingle();
+      if (error) throw error;
+      return (data?.file_path as string | undefined) ?? null;
     },
     lessonPdfFor: async (userId, lessonId, locale) => {
       if (!admin) return null;

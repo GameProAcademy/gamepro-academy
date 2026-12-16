@@ -20,7 +20,48 @@ export interface FilesRepo {
   /** WordPress-migrated courses still without a cover (id + original image URL). */
   wpCoverJobs?(): Promise<{ id: string; url: string }[]>;
   setCoverPath?(courseId: string, key: string): Promise<void>;
+  /**
+   * Downloads of a lesson for a student: null when the lesson is not published or the user is not
+   * enrolled (same rule as the RLS policy lesson_attachments_enrolled). Locale-specific files are
+   * returned only for that locale; files without a locale are shared by every language.
+   */
+  lessonAttachmentsFor?(
+    userId: string,
+    lessonId: string,
+    locale: string,
+  ): Promise<Attachment[] | null>;
+  /** One attachment (with its storage key) if the user may download it, else null. */
+  attachmentFor?(
+    userId: string,
+    attachmentId: string,
+  ): Promise<(Attachment & { file_path: string }) | null>;
+  adminListAttachments?(lessonId: string): Promise<(Attachment & { locale: string | null })[]>;
+  adminAddAttachment?(row: {
+    lesson_id: string;
+    locale: string | null;
+    file_path: string;
+    file_name: string;
+    mime_type: string;
+    size_bytes: number;
+  }): Promise<Attachment>;
+  /** Deletes the row; returns its storage key (or null when it did not exist). */
+  adminRemoveAttachment?(attachmentId: string): Promise<string | null>;
 }
+
+export interface Attachment {
+  id: string;
+  file_name: string;
+  mime_type: string;
+  size_bytes: number;
+}
+
+/** Display names keep letters (any language), digits, spaces and . _ - ( ). */
+export const attachmentName = z
+  .string()
+  .trim()
+  .min(1)
+  .max(120)
+  .regex(/^[\p{L}\p{N} ._()-]+$/u);
 
 /**
  * Only the old WordPress uploads folder is accepted as a cover source (no SSRF: fixed https host,
@@ -257,5 +298,92 @@ export function fileRoutes(
       : null;
     if (!key || !KEY_PATTERN.test(key)) return reply.code(404).send({ error: 'not_found' });
     return { url: await ready().presignGet(key, 'aula.pdf'), expiresIn: 120 };
+  });
+
+  // ---------------------------------------------------------------------------
+  // Lesson downloads (private bucket; short-lived signed URLs; enrollment-checked).
+  // ---------------------------------------------------------------------------
+  app.get('/v1/lessons/:id/attachments', { preHandler: app.requireUser }, async (req, reply) => {
+    const params = z.object({ id: z.string().uuid() }).safeParse(req.params);
+    const query = z.object({ locale: z.enum(LOCALES) }).safeParse(req.query);
+    if (!params.success || !query.success) return reply.code(400).send({ error: 'invalid_input' });
+    if (!req.user || !repo.lessonAttachmentsFor)
+      return reply.code(404).send({ error: 'not_found' });
+    const list = await repo.lessonAttachmentsFor(req.user.id, params.data.id, query.data.locale);
+    if (!list) return reply.code(404).send({ error: 'not_found' });
+    return { attachments: list };
+  });
+
+  app.get('/v1/attachments/:id/url', { preHandler: app.requireUser }, async (req, reply) => {
+    const params = z.object({ id: z.string().uuid() }).safeParse(req.params);
+    if (!params.success) return reply.code(400).send({ error: 'invalid_input' });
+    if (!req.user || !repo.attachmentFor) return reply.code(404).send({ error: 'not_found' });
+    const row = await repo.attachmentFor(req.user.id, params.data.id);
+    if (!row || !KEY_PATTERN.test(row.file_path) || !row.file_path.startsWith('attachment/'))
+      return reply.code(404).send({ error: 'not_found' });
+    const url = await ready().presignGet(row.file_path, row.file_name, 'attachment');
+    return reply.header('cache-control', 'no-store').send({ url, expiresIn: 120 });
+  });
+
+  app.get(
+    '/v1/admin/lessons/:id/attachments',
+    { preHandler: app.requireUser },
+    async (req, reply) => {
+      if (!req.user || !(await repo.canManage(req.user.id)))
+        return reply.code(403).send({ error: 'forbidden' });
+      const params = z.object({ id: z.string().uuid() }).safeParse(req.params);
+      if (!params.success) return reply.code(400).send({ error: 'invalid_input' });
+      if (!repo.adminListAttachments) return reply.code(501).send({ error: 'unavailable' });
+      return { attachments: await repo.adminListAttachments(params.data.id) };
+    },
+  );
+
+  app.post(
+    '/v1/admin/lessons/:id/attachments',
+    { preHandler: app.requireUser },
+    async (req, reply) => {
+      if (!req.user || !(await repo.canManage(req.user.id)))
+        return reply.code(403).send({ error: 'forbidden' });
+      const params = z.object({ id: z.string().uuid() }).safeParse(req.params);
+      const body = z
+        .object({
+          key: z.string().regex(KEY_PATTERN),
+          file_name: attachmentName,
+          locale: z.enum(LOCALES).nullable().default(null),
+        })
+        .safeParse(req.body);
+      if (!params.success || !body.success || !body.data.key.startsWith('attachment/'))
+        return reply.code(400).send({ error: 'invalid_input' });
+      if (!repo.adminAddAttachment) return reply.code(501).send({ error: 'unavailable' });
+      // Type and size come from the stored bytes, never from the client.
+      const head = await ready().head(body.data.key, 16);
+      if (!head) return reply.code(404).send({ error: 'not_found' });
+      const mime = sniffMime(head.bytes);
+      if (!mime || !(UPLOAD_KINDS.attachment.types as readonly string[]).includes(mime))
+        return reply.code(422).send({ error: 'content_mismatch' });
+      if (head.size <= 0 || head.size > UPLOAD_KINDS.attachment.max)
+        return reply.code(413).send({ error: 'too_large' });
+      const row = await repo.adminAddAttachment({
+        lesson_id: params.data.id,
+        locale: body.data.locale,
+        file_path: body.data.key,
+        file_name: body.data.file_name,
+        mime_type: mime,
+        size_bytes: head.size,
+      });
+      return reply.code(201).send(row);
+    },
+  );
+
+  app.delete('/v1/admin/attachments/:id', { preHandler: app.requireUser }, async (req, reply) => {
+    if (!req.user || !(await repo.canManage(req.user.id)))
+      return reply.code(403).send({ error: 'forbidden' });
+    const params = z.object({ id: z.string().uuid() }).safeParse(req.params);
+    if (!params.success) return reply.code(400).send({ error: 'invalid_input' });
+    if (!repo.adminRemoveAttachment) return reply.code(501).send({ error: 'unavailable' });
+    const key = await repo.adminRemoveAttachment(params.data.id);
+    if (!key) return reply.code(404).send({ error: 'not_found' });
+    if (KEY_PATTERN.test(key) && !(await repo.isReferenced(key))) await ready().remove(key);
+    return reply.code(204).send();
   });
 }

@@ -150,6 +150,63 @@ h4,
   box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--color-lime-brand) 35%, transparent);
 }
 
+/* LMS 3.0: skeletons, accordion height transition, completion pop (all reduced-motion safe). */
+@keyframes lms-shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+.lms-skeleton {
+  border-radius: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--color-graphite) 0%,
+    var(--color-slate-panel) 50%,
+    var(--color-graphite) 100%
+  );
+  background-size: 200% 100%;
+  animation: lms-shimmer 1.4s ease-in-out infinite;
+}
+.lms-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms var(--ease-vgl);
+}
+.lms-collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.lms-collapse > * {
+  overflow: hidden;
+  min-height: 0;
+}
+@keyframes lms-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.lms-pop {
+  animation: lms-pop 380ms var(--ease-vgl) both;
+}
+@keyframes lms-drawer {
+  from {
+    transform: translateX(-100%);
+  }
+}
+.lms-drawer {
+  animation: lms-drawer var(--duration-normal) var(--ease-vgl) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

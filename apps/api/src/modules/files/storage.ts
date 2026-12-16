@@ -50,7 +50,11 @@ export function sniffMime(bytes: Uint8Array): string | null {
 
 export interface ObjectStorage {
   presignPut(key: string, contentType: string, size: number): Promise<string>;
-  presignGet(key: string, filename?: string): Promise<string>;
+  presignGet(
+    key: string,
+    filename?: string,
+    disposition?: 'inline' | 'attachment',
+  ): Promise<string>;
   head(key: string, length: number): Promise<{ bytes: Uint8Array; size: number } | null>;
   remove(key: string): Promise<void>;
   /** Whole object (server-side read). Used to serve public covers from the API origin. */
@@ -87,13 +91,13 @@ export function r2Storage(cfg: {
       );
       return signed.url;
     },
-    async presignGet(key, filename) {
+    async presignGet(key, filename, disposition = 'inline') {
       const u = new URL(url(key));
       u.searchParams.set('X-Amz-Expires', '120');
       if (filename) {
         u.searchParams.set(
           'response-content-disposition',
-          `inline; filename="${filename.replace(/[^\w.-]/g, '_')}"`,
+          `${disposition}; filename="${filename.replace(/[^\w.-]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
         );
       }
       const signed = await client.sign(new Request(u, { method: 'GET' }), {

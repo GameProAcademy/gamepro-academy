@@ -5,6 +5,7 @@ export interface Translated {
   locale: Locale;
   title: string;
   description?: string | null;
+  objectives?: string | null;
 }
 
 export interface CourseSummary {
@@ -15,6 +16,7 @@ export interface CourseSummary {
   certificate_enabled?: boolean;
   cover_path: string | null;
   course_translations: Translated[];
+  course_categories?: { category_id: string }[];
   modules: { id: string; lessons: { id: string; duration_seconds: number | null }[] }[];
 }
 
@@ -31,7 +33,7 @@ export async function fetchCatalog(): Promise<CourseSummary[]> {
   const { data, error } = await db()
     .from('courses')
     .select(
-      'id, slug, level, featured, cover_path, position, course_translations(locale, title, description), modules(id, lessons(id, duration_seconds))',
+      'id, slug, level, featured, cover_path, position, course_translations(locale, title, description), course_categories(category_id), modules(id, lessons(id, duration_seconds))',
     )
     .eq('status', 'published')
     .order('position');
@@ -73,7 +75,8 @@ export async function fetchCourseTree(slug: string): Promise<CourseTree | null> 
   const { data, error } = await db()
     .from('courses')
     .select(
-      `id, slug, level, featured, certificate_enabled, cover_path, course_translations(locale, title, description),
+      `id, slug, level, featured, certificate_enabled, cover_path, course_translations(locale, title, description, objectives),
+       course_categories(category_id),
        modules(id, position, module_translations(locale, title),
          lessons(id, position, required, duration_seconds, allow_pdf_download,
            lesson_translations(locale, title, description, body_md, video_provider, video_id, pdf_path)))`,

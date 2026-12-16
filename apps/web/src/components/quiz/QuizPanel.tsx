@@ -20,9 +20,11 @@ export function QuizPanel({ lessonId, onPassed }: { lessonId: string; onPassed: 
   });
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [result, setResult] = useState<QuizResult | null>(null);
+  const [confirming, setConfirming] = useState(false);
   const submit = useMutation({
     mutationFn: () => submitQuiz(lessonId, answers, i18n.language),
     onSuccess: (r) => {
+      setConfirming(false);
       setResult(r);
       void qc.invalidateQueries({ queryKey: ['quiz', lessonId] });
       void qc.invalidateQueries({ queryKey: ['gamification'] });
@@ -36,7 +38,8 @@ export function QuizPanel({ lessonId, onPassed }: { lessonId: string; onPassed: 
   if (!q) return null;
 
   const left = q.max_attempts === null ? null : Math.max(0, q.max_attempts - q.attempts_used);
-  const allAnswered = q.questions.every((qq) => (answers[qq.id] ?? []).length > 0);
+  const answered = q.questions.filter((qq) => (answers[qq.id] ?? []).length > 0).length;
+  const allAnswered = answered === q.questions.length;
   const byQuestion = new Map(result?.results.map((r) => [r.question_id, r]) ?? []);
   const locked = Boolean(result) || q.passed || left === 0;
 
@@ -59,6 +62,15 @@ export function QuizPanel({ lessonId, onPassed }: { lessonId: string; onPassed: 
         <div>
           <HudLabel>{t('quiz_title')}</HudLabel>
           <p className="mt-2 text-sm text-muted-fg">{t('quiz_intro', { pass: q.pass_percent })}</p>
+          <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[0.1em] text-white/70">
+            <li>{t('lms.quiz_questions', { count: q.questions.length })}</li>
+            <li>{t('lms.quiz_min_score', { pass: q.pass_percent })}</li>
+            <li>
+              {left === null
+                ? t('lms.quiz_unlimited')
+                : t('lms.quiz_attempts_left', { count: left })}
+            </li>
+          </ul>
         </div>
         <div className="flex flex-wrap gap-2">
           {q.passed ? <Badge tone="lime">{t('quiz_passed')}</Badge> : null}
@@ -185,13 +197,54 @@ export function QuizPanel({ lessonId, onPassed }: { lessonId: string; onPassed: 
           {t('quiz_no_attempts')}
         </p>
       ) : !q.passed ? (
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <Button disabled={!allAnswered || submit.isPending} onClick={() => submit.mutate()}>
-            {t('quiz_submit')}
-          </Button>
-          {!allAnswered ? (
-            <span className="text-xs text-muted-fg">{t('quiz_answer_all')}</span>
-          ) : null}
+        <div className="mt-5 space-y-3">
+          <div>
+            <div
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={q.questions.length}
+              aria-valuenow={answered}
+              aria-label={t('lms.quiz_progress', { answered, total: q.questions.length })}
+              className="h-1.5 overflow-hidden rounded-full bg-white/10"
+            >
+              <div
+                className="h-full bg-lime-brand transition-[width] duration-300"
+                style={{ width: `${(100 * answered) / Math.max(1, q.questions.length)}%` }}
+              />
+            </div>
+            <p className="mt-1 font-mono text-[11px] text-muted-fg">
+              {t('lms.quiz_progress', { answered, total: q.questions.length })}
+            </p>
+          </div>
+          {confirming ? (
+            <div
+              role="alertdialog"
+              aria-label={t('lms.quiz_confirm')}
+              className="flex flex-wrap items-center gap-3 rounded-lg border border-lime-brand/40 bg-lime-brand/5 p-3"
+            >
+              <p className="flex-1 text-sm">{t('lms.quiz_confirm')}</p>
+              <Button variant="outline" onClick={() => setConfirming(false)}>
+                {t('lms.quiz_cancel')}
+              </Button>
+              <Button
+                disabled={submit.isPending}
+                onClick={() => submit.mutate()}
+                data-quiz-confirm
+                autoFocus
+              >
+                {t('lms.quiz_confirm_yes')}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-3">
+              <Button disabled={!allAnswered} onClick={() => setConfirming(true)} data-quiz-submit>
+                {t('quiz_submit')}
+              </Button>
+              {!allAnswered ? (
+                <span className="text-xs text-muted-fg">{t('quiz_answer_all')}</span>
+              ) : null}
+            </div>
+          )}
           {submit.isError ? (
             <span className="text-sm text-danger">{t('error_generic')}</span>
           ) : null}

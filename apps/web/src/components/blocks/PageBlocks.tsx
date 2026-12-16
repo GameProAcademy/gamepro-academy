@@ -8,7 +8,7 @@ import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { parseVideoUrl, type PageBlock } from '@gamepro/shared';
-import { CourseCard } from '../CourseCard';
+import { LibraryCourseCard } from '../lms/LibraryParts';
 import { VideoPlayer } from '../player/VideoPlayer';
 import { MapScene } from '../vgl/MapScene';
 import { HudLabel, TacticalBackdrop } from '../vgl/TacticalBackdrop';
@@ -67,9 +67,9 @@ function CoursesBlock({
           {block.heading}
         </h2>
       ) : null}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" lang={lang}>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4" lang={lang}>
         {list.slice(0, block.mode === 'selected' ? 12 : block.limit).map((c) => (
-          <CourseCard key={c.id} course={c} />
+          <LibraryCourseCard key={c.id} course={c} />
         ))}
       </div>
     </section>

@@ -122,10 +122,59 @@ test('open redirect is ignored after login page', async ({ page }) => {
   await expect(page).toHaveURL(/gamepro-academy|localhost/);
 });
 
-for (const width of [1920, 1440, 1366, 1024, 768, 390, 360]) {
+test('explore: real catalogue, search and filters live in the URL', async ({ page }) => {
+  await page.goto('/courses');
+  const cards = page.locator('[data-course-card]');
+  await expect(cards.first()).toBeVisible();
+  const total = await cards.count();
+  expect(total).toBeGreaterThan(1);
+  const firstTitle = (await cards.first().locator('h3').innerText()).trim();
+  await page.getByRole('searchbox').fill(firstTitle.slice(0, 12));
+  await expect(page).toHaveURL(/[?&]q=/);
+  expect(await cards.count()).toBeLessThanOrEqual(total);
+  await page.getByRole('searchbox').fill('zzzz-nada-encontrado-zzzz');
+  await expect(cards).toHaveCount(0);
+  await page.getByRole('button', { name: /limpar filtros|clear filters|limpiar|effacer/i }).click();
+  await expect(cards).toHaveCount(total);
+});
+
+test('course page: hero, tabs and a locked curriculum for visitors', async ({ page }) => {
+  await page.goto('/courses');
+  await page.locator('[data-course-card]').first().click();
+  await expect(page.locator('[data-course-hero] h1')).toBeVisible();
+  const tabs = page.getByRole('tab');
+  expect(await tabs.count()).toBeGreaterThanOrEqual(2);
+  await tabs.nth(1).click();
+  const modules = page.locator('[data-curriculum="page"] [data-module]');
+  await expect(modules.first()).toBeVisible();
+  const toggle = modules.first().getByRole('button').first();
+  const expanded = await toggle.getAttribute('aria-expanded');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', expanded === 'true' ? 'false' : 'true');
+  // Visitors see the syllabus but cannot open lessons.
+  await expect(page.locator('[data-curriculum="page"] a[href^="/learn/"]')).toHaveCount(0);
+  await expect(
+    page.getByRole('link', { name: /entrar|sign in|iniciar sesión|connexion/i }).first(),
+  ).toBeVisible();
+});
+
+test('my courses requires a session', async ({ page }) => {
+  await page.goto('/my-courses');
+  await expect(page).toHaveURL(/\/login\?next=/);
+});
+
+for (const width of [1920, 1440, 1366, 1024, 768, 430, 390, 360]) {
   test(`no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const path of ['/', '/courses', '/login', '/register', '/reset-password']) {
+    const paths = ['/', '/courses', '/login', '/register', '/reset-password'];
+    await page.goto('/courses');
+    const href = await page
+      .locator('[data-course-card]')
+      .first()
+      .getAttribute('href', { timeout: 10_000 })
+      .catch(() => null);
+    if (href) paths.push(href);
+    for (const path of paths) {
       await page.goto(path);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

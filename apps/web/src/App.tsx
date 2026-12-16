@@ -1,10 +1,10 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Layout } from './components/Layout';
 import { Spinner } from './components/ui';
-import { AuthProvider } from './lib/auth';
+import { AuthProvider, useAuth } from './lib/auth';
 import { supabase } from './lib/supabase';
 import { HomePage } from './pages/HomePage';
 import { CatalogPage } from './pages/CatalogPage';
@@ -51,6 +51,15 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
 });
 
+function RequireSession({ children }: { children: React.ReactNode }) {
+  const { session, loading } = useAuth();
+  const { pathname } = useLocation();
+  const { t } = useTranslation();
+  if (loading) return <Spinner label={t('loading')} />;
+  if (!session) return <Navigate to={`/login?next=${encodeURIComponent(pathname)}`} replace />;
+  return <>{children}</>;
+}
+
 function NotFound() {
   const { t } = useTranslation();
   return <p className="text-white/60">{t('not_found')}</p>;
@@ -91,6 +100,14 @@ function SiteRoutes() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/courses" element={<CatalogPage />} />
+          <Route
+            path="/my-courses"
+            element={
+              <RequireSession>
+                <CatalogPage mine />
+              </RequireSession>
+            }
+          />
           <Route path="/courses/:slug" element={<CoursePage />} />
           <Route path="/learn/:slug" element={<LearnPage />} />
           <Route path="/learn/:slug/:lessonId" element={<LearnPage />} />
