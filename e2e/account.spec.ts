@@ -50,6 +50,19 @@ test.describe('student account', () => {
     const h = { authorization: `Bearer ${token}` };
     expect((await request.get(`${api}/v1/admin/courses`, { headers: h })).status()).toBe(403);
     expect((await request.get(`${api}/v1/admin/stats`, { headers: h })).status()).toBe(403);
+    // Students module: list, export (IPs/e-mails) and account changes are admin-only.
+    expect((await request.get(`${api}/v1/admin/students`, { headers: h })).status()).toBe(403);
+    expect(
+      (await request.get(`${api}/v1/admin/students/export.csv`, { headers: h })).status(),
+    ).toBe(403);
+    expect(
+      (
+        await request.post(`${api}/v1/admin/students`, {
+          headers: h,
+          data: { email: 'nao-deveria@example.invalid', display_name: 'x' },
+        })
+      ).status(),
+    ).toBe(403);
     const create = await request.post(`${api}/v1/admin/courses`, {
       headers: h,
       data: { slug: 'nao-deveria-existir', translations: { 'pt-BR': { title: 'x' } } },
