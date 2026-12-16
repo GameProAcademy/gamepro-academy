@@ -37,6 +37,12 @@ const AdminCourses = lazy(() =>
 const AdminTracks = lazy(() =>
   import('./pages/admin/AdminTracks').then((m) => ({ default: m.AdminTracks })),
 );
+const AdminStudents = lazy(() =>
+  import('./pages/admin/AdminStudents').then((m) => ({ default: m.AdminStudents })),
+);
+const AdminStudentDetail = lazy(() =>
+  import('./pages/admin/AdminStudents').then((m) => ({ default: m.AdminStudentDetail })),
+);
 const AdminQuizzes = lazy(() =>
   import('./pages/admin/AdminQuizzes').then((m) => ({ default: m.AdminQuizzes })),
 );
@@ -130,6 +136,8 @@ function SiteRoutes() {
             <Route path="tracks" element={<AdminTracks />} />
             <Route path="quizzes" element={<AdminQuizzes />} />
             <Route path="quizzes/:lessonId" element={<AdminQuizEdit />} />
+            <Route path="students" element={<AdminStudents />} />
+            <Route path="students/:id" element={<AdminStudentDetail />} />
             <Route path="pages" element={<AdminPages />} />
             <Route path="pages/:id" element={<AdminPageEditor />} />
           </Route>

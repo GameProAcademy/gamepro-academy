@@ -10,6 +10,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../lib/auth';
 import { db } from '../lib/supabase';
+import { env } from '../lib/env';
 import {
   AuthAlert,
   AuthButton,
@@ -219,6 +220,16 @@ export function RegisterPage() {
     setLoading(false);
     // Generic: never says whether the e-mail is already registered.
     if (err) return setError(t(k('register_genericError')));
+    // Lets the API record the sign-up IP (server side, from the edge). Fire-and-forget: a
+    // failure here never affects the sign-up.
+    if (env.apiUrl) {
+      void fetch(`${env.apiUrl}/v1/public/signup-event`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+        keepalive: true,
+      }).catch(() => undefined);
+    }
     setDone(true);
   }
 

@@ -17,6 +17,8 @@ const envSchema = z.object({
   R2_ACCESS_KEY_ID: z.string().min(16).optional(),
   R2_SECRET_ACCESS_KEY: z.string().min(32).optional(),
   R2_BUCKET: z.string().default('gamepro-academy-private'),
+  /** Public site, used in links sent by e-mail (e.g. the student's set-password link). */
+  WEB_ORIGIN: z.string().url().default('https://gamepro.academy'),
 });
 
 export type Env = z.infer<typeof envSchema>;

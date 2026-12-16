@@ -3,6 +3,7 @@ import { buildApp } from './app';
 import { loadEnv } from './env';
 import { supabaseVerifier } from './lib/auth';
 import { supabaseAdminRepo } from './modules/admin/repo';
+import { supabaseStudentsRepo } from './modules/students/repo';
 import { r2Storage } from './modules/files/storage';
 
 const env = loadEnv();
@@ -54,6 +55,7 @@ const app = await buildApp({
     : new Proxy({} as ReturnType<typeof supabaseAdminRepo>, {
         get: () => () => Promise.reject(new Error('database not configured')),
       }),
+  students: admin ? supabaseStudentsRepo(admin) : undefined,
   storage:
     env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY
       ? r2Storage({

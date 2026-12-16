@@ -27,7 +27,7 @@ import type { AdminRepo, TranslationRow } from './repo';
 
 const idParam = z.object({ id: z.string().uuid() });
 
-class HttpError extends Error {
+export class HttpError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
@@ -37,7 +37,7 @@ class HttpError extends Error {
   }
 }
 
-function parse<T>(schema: z.ZodType<T>, value: unknown): T {
+export function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   const r = schema.safeParse(value);
   if (!r.success) {
     throw new HttpError(

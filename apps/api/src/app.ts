@@ -9,6 +9,8 @@ import type { AdminRepo } from './modules/admin/repo';
 import { fileRoutes, type FilesRepo } from './modules/files/routes';
 import type { ObjectStorage } from './modules/files/storage';
 import { videoRoutes } from './modules/videos/routes';
+import { studentRoutes } from './modules/students/routes';
+import type { StudentsRepo } from './modules/students/repo';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -26,6 +28,7 @@ export interface AppDeps {
   repo: AdminRepo;
   storage?: ObjectStorage | null;
   files?: FilesRepo;
+  students?: StudentsRepo;
   checkDatabase: () => Promise<boolean>;
 }
 
@@ -81,6 +84,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   videoRoutes(app);
   adminRoutes(app, deps.repo);
+  studentRoutes(
+    app,
+    deps.students ??
+      new Proxy({} as StudentsRepo, {
+        get: () => () => Promise.reject(new Error('database not configured')),
+      }),
+    deps.repo,
+    deps.env.WEB_ORIGIN,
+  );
   fileRoutes(
     app,
     deps.storage ?? null,
