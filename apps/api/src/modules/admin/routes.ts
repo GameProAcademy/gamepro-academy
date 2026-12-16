@@ -14,6 +14,10 @@ import {
   primaryReadyForPublish,
   quizInput,
   reorderInput,
+  idListInput,
+  slugify,
+  trackInput,
+  trackPatch,
   type Locale,
 } from '@gamepro/shared';
 import type { AdminRepo, TranslationRow } from './repo';
@@ -299,6 +303,62 @@ export function adminRoutes(app: FastifyInstance, repo: AdminRepo): void {
   /* -------------------------------------------------------------------- page builder */
 
   const pages = { preHandler: can('pages.manage') };
+
+  // ------------------------------------------------------------- learning tracks (trilhas)
+  app.get('/v1/admin/tracks', manage, async () => ({ tracks: await repo.listTracks() }));
+
+  app.post('/v1/admin/tracks', manage, async (req, reply) => {
+    const body = parse(trackInput, req.body);
+    const slug = body.slug ?? slugify(body.names['pt-BR'] ?? '');
+    if (!/^[a-z0-9-]{2,64}$/.test(slug)) throw new HttpError(400, 'invalid_input');
+    const { id } = await repo.createTrack({ slug, names: body.names as Record<string, string> });
+    await repo.audit(actor(req), 'track.create', 'category', id, { slug });
+    return reply.code(201).send({ id, slug });
+  });
+
+  app.put('/v1/admin/tracks/order', manage, async (req) => {
+    const { ids } = parse(reorderInput, req.body);
+    await repo.reorderTracks(ids);
+    await repo.audit(actor(req), 'track.reorder', 'category', ids[0] ?? '', { count: ids.length });
+    return { ok: true };
+  });
+
+  app.patch('/v1/admin/tracks/:id', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const body = parse(trackPatch, req.body);
+    const patch: { slug?: string; names?: Record<string, string> } = {};
+    if (body.slug) patch.slug = body.slug;
+    if (body.names) {
+      if (!body.names['pt-BR']) throw new HttpError(400, 'invalid_input');
+      patch.names = body.names as Record<string, string>;
+    }
+    if (!(await repo.updateTrack(id, patch))) return reply.code(404).send({ error: 'not_found' });
+    await repo.audit(actor(req), 'track.update', 'category', id, patch);
+    return { ok: true };
+  });
+
+  app.delete('/v1/admin/tracks/:id', manage, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    if (!(await repo.removeTrack(id))) return reply.code(404).send({ error: 'not_found' });
+    await repo.audit(actor(req), 'track.delete', 'category', id);
+    return reply.code(204).send();
+  });
+
+  app.put('/v1/admin/tracks/:id/courses', manage, async (req) => {
+    const { id } = parse(idParam, req.params);
+    const { ids } = parse(idListInput, req.body);
+    await repo.setTrackCourses(id, [...new Set(ids)]);
+    await repo.audit(actor(req), 'track.courses', 'category', id, { count: ids.length });
+    return { ok: true };
+  });
+
+  app.put('/v1/admin/courses/:id/tracks', manage, async (req) => {
+    const { id } = parse(idParam, req.params);
+    const { ids } = parse(idListInput, req.body);
+    await repo.setCourseTracks(id, [...new Set(ids)]);
+    await repo.audit(actor(req), 'course.tracks', 'course', id, { count: ids.length });
+    return { ok: true };
+  });
 
   app.get('/v1/admin/pages', pages, async () => ({ pages: await repo.listPages() }));
 

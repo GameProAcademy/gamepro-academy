@@ -318,6 +318,9 @@
     "instructor": "Instrutor",
     "profile_overview": "Visão geral",
     "personal_info": "Informações pessoais",
-    "modules_label": "Módulos"
+    "modules_label": "Módulos",
+    "rail_prev": "Cursos anteriores",
+    "rail_next": "Próximos cursos",
+    "see_track": "Ver trilha"
   }
 }

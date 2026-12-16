@@ -8,7 +8,9 @@ import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { parseVideoUrl, type PageBlock } from '@gamepro/shared';
-import { LibraryCourseCard } from '../lms/LibraryParts';
+import { CourseRail, LibraryCourseCard, RailItem, resumeHref } from '../lms/LibraryParts';
+import { TrackRails } from './TrackRails';
+import { useLibrary } from '../../lib/useLibrary';
 import { VideoPlayer } from '../player/VideoPlayer';
 import { MapScene } from '../vgl/MapScene';
 import { HudLabel, TacticalBackdrop } from '../vgl/TacticalBackdrop';
@@ -60,19 +62,25 @@ function CoursesBlock({
       : block.mode === 'featured'
         ? all.filter((c) => c.featured)
         : [...all].reverse();
+  const { entries, states, session } = useLibrary();
+  const shown = list.slice(0, block.mode === 'selected' ? 12 : block.limit);
+  if (shown.length === 0) return null;
   return (
-    <section>
-      {block.heading ? (
-        <h2 className="mb-4 font-display text-xl font-bold uppercase tracking-tight">
-          {block.heading}
-        </h2>
-      ) : null}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4" lang={lang}>
-        {list.slice(0, block.mode === 'selected' ? 12 : block.limit).map((c) => (
-          <LibraryCourseCard key={c.id} course={c} />
+    <div lang={lang}>
+      <CourseRail railId={block.id} title={block.heading ?? ''}>
+        {shown.map((c, i) => (
+          <RailItem key={c.id}>
+            <LibraryCourseCard
+              course={c}
+              entry={entries.get(c.id)}
+              state={session ? states.get(c.id) : undefined}
+              index={i}
+              href={resumeHref(c, entries.get(c.id))}
+            />
+          </RailItem>
         ))}
-      </div>
-    </section>
+      </CourseRail>
+    </div>
   );
 }
 
@@ -109,6 +117,8 @@ export function PageBlocks({ blocks, lang }: { blocks: PageBlock[]; lang: string
             </section>
           )}
           {b.type === 'courses' && <CoursesBlock block={b} lang={lang} />}
+          {b.type === 'track' && b.track ? <TrackRails slug={b.track} heading={b.heading} /> : null}
+          {b.type === 'all_tracks' && <TrackRails />}
           {b.type === 'callout' && (
             <section
               className={cx(

@@ -15,12 +15,15 @@ import {
   CardSkeletons,
   ContinueCard,
   CourseCover,
-  LIBRARY_GRID,
-  LibraryCourseCard,
+  CourseRail,
   Meter,
   SectionHeader,
 } from '../components/lms/LibraryParts';
 import { Button } from '../components/ui';
+import { HOME_PAGE_SLUG } from '@gamepro/shared';
+import { fetchPublishedPage } from '../lib/pages';
+import { PageBlocks } from '../components/blocks/PageBlocks';
+import { TrackRails } from '../components/blocks/TrackRails';
 
 export function HomePage() {
   const { session } = useAuth();
@@ -32,10 +35,6 @@ export function HomePage() {
 /* ------------------------------------------------------------------------------------------- */
 function PublicHome() {
   const { t } = useTranslation();
-  const { catalog } = useLibrary();
-  const courses = catalog.data ?? [];
-  const featured = courses.filter((c) => c.featured);
-  const preview = (featured.length >= 5 ? featured : courses).slice(0, 10);
   return (
     <div className="space-y-14">
       <section className="relative -mx-4 overflow-hidden border-y border-line px-4 py-14 sm:mx-0 sm:rounded-3xl sm:border sm:px-12 sm:py-20">
@@ -93,33 +92,7 @@ function PublicHome() {
         </ul>
       </section>
 
-      <section aria-label={t('lms.explore_title')}>
-        <SectionHeader
-          title={t('lms.explore_title')}
-          count={courses.length || undefined}
-          action={
-            <Link
-              to="/courses"
-              className="inline-flex items-center gap-1 text-sm text-lime-brand hover:underline"
-            >
-              {t('lms.explore_more')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          }
-        />
-        {catalog.isLoading ? (
-          <CardSkeletons count={5} />
-        ) : catalog.isError ? (
-          <LoadError onRetry={() => void catalog.refetch()} />
-        ) : preview.length === 0 ? (
-          <p className="text-muted-fg">{t('lms.no_courses_available')}</p>
-        ) : (
-          <div className={LIBRARY_GRID}>
-            {preview.map((c, i) => (
-              <LibraryCourseCard key={c.id} course={c} index={i} />
-            ))}
-          </div>
-        )}
-      </section>
+      <HomeBlocks />
     </div>
   );
 }
@@ -127,8 +100,30 @@ function PublicHome() {
 /* ------------------------------------------------------------------------------------------- */
 /* Signed-in: student library (Premier library + Momentum "welcome back")                      */
 /* ------------------------------------------------------------------------------------------- */
+/**
+ * Everything below "Continue learning": the published page "inicio" built in Admin › Páginas, or,
+ * until it exists, one rail per learning track in admin order.
+ */
+function HomeBlocks() {
+  const { i18n } = useTranslation();
+  const page = useQuery({
+    queryKey: ['public-page', HOME_PAGE_SLUG, i18n.language],
+    queryFn: () => fetchPublishedPage(HOME_PAGE_SLUG, i18n.language),
+  });
+  if (page.isLoading) return <CardSkeletons count={5} />;
+  return (
+    <div data-home-blocks={page.data ? 'page' : 'tracks'}>
+      {page.data ? (
+        <PageBlocks blocks={page.data.document.blocks} lang={page.data.locale} />
+      ) : (
+        <TrackRails />
+      )}
+    </div>
+  );
+}
+
 function StudentHome() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { session, catalog, library, states } = useLibrary();
   const profile = useQuery({
     queryKey: ['profile', session?.user.id],
@@ -153,11 +148,6 @@ function StudentHome() {
     .filter((e) => states.get(e.course_id) === 'completed')
     .sort((a, b) => (b.completed_at ?? '').localeCompare(a.completed_at ?? ''));
   const started = rows.filter((e) => states.get(e.course_id) !== 'not_started');
-  const notStarted = courses.filter((c) => states.get(c.id) === 'not_started');
-  const recommended = [
-    ...notStarted.filter((c) => c.featured),
-    ...notStarted.filter((c) => !c.featured),
-  ].slice(0, 10);
   const overall = started.length
     ? Math.round(started.reduce((n, e) => n + e.percent, 0) / started.length)
     : 0;
@@ -262,92 +252,44 @@ function StudentHome() {
         />
       ) : null}
 
-      {inProgress.length > 0 ? (
-        <section aria-label={t('lms.continue_title')} data-section="continue">
-          <SectionHeader title={t('lms.continue_title')} count={inProgress.length} />
-          <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-            {inProgress.slice(0, 6).map((e, i) => {
+      <section aria-label={t('lms.continue_title')} data-section="continue">
+        {inProgress.length > 0 ? (
+          <CourseRail railId="continue" title={t('lms.continue_title')}>
+            {inProgress.map((e, i) => {
               const c = byId.get(e.course_id);
               return c ? (
-                <ContinueCard
-                  key={e.course_id}
-                  course={c}
-                  entry={e}
-                  index={i}
-                  nextTitle={e.next_lesson_id ? titles.data?.get(e.next_lesson_id) : undefined}
-                />
+                <div key={e.course_id} className="w-[300px] shrink-0 snap-start sm:w-[380px]">
+                  <ContinueCard
+                    course={c}
+                    entry={e}
+                    index={i}
+                    nextTitle={e.next_lesson_id ? titles.data?.get(e.next_lesson_id) : undefined}
+                  />
+                </div>
               ) : null;
             })}
-          </div>
-        </section>
-      ) : null}
-
-      <section aria-label={t('lms.my_courses_title')} data-section="my-courses">
-        <SectionHeader
-          title={t('lms.my_courses_title')}
-          count={started.length}
-          action={
-            started.length > 0 ? (
-              <Link to="/my-courses" className="text-sm text-lime-brand hover:underline">
-                {t('lms.explore_more')}
-              </Link>
-            ) : undefined
-          }
-        />
-        {loading ? (
-          <CardSkeletons count={4} />
-        ) : started.length === 0 ? (
-          <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-line px-5 py-8">
-            <p className="text-muted-fg">{t('lms.my_courses_empty')}</p>
-            <Link
-              to="/courses"
-              className="inline-flex min-h-10 items-center gap-1 rounded-md border border-line px-4 text-sm hover:border-lime-brand hover:text-lime-brand"
-            >
-              {t('lms.explore_cta')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
+          </CourseRail>
         ) : (
-          <div className={LIBRARY_GRID}>
-            {started.slice(0, 10).map((e, i) => {
-              const c = byId.get(e.course_id);
-              return c ? (
-                <LibraryCourseCard
-                  key={c.id}
-                  course={c}
-                  entry={e}
-                  state={states.get(c.id)}
-                  index={i}
-                />
-              ) : null;
-            })}
-          </div>
+          <>
+            <SectionHeader title={t('lms.continue_title')} />
+            {loading ? (
+              <div className="lms-skeleton h-32 w-full max-w-md" />
+            ) : (
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-line px-5 py-6">
+                <p className="text-muted-fg">{t('lms.my_courses_empty')}</p>
+                <Link
+                  to="/courses"
+                  className="inline-flex min-h-10 items-center gap-1 rounded-md border border-line px-4 text-sm hover:border-lime-brand hover:text-lime-brand"
+                >
+                  {t('lms.explore_cta')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
+            )}
+          </>
         )}
       </section>
 
-      {completed.length > 0 ? (
-        <CompletedList entries={completed} byId={byId} lang={i18n.language} />
-      ) : null}
-
-      {recommended.length > 0 ? (
-        <section aria-label={t('lms.explore_title')} data-section="explore">
-          <SectionHeader
-            title={t('lms.explore_title')}
-            action={
-              <Link
-                to="/courses"
-                className="inline-flex items-center gap-1 text-sm text-lime-brand hover:underline"
-              >
-                {t('lms.explore_more')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            }
-          />
-          <div className={LIBRARY_GRID}>
-            {recommended.map((c, i) => (
-              <LibraryCourseCard key={c.id} course={c} state="not_started" index={i} />
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <HomeBlocks />
     </div>
   );
 }

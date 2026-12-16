@@ -79,3 +79,34 @@ export function primaryReadyForPublish(
   const pt = translations['pt-BR'];
   return Boolean(pt && pt.status === 'published' && pt.title.trim().length > 0);
 }
+
+/* ---------------------------------------------------------------- learning tracks (trilhas) */
+
+/** A learning track is a course category (`public.categories`): names per language, pt-BR required. */
+export const trackInput = z.object({
+  slug: z
+    .string()
+    .regex(/^[a-z0-9-]{2,64}$/, 'Use letras minúsculas, números e hífens (2–64).')
+    .optional(),
+  names: z
+    .partialRecord(localeEnum, shortText(80).min(1))
+    .refine((n) => Boolean(n['pt-BR']), { message: 'O nome em português (Brasil) é obrigatório.' }),
+});
+export type TrackInput = z.infer<typeof trackInput>;
+export const trackPatch = z.object({
+  slug: trackInput.shape.slug,
+  names: z.partialRecord(localeEnum, shortText(80).min(1)).optional(),
+});
+export const idListInput = z.object({ ids: z.array(z.string().uuid()).max(500) });
+
+/** Slug from a display name: accents removed, lower case, hyphens. */
+export function slugify(value: string, max = 64): string {
+  return value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, max)
+    .replace(/-+$/g, '');
+}

@@ -150,6 +150,32 @@ h4,
   box-shadow: 0 10px 30px -12px color-mix(in oklab, var(--color-lime-brand) 35%, transparent);
 }
 
+/* Native form controls follow the dark theme (dropdown lists were rendering white on Windows). */
+:root {
+  color-scheme: dark;
+}
+select,
+select option,
+select optgroup {
+  background-color: var(--color-graphite);
+  color: #fff;
+}
+select option:checked {
+  background-color: var(--color-slate-panel);
+}
+
+/* Language menu: same entrance as the CS2 PRO Radix select (fade + zoom 95%). */
+@keyframes lang-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+}
+.lang-pop {
+  transform-origin: top right;
+  animation: lang-pop 120ms ease-out both;
+}
+
 /* LMS 3.0: skeletons, accordion height transition, completion pop (all reduced-motion safe). */
 @keyframes lms-shimmer {
   from {

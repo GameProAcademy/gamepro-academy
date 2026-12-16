@@ -158,6 +158,34 @@ test('course page: hero, tabs and a locked curriculum for visitors', async ({ pa
   ).toBeVisible();
 });
 
+test('home: learning-track rails scroll with arrows and cards open the lesson', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('/');
+  const rail = page.locator('[data-home-blocks] [data-rail]').first();
+  await expect(rail).toBeVisible();
+  const card = rail.locator('[data-course-card]').first();
+  await expect(card).toHaveAttribute('href', /^\/learn\//);
+  if (!isMobile) {
+    // Find a rail that overflows; its "previous" arrow starts disabled (first card).
+    const rails = page.locator('[data-home-blocks] [data-rail]');
+    for (let i = 0; i < (await rails.count()); i++) {
+      const r = rails.nth(i);
+      const next = r.locator('[data-rail-next]');
+      if (await next.isEnabled()) {
+        await expect(r.locator('[data-rail-prev]')).toBeDisabled();
+        await next.click();
+        await expect(r.locator('[data-rail-prev]')).toBeEnabled();
+        break;
+      }
+    }
+  }
+  // Visitors are sent to sign in before the lesson.
+  await card.click();
+  await expect(page).toHaveURL(/\/login\?next=/);
+});
+
 test('my courses requires a session', async ({ page }) => {
   await page.goto('/my-courses');
   await expect(page).toHaveURL(/\/login\?next=/);

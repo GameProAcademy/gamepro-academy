@@ -39,3 +39,33 @@ describe('admin contracts', () => {
     expect(primaryReadyForPublish({ 'pt-BR': { status: 'published', title: 'x' } })).toBe(true);
   });
 });
+
+describe('learning tracks', () => {
+  it('slugify strips accents and punctuation', async () => {
+    const { slugify } = await import('./admin');
+    expect(slugify('Conhecimentos Estratégicos')).toBe('conhecimentos-estrategicos');
+    expect(slugify('  Bônus!! & Extras ')).toBe('bonus-extras');
+  });
+  it('track names require pt-BR', async () => {
+    const { trackInput } = await import('./admin');
+    expect(trackInput.safeParse({ names: { en: 'X' } }).success).toBe(false);
+    expect(trackInput.safeParse({ names: { 'pt-BR': 'Trilha' } }).success).toBe(true);
+  });
+  it('page documents accept track blocks', async () => {
+    const { pageDocument } = await import('./content');
+    const doc = {
+      version: 1,
+      blocks: [
+        { id: 'a', type: 'track', track: 'treinamento-counter-strike' },
+        { id: 'b', type: 'all_tracks' },
+      ],
+    };
+    expect(pageDocument.safeParse(doc).success).toBe(true);
+    expect(
+      pageDocument.safeParse({
+        version: 1,
+        blocks: [{ id: 'c', type: 'track', track: 'Bad Slug' }],
+      }).success,
+    ).toBe(false);
+  });
+});

@@ -34,6 +34,9 @@ const AdminDashboard = lazy(() =>
 const AdminCourses = lazy(() =>
   import('./pages/admin/AdminCourses').then((m) => ({ default: m.AdminCourses })),
 );
+const AdminTracks = lazy(() =>
+  import('./pages/admin/AdminTracks').then((m) => ({ default: m.AdminTracks })),
+);
 const AdminPages = lazy(() =>
   import('./pages/admin/AdminPages').then((m) => ({ default: m.AdminPages })),
 );
@@ -118,6 +121,7 @@ function SiteRoutes() {
             <Route index element={<AdminDashboard />} />
             <Route path="courses" element={<AdminCourses />} />
             <Route path="courses/:id" element={<AdminCourseEditor />} />
+            <Route path="tracks" element={<AdminTracks />} />
             <Route path="pages" element={<AdminPages />} />
             <Route path="pages/:id" element={<AdminPageEditor />} />
           </Route>

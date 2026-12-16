@@ -292,7 +292,7 @@ export function LearnPage() {
   );
 
   return (
-    <div className="-mx-4 -my-8 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[360px_minmax(0,1fr)]">
+    <div className="-mx-4 -my-8 lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
       <aside
         className="hidden border-r border-line/70 bg-graphite/40 lg:sticky lg:top-[var(--header-h,65px)] lg:block lg:h-[calc(100dvh-var(--header-h,65px))]"
         data-player-sidebar

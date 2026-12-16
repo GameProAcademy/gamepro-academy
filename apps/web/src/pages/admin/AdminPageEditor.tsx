@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Copy, ExternalLink, Plus, Trash2 } from 'lucide-react';
 import {
+  HOME_PAGE_SLUG,
   pageDocument,
   VIDEO_PROVIDERS,
   type Locale,
@@ -14,6 +15,7 @@ import { HudLabel } from '../../components/vgl/TacticalBackdrop';
 import { PageBlocks } from '../../components/blocks/PageBlocks';
 import { MAPS } from '../../lib/cs2/assets';
 import { api } from '../../lib/api';
+import { useAdminTracks } from './AdminTracks';
 import { errorText, input, Labeled, textarea } from './AdminCourseEditor';
 import { LocaleTabs } from './LocaleTabs';
 
@@ -34,6 +36,8 @@ const BLOCK_LABEL: Record<PageBlock['type'], string> = {
   hero: 'Destaque (hero)',
   text: 'Texto',
   courses: 'Lista de cursos',
+  track: 'Trilha de Aprendizado',
+  all_tracks: 'Todas as trilhas',
   callout: 'Aviso',
   video: 'Vídeo',
   stats: 'Números',
@@ -51,6 +55,10 @@ function blank(type: PageBlock['type']): PageBlock {
       return { id, type, body: 'Escreva aqui.' };
     case 'courses':
       return { id, type, mode: 'featured', slugs: [], limit: 4 };
+    case 'track':
+      return { id, type, track: '' };
+    case 'all_tracks':
+      return { id, type };
     case 'callout':
       return { id, type, tone: 'lime', title: 'Aviso importante' };
     case 'video':
@@ -164,7 +172,7 @@ function Editor({ page }: { page: PageDetail }) {
             </Badge>
             {page.status === 'published' && (
               <Link
-                to={`/p/${page.slug}`}
+                to={page.slug === HOME_PAGE_SLUG ? '/' : `/p/${page.slug}`}
                 target="_blank"
                 className="inline-flex items-center gap-1 text-sm text-lime-brand hover:underline"
               >
@@ -412,6 +420,14 @@ function BlockForm({
           )}
         </>
       );
+    case 'track':
+      return <TrackBlockForm block={b} onChange={onChange} />;
+    case 'all_tracks':
+      return (
+        <p className="text-sm text-muted-fg">
+          Mostra todas as trilhas, uma fileira por trilha, na ordem definida em Cursos › Trilhas.
+        </p>
+      );
     case 'callout':
       return (
         <>
@@ -497,4 +513,40 @@ function BlockForm({
         </>
       );
   }
+}
+
+function TrackBlockForm({
+  block: b,
+  onChange,
+}: {
+  block: Extract<PageBlock, { type: 'track' }>;
+  onChange: (p: Partial<PageBlock>) => void;
+}) {
+  const tracks = useAdminTracks();
+  return (
+    <>
+      <Labeled label="Trilha">
+        <select
+          className={input}
+          value={b.track}
+          onChange={(e) => onChange({ track: e.target.value } as Partial<PageBlock>)}
+        >
+          <option value="">Escolha uma trilha…</option>
+          {(tracks.data ?? []).map((t) => (
+            <option key={t.id} value={t.slug}>
+              {t.names['pt-BR'] ?? t.slug}
+            </option>
+          ))}
+        </select>
+      </Labeled>
+      <Labeled label="Título (opcional; vazio = nome da trilha no idioma do aluno)">
+        <input
+          className={input}
+          maxLength={160}
+          value={b.heading ?? ''}
+          onChange={(e) => onChange({ heading: e.target.value || undefined } as Partial<PageBlock>)}
+        />
+      </Labeled>
+    </>
+  );
 }

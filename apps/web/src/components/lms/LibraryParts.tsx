@@ -1,7 +1,14 @@
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Award, CheckCircle2, CircleDashed, PlayCircle } from 'lucide-react';
+import {
+  Award,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  CircleDashed,
+  PlayCircle,
+} from 'lucide-react';
 import type { Locale } from '@gamepro/shared';
 import { pick, type CourseSummary } from '../../lib/catalog';
 import { coverUrl } from '../../lib/uploads';
@@ -129,11 +136,14 @@ export function LibraryCourseCard({
   entry,
   state,
   index = 0,
+  href,
 }: {
   course: CourseSummary;
   entry?: LibraryEntry;
   state?: CourseState;
   index?: number;
+  /** Destination; defaults to the course page. Home rails open the lesson to resume instead. */
+  href?: string;
 }) {
   const { t, i18n } = useTranslation();
   const tr = pick(course.course_translations, i18n.language);
@@ -148,7 +158,7 @@ export function LibraryCourseCard({
 
   return (
     <Link
-      to={`/courses/${course.slug}`}
+      to={href ?? `/courses/${course.slug}`}
       data-course-card={course.slug}
       style={{ '--vgl-i': Math.min(index, 8) } as React.CSSProperties}
       className="group vgl-rise flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-graphite/70 transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-lime-brand/50 hover:shadow-[0_14px_40px_-18px_color-mix(in_oklab,var(--color-lime-brand)_45%,transparent)] focus-visible:border-lime-brand motion-reduce:hover:translate-y-0"
@@ -286,6 +296,7 @@ export function SectionHeader({
   action?: ReactNode;
   count?: number;
 }) {
+  if (!title && !action) return null;
   return (
     <div className="mb-4 flex items-end justify-between gap-3">
       <h2 className="flex items-baseline gap-2 font-display text-xl font-bold uppercase tracking-tight">
@@ -317,3 +328,100 @@ export function CardSkeletons({ count = 4 }: { count?: number }) {
 
 export const LIBRARY_GRID =
   'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 2xl:grid-cols-5';
+
+/** Where a home card goes: the lesson the student stopped at, or the course's first lesson. */
+export function resumeHref(course: Pick<CourseSummary, 'slug'>, entry?: LibraryEntry): string {
+  return entry?.next_lesson_id
+    ? `/learn/${course.slug}/${entry.next_lesson_id}`
+    : `/learn/${course.slug}`;
+}
+
+/**
+ * Horizontal course rail with previous/next arrows (Netflix-style). The left arrow is disabled at
+ * the first card and the right one at the last; arrows scroll by about one viewport of cards.
+ * Touch and trackpad scrolling work natively (scroll-snap).
+ */
+export function CourseRail({
+  title,
+  action,
+  children,
+  railId,
+}: {
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+  railId: string;
+}) {
+  const { t } = useTranslation();
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    setEdges({
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    });
+  }, []);
+
+  useEffect(() => {
+    measure();
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure, children]);
+
+  const go = (dir: 1 | -1) => {
+    const el = ref.current;
+    if (el) el.scrollBy({ left: dir * Math.max(200, el.clientWidth * 0.85), behavior: 'smooth' });
+  };
+
+  const arrow =
+    'absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-ink/90 text-white shadow-lg backdrop-blur transition hover:border-lime-brand hover:text-lime-brand disabled:pointer-events-none disabled:opacity-0 sm:flex';
+
+  return (
+    <section aria-label={title} data-rail={railId} className="relative">
+      <SectionHeader title={title} action={action} />
+      <div className="relative">
+        <button
+          type="button"
+          className={cx(arrow, '-left-3')}
+          onClick={() => go(-1)}
+          disabled={!edges.left}
+          aria-label={t('lms.rail_prev')}
+          aria-controls={`rail-${railId}`}
+          data-rail-prev
+        >
+          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+        </button>
+        <div
+          id={`rail-${railId}`}
+          ref={ref}
+          onScroll={measure}
+          className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-1 pb-2 [scrollbar-width:none] sm:gap-4 [&::-webkit-scrollbar]:hidden"
+        >
+          {children}
+        </div>
+        <button
+          type="button"
+          className={cx(arrow, '-right-3')}
+          onClick={() => go(1)}
+          disabled={!edges.right}
+          aria-label={t('lms.rail_next')}
+          aria-controls={`rail-${railId}`}
+          data-rail-next
+        >
+          <ChevronRight className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** Fixed-width slot for a card inside a rail. */
+export function RailItem({ children }: { children: ReactNode }) {
+  return <div className="w-[158px] shrink-0 snap-start sm:w-[190px] lg:w-[214px]">{children}</div>;
+}

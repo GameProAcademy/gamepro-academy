@@ -5,7 +5,6 @@ export interface Translated {
   locale: Locale;
   title: string;
   description?: string | null;
-  objectives?: string | null;
 }
 
 export interface CourseSummary {
@@ -75,7 +74,7 @@ export async function fetchCourseTree(slug: string): Promise<CourseTree | null> 
   const { data, error } = await db()
     .from('courses')
     .select(
-      `id, slug, level, featured, certificate_enabled, cover_path, course_translations(locale, title, description, objectives),
+      `id, slug, level, featured, certificate_enabled, cover_path, course_translations(locale, title, description),
        course_categories(category_id),
        modules(id, position, module_translations(locale, title),
          lessons(id, position, required, duration_seconds, allow_pdf_download,

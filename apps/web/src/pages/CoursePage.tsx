@@ -347,16 +347,6 @@ export function CoursePage() {
                   {tr?.description || '—'}
                 </p>
               </section>
-              {tr?.objectives ? (
-                <section>
-                  <h2 className="font-display text-lg font-bold uppercase tracking-tight">
-                    {t('lms.what_you_learn')}
-                  </h2>
-                  <p className="mt-3 whitespace-pre-line leading-relaxed text-white/80">
-                    {tr.objectives}
-                  </p>
-                </section>
-              ) : null}
               <section>
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="font-display text-lg font-bold uppercase tracking-tight">

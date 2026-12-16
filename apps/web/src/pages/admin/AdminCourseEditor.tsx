@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Copy, Pencil, Plus, Trash2 } from 'lucide-react';
 import { LOCALES, type Locale } from '@gamepro/shared';
 import { Button, Card, INPUT, Spinner } from '../../components/ui';
 import { HudLabel } from '../../components/vgl/TacticalBackdrop';
+import { CourseTracksPicker } from './AdminTracks';
 import { api, ApiError } from '../../lib/api';
 import { STATUS_PT } from './AdminCourses';
 import { coverUrl, uploadFile, UPLOAD_ERRORS } from '../../lib/uploads';
@@ -16,8 +17,6 @@ interface Tr {
   status: string;
   title: string;
   description?: string | null;
-  objectives?: string | null;
-  prerequisites?: string | null;
 }
 interface AdminModule {
   id: string;
@@ -83,6 +82,7 @@ export function AdminCourseEditor() {
     <div className="space-y-8">
       {/* Re-mount on fresh server data so the form never shows stale values. */}
       <CourseSettings key={q.dataUpdatedAt} course={course} onSaved={refresh} />
+      <CourseTracksPicker courseId={course.id} />
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-xl font-bold uppercase tracking-tight">
@@ -157,8 +157,6 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
                     status: t.status,
                     title: t.title,
                     description: t.description ?? null,
-                    objectives: t.objectives ?? null,
-                    prerequisites: t.prerequisites ?? null,
                   },
                 ],
               ]
@@ -314,22 +312,6 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
               onChange={(e) => setTr({ description: e.target.value })}
             />
           </Labeled>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Labeled label="Objetivos">
-              <textarea
-                className={textarea}
-                value={tr.objectives ?? ''}
-                onChange={(e) => setTr({ objectives: e.target.value })}
-              />
-            </Labeled>
-            <Labeled label="Pré-requisitos">
-              <textarea
-                className={textarea}
-                value={tr.prerequisites ?? ''}
-                onChange={(e) => setTr({ prerequisites: e.target.value })}
-              />
-            </Labeled>
-          </div>
         </div>
       </div>
     </Card>

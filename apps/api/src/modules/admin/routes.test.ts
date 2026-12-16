@@ -280,3 +280,107 @@ describe('admin routes — quizzes and pages', () => {
     expect(repo.setPageStatus).toHaveBeenCalledWith(PAGE, 'published');
   });
 });
+
+describe('admin routes — learning tracks', () => {
+  const TRACK = '22222222-2222-4222-8222-222222222222';
+  const staff = () => fakeRepo({ hasPermission: async () => true });
+
+  it('students cannot manage tracks', async () => {
+    const app = await make(fakeRepo());
+    for (const [method, url] of [
+      ['GET', '/v1/admin/tracks'],
+      ['POST', '/v1/admin/tracks'],
+      ['DELETE', `/v1/admin/tracks/${TRACK}`],
+      ['PUT', `/v1/admin/tracks/${TRACK}/courses`],
+    ] as const) {
+      expect((await app.inject({ method, url, headers: auth, payload: {} })).statusCode).toBe(403);
+    }
+  });
+
+  it('creates a track with a slug derived from the pt-BR name', async () => {
+    const repo = staff();
+    const app = await make(repo);
+    const r = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/tracks',
+      headers: auth,
+      payload: { names: { 'pt-BR': 'Treinamento Counter-Strike', en: 'Counter-Strike Training' } },
+    });
+    expect(r.statusCode).toBe(201);
+    expect(repo.createTrack).toHaveBeenCalledWith({
+      slug: 'treinamento-counter-strike',
+      names: { 'pt-BR': 'Treinamento Counter-Strike', en: 'Counter-Strike Training' },
+    });
+    expect(repo.audit).toHaveBeenCalled();
+  });
+
+  it('requires the pt-BR name', async () => {
+    const app = await make(staff());
+    const r = await app.inject({
+      method: 'POST',
+      url: '/v1/admin/tracks',
+      headers: auth,
+      payload: { names: { en: 'Only English' } },
+    });
+    expect(r.statusCode).toBe(400);
+  });
+
+  it('replaces the courses of a track (deduplicated, uuids only)', async () => {
+    const repo = staff();
+    const app = await make(repo);
+    const ok = await app.inject({
+      method: 'PUT',
+      url: `/v1/admin/tracks/${TRACK}/courses`,
+      headers: auth,
+      payload: { ids: [COURSE, COURSE] },
+    });
+    expect(ok.statusCode).toBe(200);
+    expect(repo.setTrackCourses).toHaveBeenCalledWith(TRACK, [COURSE]);
+    const bad = await app.inject({
+      method: 'PUT',
+      url: `/v1/admin/tracks/${TRACK}/courses`,
+      headers: auth,
+      payload: { ids: ['x'] },
+    });
+    expect(bad.statusCode).toBe(400);
+  });
+
+  it('sets the tracks of a course and reorders tracks', async () => {
+    const repo = staff();
+    const app = await make(repo);
+    expect(
+      (
+        await app.inject({
+          method: 'PUT',
+          url: `/v1/admin/courses/${COURSE}/tracks`,
+          headers: auth,
+          payload: { ids: [TRACK] },
+        })
+      ).statusCode,
+    ).toBe(200);
+    expect(repo.setCourseTracks).toHaveBeenCalledWith(COURSE, [TRACK]);
+    expect(
+      (
+        await app.inject({
+          method: 'PUT',
+          url: '/v1/admin/tracks/order',
+          headers: auth,
+          payload: { ids: [TRACK] },
+        })
+      ).statusCode,
+    ).toBe(200);
+    expect(repo.reorderTracks).toHaveBeenCalledWith([TRACK]);
+  });
+
+  it('delete answers 404 for an unknown track', async () => {
+    const app = await make(
+      fakeRepo({ hasPermission: async () => true, removeTrack: async () => false }),
+    );
+    const r = await app.inject({
+      method: 'DELETE',
+      url: `/v1/admin/tracks/${TRACK}`,
+      headers: auth,
+    });
+    expect(r.statusCode).toBe(404);
+  });
+});

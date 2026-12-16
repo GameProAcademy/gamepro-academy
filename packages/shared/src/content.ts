@@ -107,6 +107,18 @@ export const pageBlock = z.discriminatedUnion('type', [
     slugs: z.array(slugRef).max(12).default([]),
     limit: z.number().int().min(1).max(12).default(4),
   }),
+  /** One learning track (course category) as a scrolling row; heading defaults to its name. */
+  z.object({
+    id: z.string().min(1).max(40),
+    type: z.literal('track'),
+    track: z.string().regex(/^[a-z0-9-]{0,64}$/),
+    heading: text(160).optional(),
+  }),
+  /** Every learning track, in the order set in Admin › Trilhas. */
+  z.object({
+    id: z.string().min(1).max(40),
+    type: z.literal('all_tracks'),
+  }),
   z.object({
     id: z.string().min(1).max(40),
     type: z.literal('callout'),
@@ -137,6 +149,9 @@ export const pageDocument = z.object({
   blocks: z.array(pageBlock).max(40),
 });
 export type PageDocument = z.infer<typeof pageDocument>;
+
+/** Reserved page edited in Admin › Páginas that drives the home page below "Continue learning". */
+export const HOME_PAGE_SLUG = 'inicio';
 
 export const pageSlug = z
   .string()

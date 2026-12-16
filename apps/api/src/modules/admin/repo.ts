@@ -41,6 +41,26 @@ export interface AdminRepo {
   ): Promise<{ version_id: string } | null>;
   setPageStatus(id: string, status: 'draft' | 'published' | 'archived'): Promise<boolean>;
   removePage(id: string): Promise<boolean>;
+  listTracks(): Promise<TrackRow[]>;
+  createTrack(row: { slug: string; names: Record<string, string> }): Promise<{ id: string }>;
+  updateTrack(
+    id: string,
+    patch: { slug?: string; names?: Record<string, string> },
+  ): Promise<boolean>;
+  removeTrack(id: string): Promise<boolean>;
+  reorderTracks(ids: string[]): Promise<void>;
+  /** Replaces the courses of a track. */
+  setTrackCourses(trackId: string, courseIds: string[]): Promise<void>;
+  /** Replaces the tracks of a course. */
+  setCourseTracks(courseId: string, trackIds: string[]): Promise<void>;
+}
+
+export interface TrackRow {
+  id: string;
+  slug: string;
+  position: number;
+  names: Record<string, string>;
+  course_ids: string[];
 }
 
 interface QuizRow {
@@ -330,6 +350,75 @@ export function supabaseAdminRepo(db: SupabaseClient): AdminRepo {
       const { data, error } = await db.from('pages').delete().eq('id', id).select('id');
       if (error) throw error;
       return (data ?? []).length > 0;
+    },
+    async listTracks() {
+      const { data, error } = await db
+        .from('categories')
+        .select('id, slug, position, names, course_categories(course_id)')
+        .order('position')
+        .order('created_at');
+      if (error) throw error;
+      return (
+        (data ?? []) as unknown as (Omit<TrackRow, 'course_ids'> & {
+          course_categories: { course_id: string }[];
+        })[]
+      ).map(({ course_categories, ...t }) => ({
+        ...t,
+        course_ids: course_categories.map((c) => c.course_id),
+      }));
+    },
+    async createTrack(row) {
+      const { data: last } = await db
+        .from('categories')
+        .select('position')
+        .order('position', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      const position = ((last as { position: number } | null)?.position ?? 0) + 1;
+      const { data, error } = await db
+        .from('categories')
+        .insert({ ...row, position })
+        .select('id')
+        .single();
+      if (error) throw error;
+      return { id: (data as { id: string }).id };
+    },
+    async updateTrack(id, patch) {
+      const { data, error } = await db.from('categories').update(patch).eq('id', id).select('id');
+      if (error) throw error;
+      return (data ?? []).length > 0;
+    },
+    async removeTrack(id) {
+      const { data, error } = await db.from('categories').delete().eq('id', id).select('id');
+      if (error) throw error;
+      return (data ?? []).length > 0;
+    },
+    async reorderTracks(ids) {
+      for (const [i, id] of ids.entries()) {
+        const { error } = await db
+          .from('categories')
+          .update({ position: i + 1 })
+          .eq('id', id);
+        if (error) throw error;
+      }
+    },
+    async setTrackCourses(trackId, courseIds) {
+      const { error: del } = await db.from('course_categories').delete().eq('category_id', trackId);
+      if (del) throw del;
+      if (courseIds.length === 0) return;
+      const { error } = await db
+        .from('course_categories')
+        .insert(courseIds.map((course_id) => ({ course_id, category_id: trackId })));
+      if (error) throw error;
+    },
+    async setCourseTracks(courseId, trackIds) {
+      const { error: del } = await db.from('course_categories').delete().eq('course_id', courseId);
+      if (del) throw del;
+      if (trackIds.length === 0) return;
+      const { error } = await db
+        .from('course_categories')
+        .insert(trackIds.map((category_id) => ({ course_id: courseId, category_id })));
+      if (error) throw error;
     },
     async parentOf(table, id) {
       const col = table === 'modules' ? 'course_id' : 'module_id';
