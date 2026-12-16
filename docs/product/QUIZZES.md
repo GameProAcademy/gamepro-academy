@@ -5,9 +5,9 @@
 - **Lista**: todos os quizzes, agrupados por curso, com aula, módulo, nº de perguntas, nota mínima,
   tentativas, idiomas escritos (bandeiras: cheia = todas as perguntas, apagada = nenhuma) e status.
 - **Novo quiz**: escolha o curso e
-  - *Criar quiz final no fim do curso*: cria o módulo "Avaliação final" com a aula "Quiz final"
+  - _Criar quiz final no fim do curso_: cria o módulo "Avaliação final" com a aula "Quiz final"
     (títulos nos 5 idiomas) **em rascunho** (`POST /v1/admin/quizzes`); ou
-  - *Criar quiz na aula escolhida*: aulas existentes sem quiz.
+  - _Criar quiz na aula escolhida_: aulas existentes sem quiz.
 - **Editar** (`/admin/quizzes/:lessonId?course=…`): abas de idioma + editor de perguntas
   (estrutura comum, textos por idioma; vazio = usa pt-BR). "Publicar aula" publica módulo e aula.
 - **Excluir** (`DELETE /v1/admin/quizzes/:lessonId[?lesson=1]`): remove o quiz (tentativas dos
