@@ -28,7 +28,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:p-3">
         {t('skip_to_content')}
       </a>
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-ink/85 backdrop-blur">
+      <header className="glass-header sticky top-0 z-30">
         <div className="mx-auto flex max-w-[1300px] items-center gap-3 px-4 py-2.5">
           <Logo />
           <nav className="ml-2 hidden items-center md:flex" aria-label="Principal">
