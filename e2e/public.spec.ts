@@ -3,11 +3,11 @@ import { expect, test } from '@playwright/test';
 /** Account-free checks against the deployed preview. Safe to run anytime. */
 
 const LOCALES = [
-  ['Português (Brasil)', 'pt-BR', 'Aprenda CS2'],
-  ['English', 'en', 'Learn CS2'],
-  ['Español', 'es', 'Aprende CS2'],
-  ['Français', 'fr', 'Apprenez CS2'],
-  ['Português (Portugal)', 'pt-PT', 'Aprenda CS2 com quem joga ao nível'],
+  ['Português (Brasil)', 'pt-BR', 'A GamePro te prepara'],
+  ['English', 'en', 'GamePro prepares you'],
+  ['Español', 'es', 'GamePro te prepara para ser un'],
+  ['Français', 'fr', 'GamePro vous prépare'],
+  ['Português (Portugal)', 'pt-PT', 'A GamePro prepara-te'],
 ] as const;
 
 const LOCAL = process.env.E2E_LOCAL === '1';
