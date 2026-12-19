@@ -165,7 +165,9 @@
     "legal_privacy": "Privacy Policy",
     "legal_terms": "Terms of Use",
     "login_gameproId": "Sign in with GamePro ID",
-    "login_gameproFailed": "Could not sign in with GamePro ID. Try again or use your e-mail and password."
+    "login_gameproFailed": "Could not sign in with GamePro ID. Please try again.",
+    "login_gameproOnly": "One account and one password for every GamePro platform.",
+    "login_gameproPassword": "Password and security at GamePro ID"
   },
   "vgl": {
     "catalog_subtitle": "{{count}} courses available — from Counter-Strike 2 to creator skills.",

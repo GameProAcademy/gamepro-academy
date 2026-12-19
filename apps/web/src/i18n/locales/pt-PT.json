@@ -165,7 +165,9 @@
     "legal_privacy": "Política de Privacidade",
     "legal_terms": "Termos de Utilização",
     "login_gameproId": "Entrar com GamePro ID",
-    "login_gameproFailed": "Não foi possível entrar com o GamePro ID. Tente de novo ou use o e-mail e a palavra-passe."
+    "login_gameproFailed": "Não foi possível entrar com o GamePro ID. Tente de novo.",
+    "login_gameproOnly": "Uma conta e uma palavra-passe para todas as plataformas GamePro.",
+    "login_gameproPassword": "Palavra-passe e segurança no GamePro ID"
   },
   "vgl": {
     "catalog_subtitle": "{{count}} cursos disponíveis — do Counter-Strike 2 a competências para criadores.",
