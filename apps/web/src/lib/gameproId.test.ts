@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   gameproLogoutUrl,
+  markSigningOut,
   markSilentAttempt,
+  signingOut,
   readCallbackOutcome,
   silentAttemptAllowed,
 } from './gameproId';
@@ -33,5 +35,19 @@ describe('GamePro ID', () => {
     markSilentAttempt(s);
     expect(silentAttemptAllowed(s, site)).toBe(false);
     expect(silentAttemptAllowed(null, site)).toBe(false);
+  });
+});
+
+describe('global sign-out in progress', () => {
+  it('blocks a new sign-in for one minute only', () => {
+    const m = new Map<string, string>();
+    const s = {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+    };
+    expect(signingOut(s, 1_000)).toBe(false);
+    markSigningOut(s, 1_000);
+    expect(signingOut(s, 30_000)).toBe(true);
+    expect(signingOut(s, 62_000)).toBe(false);
   });
 });

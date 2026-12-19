@@ -10,7 +10,12 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../lib/auth';
 import { AuthAlert, AuthButton, AuthLayout } from '../components/auth/AuthKit';
-import { GAMEPRO_ID_ISSUER, readCallbackOutcome, startGameProIdSignIn } from '../lib/gameproId';
+import {
+  GAMEPRO_ID_ISSUER,
+  readCallbackOutcome,
+  signingOut,
+  startGameProIdSignIn,
+} from '../lib/gameproId';
 
 /** Only same-site relative paths are allowed as post-login redirects (no open redirect). */
 export function safeNext(value: string | null): string {
@@ -54,7 +59,8 @@ export function LoginPage() {
   const failed =
     back !== null && readCallbackOutcome(window.location.search, window.location.hash) === 'error';
   // Coming back from the GamePro ID without a session (refused, cancelled): no automatic loop.
-  const auto = !loading && !session && back === null && onRealSite();
+  const auto =
+    !loading && !session && back === null && onRealSite() && !signingOut(window.sessionStorage);
   useHandOver(auto, next);
 
   if (session) return <Navigate to={next} replace />;

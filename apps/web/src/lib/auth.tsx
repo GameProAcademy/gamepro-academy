@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { isLocale, type Locale } from '@gamepro/shared';
 import i18n, { storeLocale } from '../i18n';
 import { supabase } from './supabase';
-import { gameproLogoutUrl } from './gameproId';
+import { gameproLogoutUrl, markSigningOut } from './gameproId';
 
 interface AuthState {
   session: Session | null;
@@ -73,8 +73,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       emailVerified: Boolean(session?.user.email_confirmed_at),
       // Sign out here and then at the GamePro ID, which signs the person out of every product.
       signOut: async () => {
+        // Ending the local session sends protected pages to /login; the mark keeps /login from
+        // starting a GamePro ID sign-in before the global sign-out (signed out and back in).
+        markSigningOut(window.sessionStorage);
         await supabase?.auth.signOut();
         window.location.assign(gameproLogoutUrl());
+        // The page is leaving: callers never navigate anywhere else in the meantime.
+        return new Promise<void>(() => undefined);
       },
       setLocale: async (locale) => {
         storeLocale(locale);
