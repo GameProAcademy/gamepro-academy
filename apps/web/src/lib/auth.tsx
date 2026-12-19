@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { isLocale, type Locale } from '@gamepro/shared';
 import i18n, { storeLocale } from '../i18n';
 import { supabase } from './supabase';
+import { gameproLogoutUrl } from './gameproId';
 
 interface AuthState {
   session: Session | null;
@@ -70,8 +71,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isStaff: roles.some((r) => r === 'admin' || r === 'editor' || r === 'instructor'),
       rolesLoading: Boolean(userId) && roleState?.userId !== userId,
       emailVerified: Boolean(session?.user.email_confirmed_at),
+      // Sign out here and then at the GamePro ID, which signs the person out of every product.
       signOut: async () => {
         await supabase?.auth.signOut();
+        window.location.assign(gameproLogoutUrl());
       },
       setLocale: async (locale) => {
         storeLocale(locale);

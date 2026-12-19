@@ -26,6 +26,7 @@ import {
   passwordScore,
 } from '../components/auth/AuthKit';
 import { cx } from '../components/ui';
+import { readCallbackOutcome, silentAttemptAllowed, startGameProIdSignIn } from '../lib/gameproId';
 
 /** Only same-site relative paths are allowed as post-login redirects (no open redirect). */
 export function safeNext(value: string | null): string {
@@ -48,8 +49,30 @@ export function LoginPage({ initialMode = 'signIn' }: { initialMode?: 'signIn' |
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const next = safeNext(params.get('next'));
+  const gp = params.get('gp');
+  const gpOutcome = gp ? readCallbackOutcome(window.location.search, window.location.hash) : 'ok';
+  const gpFailed = gp === '1' && gpOutcome === 'error';
+  // Single sign-on: with no session here, ask the GamePro ID once per tab session without showing
+  // anything (prompt=none). Signed in there → signed in here; otherwise this form stays.
+  const [silentPending, setSilentPending] = useState(
+    () => !gp && silentAttemptAllowed(typeof window === 'undefined' ? null : window.sessionStorage),
+  );
+  useEffect(() => {
+    if (!silentPending || session) return;
+    let cancelled = false;
+    void (async () => {
+      const { data } = await db().auth.getSession();
+      if (cancelled) return;
+      if (data.session) return;
+      if (!(await startGameProIdSignIn(next, true)) && !cancelled) setSilentPending(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [silentPending, session, next]);
 
   if (session && mode === 'signIn') return <Navigate to={next} replace />;
+  if (silentPending) return null;
 
   async function handleSignIn(event: FormEvent) {
     event.preventDefault();
@@ -132,6 +155,9 @@ export function LoginPage({ initialMode = 'signIn' }: { initialMode?: 'signIn' |
           </div>
         ) : null}
         {error ? <AuthAlert>{error}</AuthAlert> : null}
+        {!error && gpFailed && !isForgot ? (
+          <AuthAlert>{t(k('login_gameproFailed'))}</AuthAlert>
+        ) : null}
         {notice ? <AuthNotice>{notice}</AuthNotice> : null}
         <AuthButton type="submit" className="w-full" disabled={loading}>
           {loading
@@ -155,6 +181,17 @@ export function LoginPage({ initialMode = 'signIn' }: { initialMode?: 'signIn' |
         >
           {isForgot ? t(k('login_backToLogin')) : t(k('login_forgot'))}
         </AuthButton>
+        {!isForgot ? (
+          <AuthButton
+            className="w-full"
+            disabled={loading}
+            data-gamepro-id-login
+            onClick={() => void startGameProIdSignIn(next)}
+          >
+            <img src="/gamepro-icon.png" alt="" className="mr-2 inline size-4 align-[-2px]" />
+            {t(k('login_gameproId'))}
+          </AuthButton>
+        ) : null}
       </form>
     </AuthLayout>
   );
