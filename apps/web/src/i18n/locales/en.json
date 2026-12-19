@@ -163,7 +163,9 @@
     "vgl53_register_strength_strong": "Strong password",
     "vgl53_register_strength_weak": "Weak password",
     "legal_privacy": "Privacy Policy",
-    "legal_terms": "Terms of Use"
+    "legal_terms": "Terms of Use",
+    "login_gameproId": "Sign in with GamePro ID",
+    "login_gameproFailed": "Could not sign in with GamePro ID. Try again or use your e-mail and password."
   },
   "vgl": {
     "catalog_subtitle": "{{count}} courses available — from Counter-Strike 2 to creator skills.",

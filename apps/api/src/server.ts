@@ -56,6 +56,17 @@ const app = await buildApp({
         get: () => () => Promise.reject(new Error('database not configured')),
       }),
   students: admin ? supabaseStudentsRepo(admin) : undefined,
+  backchannel: admin
+    ? {
+        revoke: async (subject: string) => {
+          const { data, error } = await admin.rpc('gamepro_revoke_sessions_by_subject', {
+            _subject: subject,
+          });
+          if (error) throw new Error('revoke failed');
+          return Number(data ?? 0);
+        },
+      }
+    : null,
   storage:
     env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY
       ? r2Storage({

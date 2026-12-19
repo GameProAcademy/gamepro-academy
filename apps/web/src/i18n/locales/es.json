@@ -163,7 +163,9 @@
     "vgl53_register_strength_strong": "Contraseña fuerte",
     "vgl53_register_strength_weak": "Contraseña débil",
     "legal_privacy": "Política de Privacidad",
-    "legal_terms": "Términos de Uso"
+    "legal_terms": "Términos de Uso",
+    "login_gameproId": "Entrar con GamePro ID",
+    "login_gameproFailed": "No se pudo entrar con GamePro ID. Inténtalo de nuevo o usa tu correo y contraseña."
   },
   "vgl": {
     "catalog_subtitle": "{{count}} cursos disponibles — de Counter-Strike 2 a habilidades para creadores.",

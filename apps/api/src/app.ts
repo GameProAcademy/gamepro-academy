@@ -10,6 +10,7 @@ import { fileRoutes, type FilesRepo } from './modules/files/routes';
 import type { ObjectStorage } from './modules/files/storage';
 import { videoRoutes } from './modules/videos/routes';
 import { studentRoutes } from './modules/students/routes';
+import { backchannelRoutes, type Backchannel } from './modules/identity/backchannel';
 import type { StudentsRepo } from './modules/students/repo';
 
 declare module 'fastify' {
@@ -30,6 +31,8 @@ export interface AppDeps {
   files?: FilesRepo;
   students?: StudentsRepo;
   checkDatabase: () => Promise<boolean>;
+  /** GamePro ID back-channel logout (null when the database is not configured). */
+  backchannel?: Backchannel | null;
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
@@ -83,6 +86,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   });
 
   videoRoutes(app);
+  backchannelRoutes(app, deps.backchannel ?? null);
   adminRoutes(app, deps.repo);
   studentRoutes(
     app,
