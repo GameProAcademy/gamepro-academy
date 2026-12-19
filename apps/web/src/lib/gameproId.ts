@@ -68,7 +68,11 @@ export function markSilentAttempt(storage: Pick<Storage, 'setItem'> | null): voi
 }
 
 /** Starts "Entrar com GamePro ID". With `silent`, asks without showing anything (prompt=none). */
-export async function startGameProIdSignIn(next: string, silent = false): Promise<boolean> {
+export async function startGameProIdSignIn(
+  next: string,
+  silent = false,
+  register = false,
+): Promise<boolean> {
   if (!supabase) return false;
   const back = new URL('/login', window.location.origin);
   if (next && next !== '/') back.searchParams.set('next', next);
@@ -79,7 +83,11 @@ export async function startGameProIdSignIn(next: string, silent = false): Promis
     options: {
       redirectTo: back.toString(),
       scopes: 'openid profile email',
-      ...(silent ? { queryParams: { prompt: 'none' } } : {}),
+      ...(silent
+        ? { queryParams: { prompt: 'none' } }
+        : register
+          ? { queryParams: { gp_mode: 'register' } }
+          : {}),
     },
   });
   return !error;

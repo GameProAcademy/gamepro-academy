@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 /**
  * Requires a pre-confirmed test account (GitHub secrets E2E_STUDENT_EMAIL / E2E_STUDENT_PASSWORD).
@@ -6,27 +6,49 @@ import { expect, test } from '@playwright/test';
  */
 const email = process.env.E2E_STUDENT_EMAIL;
 const password = process.env.E2E_STUDENT_PASSWORD;
+const supabaseUrl = process.env.VITE_SUPABASE_URL ?? 'https://yojkjzrcjmhrzqsfpkwp.supabase.co';
+const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '';
+
+/**
+ * Signs the test student in. Since 2026-12-19 the site has no local password form (GamePro ID is
+ * the only way in), so the E2E build gets its session straight from Supabase Auth and stores it
+ * where supabase-js keeps it; everything after that is the real app.
+ */
+async function signIn(page: Page, request: APIRequestContext, to = '/') {
+  const res = await request.post(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
+    headers: { apikey: supabaseKey, 'content-type': 'application/json' },
+    data: { email, password },
+  });
+  expect(res.ok()).toBeTruthy();
+  const session = await res.json();
+  const ref = new URL(supabaseUrl).hostname.split('.')[0];
+  await page.goto('/courses');
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+    `sb-${ref}-auth-token`,
+    JSON.stringify(session),
+  ] as const);
+  await page.goto(to);
+}
 
 test.describe('student account', () => {
   test.skip(!email || !password, 'E2E_STUDENT_EMAIL/PASSWORD not configured');
 
-  test('login, session persists across reload, logout', async ({ page }) => {
-    await page.goto('/login');
-    await page.locator('#email').fill(email ?? '');
-    await page.locator('#password').fill(password ?? '');
-    await page.locator('form button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/$/);
+  test('session persists across reload; sign-out ends it here and goes to the GamePro ID', async ({
+    page,
+    request,
+  }) => {
+    await signIn(page, request);
     await page.reload();
     await expect(page.getByRole('link', { name: /perfil|profile/i })).toBeVisible();
+    await page.route('https://id.gamepro.gg/**', (route) =>
+      route.fulfill({ status: 200, body: 'ok' }),
+    );
     await page.getByRole('button', { name: /sair|sign out|cerrar|déconnecter|terminar/i }).click();
-    await expect(page.getByRole('link', { name: /entrar|sign in/i })).toBeVisible();
+    await expect(page).toHaveURL(/^https:\/\/id\.gamepro\.gg\/oauth\/logout\?client_id=academy/);
   });
 
-  test('non-staff account cannot use the admin panel', async ({ page }) => {
-    await page.goto('/login?next=/admin');
-    await page.locator('#email').fill(email ?? '');
-    await page.locator('#password').fill(password ?? '');
-    await page.locator('form button[type="submit"]').click();
+  test('non-staff account cannot use the admin panel', async ({ page, request }) => {
+    await signIn(page, request, '/admin');
     await expect(page.getByText('Você não tem acesso à administração.')).toBeVisible();
   });
 
@@ -34,11 +56,7 @@ test.describe('student account', () => {
     page,
     request,
   }) => {
-    await page.goto('/login');
-    await page.locator('#email').fill(email ?? '');
-    await page.locator('#password').fill(password ?? '');
-    await page.locator('form button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/$/);
+    await signIn(page, request);
     const token = await page.evaluate(() => {
       const k = Object.keys(localStorage).find((x) => x.endsWith('-auth-token'));
       return k
@@ -78,12 +96,12 @@ test.describe('student account', () => {
     );
   });
 
-  test('library, course page and lesson player (progress persists)', async ({ page, isMobile }) => {
-    await page.goto('/login');
-    await page.locator('#email').fill(email ?? '');
-    await page.locator('#password').fill(password ?? '');
-    await page.locator('form button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/$/);
+  test('library, course page and lesson player (progress persists)', async ({
+    page,
+    request,
+    isMobile,
+  }) => {
+    await signIn(page, request);
     await expect(page.locator('[data-library-hero] h1')).toBeVisible();
 
     // Open a course from Explore and start/continue it.
@@ -121,11 +139,7 @@ test.describe('student account', () => {
   });
 
   test('downloads API refuses lessons the student cannot access', async ({ page, request }) => {
-    await page.goto('/login');
-    await page.locator('#email').fill(email ?? '');
-    await page.locator('#password').fill(password ?? '');
-    await page.locator('form button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/$/);
+    await signIn(page, request);
     const token = await page.evaluate(() => {
       const k = Object.keys(localStorage).find((x) => x.endsWith('-auth-token'));
       return k

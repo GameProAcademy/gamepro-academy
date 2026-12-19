@@ -51,50 +51,24 @@ test('protected routes redirect anonymous users to login', async ({ page }) => {
   await expect(page).toHaveURL(/\/login/);
 });
 
-test('login with wrong credentials shows a generic error (no account enumeration)', async ({
-  page,
-}) => {
-  await page.goto('/login');
-  await page.locator('#email').fill(`nobody-${Date.now()}@example.com`);
-  await page.locator('#password').fill('wrong-password-123');
-  await page.locator('form button[type="submit"]').click();
-  await expect(page.getByRole('alert')).toBeVisible();
-});
-
-test('forgot password gives the same answer for any e-mail', async ({ page }) => {
-  await page.goto('/forgot-password');
-  await page.locator('#email').fill(`nobody-${Date.now()}@example.com`);
-  await page.locator('form button[type="submit"]').click();
-  await expect(page.getByRole('status')).toBeVisible();
-});
-
-test('auth screens follow the CS2 PRO layout and behaviour', async ({ page }) => {
+test('sign-in, sign-up and password live at the GamePro ID (no local forms)', async ({ page }) => {
+  // Owner decision 2026-12-19: the GamePro ID is the only way to sign in or create an account.
+  // Outside https://gamepro.academy the pages show the button instead of jumping to production.
+  for (const path of ['/login', '/register']) {
+    await page.goto(path);
+    await expect(page.locator('[data-auth-layout]')).toBeVisible();
+    await expect(page.locator('[data-gamepro-id-login]')).toBeVisible();
+    await expect(page.locator('#password')).toHaveCount(0);
+  }
   await page.goto('/signup');
   await expect(page).toHaveURL(/\/register$/);
-  await expect(page.locator('[data-auth-layout]')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'GamePro Academy' })).toBeVisible();
-  // Show/hide only swaps the input type.
-  const pw = page.locator('#password');
-  await pw.fill('abc');
-  await expect(pw).toHaveAttribute('type', 'password');
-  await page.locator('button[aria-controls="password"]').click();
-  await expect(pw).toHaveAttribute('type', 'text');
-  await expect(pw).toHaveValue('abc');
-  // Live strength meter + mismatch hint.
-  await pw.fill('Abcdef12!x');
-  await expect(page.locator('[data-password-level]')).toHaveAttribute(
-    'data-password-level',
-    'strong',
-  );
-  await page.locator('#confirm').fill('different');
-  await expect(page.locator('[data-password-mismatch]')).toBeVisible();
-  // Validation happens before any request.
-  await page.locator('#email').fill('not-an-email');
-  await page.locator('form button[type="submit"]').click();
-  await expect(page.getByRole('alert')).toBeVisible();
-  // Recovery page without a recovery session shows the invalid-link state.
-  await page.goto('/reset-password');
-  await expect(page.getByRole('alert')).toBeVisible();
+  for (const path of ['/forgot-password', '/reset-password']) {
+    await page.goto(path);
+    await expect(page.locator('[data-gamepro-id-password]')).toHaveAttribute(
+      'href',
+      'https://id.gamepro.gg/account/password/forgot',
+    );
+  }
 });
 
 test('legal links only on login and register, pointing to gamepro.network', async ({ page }) => {

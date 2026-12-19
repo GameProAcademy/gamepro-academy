@@ -165,7 +165,9 @@
     "legal_privacy": "Politique de confidentialité",
     "legal_terms": "Conditions d'utilisation",
     "login_gameproId": "Se connecter avec GamePro ID",
-    "login_gameproFailed": "Impossible de se connecter avec GamePro ID. Réessayez ou utilisez votre e-mail et votre mot de passe."
+    "login_gameproFailed": "Impossible de se connecter avec GamePro ID. Réessayez.",
+    "login_gameproOnly": "Un compte et un mot de passe pour toutes les plateformes GamePro.",
+    "login_gameproPassword": "Mot de passe et sécurité sur GamePro ID"
   },
   "vgl": {
     "catalog_subtitle": "{{count}} cours disponibles — de Counter-Strike 2 aux compétences de créateur.",
