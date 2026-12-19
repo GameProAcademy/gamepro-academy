@@ -20,6 +20,24 @@ interface AuthState {
 
 const AuthContext = createContext<AuthState | null>(null);
 
+/**
+ * Drops the local session when the Auth server says it no longer exists (401/403). A network
+ * failure keeps it: being offline is not a sign-out.
+ */
+export async function verifyLiveSession(): Promise<'live' | 'ended' | 'none' | 'unknown'> {
+  if (!supabase) return 'none';
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) return 'none';
+  const { error } = await supabase.auth.getUser();
+  if (!error) return 'live';
+  const status = (error as { status?: number }).status ?? 0;
+  if (status === 401 || status === 403) {
+    await supabase.auth.signOut({ scope: 'local' });
+    return 'ended';
+  }
+  return 'unknown';
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
@@ -32,7 +50,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
+    // The saved token is not proof of a live session: a sign-out elsewhere (GamePro ID back-channel
+    // logout) ends it on the server while this tab still holds a token valid for up to an hour. The
+    // Auth server is asked on load and whenever the tab comes back; an ended session is dropped here.
+    const check = () => void verifyLiveSession();
+    check();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') check();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      data.subscription.unsubscribe();
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, []);
 
   const userId = session?.user.id;
