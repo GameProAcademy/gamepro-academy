@@ -326,5 +326,10 @@
     "rail_prev": "Previous courses",
     "rail_next": "Next courses",
     "see_track": "See track"
-  }
+  },
+  "gpid_title": "GamePro ID",
+  "gpid_hint": "Your unique ID across every GamePro platform (Academy, CS2 INSIGHTS…).",
+  "gpid_copy": "Copy",
+  "gpid_copied": "Copied",
+  "gpid_missing": "Your GamePro ID shows up here after your next sign-in."
 }
