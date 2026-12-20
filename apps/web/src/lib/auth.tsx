@@ -3,7 +3,12 @@ import type { Session } from '@supabase/supabase-js';
 import { isLocale, type Locale } from '@gamepro/shared';
 import i18n, { storeLocale } from '../i18n';
 import { supabase } from './supabase';
-import { gameproLogoutUrl, markSigningOut } from './gameproId';
+import {
+  gameproLogoutUrl,
+  markSigningOut,
+  shouldRetryExpiredState,
+  startGameProIdSignIn,
+} from './gameproId';
 
 interface AuthState {
   session: Session | null;
@@ -45,16 +50,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!supabase) return;
-    void supabase.auth.getSession().then(({ data }) => {
+    // "Loading" lasts until the saved session is confirmed with the Auth server: pages such as /login
+    // must not act on a token whose session already ended elsewhere.
+    void supabase.auth.getSession().then(async ({ data }) => {
       setSession(data.session);
+      if (data.session) await verifyLiveSession().catch(() => 'unknown');
       setLoading(false);
     });
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
     // The saved token is not proof of a live session: a sign-out elsewhere (GamePro ID back-channel
     // logout) ends it on the server while this tab still holds a token valid for up to an hour. The
     // Auth server is asked on load and whenever the tab comes back; an ended session is dropped here.
+    if (shouldRetryExpiredState(window.location.search, window.sessionStorage)) {
+      window.history.replaceState(null, '', window.location.pathname);
+      void startGameProIdSignIn('/');
+    }
     const check = () => void verifyLiveSession();
-    check();
     const onVisible = () => {
       if (document.visibilityState === 'visible') check();
     };
