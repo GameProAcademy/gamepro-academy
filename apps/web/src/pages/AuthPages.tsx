@@ -34,7 +34,13 @@ function GameProIdButton({ next, register }: { next: string; register?: boolean 
       data-gamepro-id-login
       onClick={() => void startGameProIdSignIn(next, false, register)}
     >
-      <img src="/gamepro-icon.png" alt="" className="mr-2 inline size-4 align-[-2px]" />
+      {/* Ícone GamePro todo preto, para contrastar com o botão verde. */}
+      <img
+        src="/gamepro-icon.png"
+        alt=""
+        data-gamepro-icon
+        className="mr-2 inline size-5 align-[-4px] brightness-0"
+      />
       {t(k('login_gameproId'))}
     </AuthButton>
   );
