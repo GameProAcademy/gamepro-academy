@@ -80,6 +80,7 @@ export function ProfilePage() {
           <Certificates />
         </div>
         <div className="space-y-6">
+          <GameProIdCard userId={session.user.id} />
           <NameForm userId={session.user.id} initial={profile.data ?? ''} />
           <Leaderboard />
         </div>
@@ -132,6 +133,50 @@ function MyLearning() {
         <CompletedList entries={completed} byId={byId} lang={i18n.language} />
       ) : null}
     </>
+  );
+}
+
+/** O GamePro ID público (6 caracteres): o mesmo em todas as plataformas GamePro. */
+function GameProIdCard({ userId }: { userId: string }) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const id = useQuery({
+    queryKey: ['gamepro-id', userId],
+    queryFn: async () => {
+      const { data, error } = await db().rpc('my_gamepro_id');
+      if (error) throw error;
+      return typeof data === 'string' && /^[A-Za-z0-9]{6}$/.test(data) ? data : null;
+    },
+  });
+  const value = id.data;
+  return (
+    <Card data-gamepro-id-card>
+      <HudLabel>{t('gpid_title')}</HudLabel>
+      {value ? (
+        <div className="mt-3 flex items-center gap-3">
+          <code
+            className="font-mono text-2xl font-bold tracking-[0.12em] text-lime-brand"
+            data-gamepro-id
+          >
+            {value}
+          </code>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              void navigator.clipboard?.writeText(value).then(() => setCopied(true));
+            }}
+          >
+            {copied ? t('gpid_copied') : t('gpid_copy')}
+          </Button>
+        </div>
+      ) : (
+        <p className="mt-3 text-sm text-muted-fg">
+          {id.isLoading ? t('loading') : t('gpid_missing')}
+        </p>
+      )}
+      <p className="mt-3 text-sm text-muted-fg">{t('gpid_hint')}</p>
+    </Card>
   );
 }
 
