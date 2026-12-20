@@ -83,3 +83,93 @@ describe('GamePro ID back-channel logout', () => {
     expect(res.statusCode).toBeGreaterThanOrEqual(400);
   });
 });
+
+describe('GamePro ID account events', () => {
+  async function eventSetup(fail = false) {
+    const { privateKey, publicKey } = await generateKeyPair('RS256');
+    const jwk = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'RS256', use: 'sig' };
+    const applied: unknown[] = [];
+    const app = await buildApp({
+      env: loadEnv({ NODE_ENV: 'test', CORS_ORIGINS: 'https://academy.test' }),
+      verifyToken: async () => {
+        throw new Error('no');
+      },
+      repo: fakeRepo({}),
+      checkDatabase: async () => true,
+      backchannel: {
+        keys: createLocalJWKSet({ keys: [jwk] }),
+        revoke: async () => 0,
+        applyEvent: async (ev) => {
+          if (fail) throw new Error('db down');
+          applied.push(ev);
+          return { result: ev.type === 'account.delete' ? 'deleted' : 'created' };
+        },
+      },
+    });
+    const sign = (
+      event: unknown,
+      opts: {
+        typ?: string;
+        aud?: string;
+        key?: Parameters<SignJWT['sign']>[0];
+        exp?: boolean;
+      } = {},
+    ) => {
+      const jwt = new SignJWT({ event })
+        .setProtectedHeader({ alg: 'RS256', kid: 'k1', typ: opts.typ ?? 'gamepro-event+jwt' })
+        .setIssuer('https://id.gamepro.gg')
+        .setAudience(opts.aud ?? 'academy')
+        .setIssuedAt()
+        .setJti(crypto.randomUUID())
+        .setSubject('5b959b15-8e9a-4d7e-b224-47b083a6f092');
+      if (opts.exp !== false) jwt.setExpirationTime('5m');
+      return jwt.sign(opts.key ?? privateKey);
+    };
+    const post = (token: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/v1/identity/events',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        payload: new URLSearchParams({ event_token: token }).toString(),
+      });
+    return { sign, post, applied };
+  }
+
+  it('applies a signed event and answers the result', async () => {
+    const { sign, post, applied } = await eventSetup();
+    const res = await post(
+      await sign({ type: 'account.provision', data: { email: 'a@b.c', name: 'A' } }),
+    );
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ result: 'created' });
+    expect(applied).toEqual([
+      {
+        sub: '5b959b15-8e9a-4d7e-b224-47b083a6f092',
+        type: 'account.provision',
+        data: { email: 'a@b.c', name: 'A' },
+      },
+    ]);
+  });
+
+  it('never applies a forged, misdirected, logout-typed, expiry-less or unknown event', async () => {
+    const { sign, post, applied } = await eventSetup();
+    const other = await generateKeyPair('RS256');
+    for (const token of [
+      await sign({ type: 'account.delete' }, { key: other.privateKey }),
+      await sign({ type: 'account.delete' }, { aud: 'cs2pro' }),
+      await sign({ type: 'account.delete' }, { typ: 'logout+jwt' }),
+      await sign({ type: 'account.delete' }, { exp: false }),
+      await sign({ type: 'account.make_admin' }),
+      await sign({ type: 'account.delete', data: [1] }),
+      'not-a-jwt',
+    ]) {
+      expect((await post(token)).statusCode).toBe(401);
+    }
+    expect(applied).toEqual([]);
+  });
+
+  it('asks the GamePro ID to retry when the database fails', async () => {
+    const { sign, post } = await eventSetup(true);
+    expect((await post(await sign({ type: 'account.deactivate' }))).statusCode).toBe(503);
+  });
+});
