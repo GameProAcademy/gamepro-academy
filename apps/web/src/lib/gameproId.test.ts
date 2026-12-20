@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   gameproLogoutUrl,
   markSigningOut,
+  shouldRetryExpiredState,
   markSilentAttempt,
   signingOut,
   readCallbackOutcome,
@@ -49,5 +50,22 @@ describe('global sign-out in progress', () => {
     markSigningOut(s, 1_000);
     expect(signingOut(s, 30_000)).toBe(true);
     expect(signingOut(s, 62_000)).toBe(false);
+  });
+});
+
+describe('expired OAuth state', () => {
+  it('retries once per tab, only for bad_oauth_state', () => {
+    const m = new Map<string, string>();
+    const s = {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+    };
+    expect(shouldRetryExpiredState('?error=access_denied', s)).toBe(false);
+    expect(shouldRetryExpiredState('?error=invalid_request&error_code=bad_oauth_state', s)).toBe(
+      true,
+    );
+    expect(shouldRetryExpiredState('?error=invalid_request&error_code=bad_oauth_state', s)).toBe(
+      false,
+    );
   });
 });

@@ -63,6 +63,7 @@ export function LoginPage() {
     !loading && !session && back === null && onRealSite() && !signingOut(window.sessionStorage);
   useHandOver(auto, next);
 
+  if (loading) return null;
   if (session) return <Navigate to={next} replace />;
   return (
     <AuthLayout legalLinks title={t(k('login_title'))} subtitle={t(k('login_gameproOnly'))}>
