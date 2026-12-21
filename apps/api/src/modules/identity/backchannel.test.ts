@@ -168,6 +168,15 @@ describe('GamePro ID account events', () => {
     expect(applied).toEqual([]);
   });
 
+  it('accepts account.update (name, nick or country changed in GamePro ID)', async () => {
+    const { sign, post, applied } = await eventSetup();
+    const res = await post(
+      await sign({ type: 'account.update', data: { name: 'Ana', country: 'BR' } }),
+    );
+    expect(res.statusCode).toBe(200);
+    expect(applied).toHaveLength(1);
+  });
+
   it('asks the GamePro ID to retry when the database fails', async () => {
     const { sign, post } = await eventSetup(true);
     expect((await post(await sign({ type: 'account.deactivate' }))).statusCode).toBe(503);

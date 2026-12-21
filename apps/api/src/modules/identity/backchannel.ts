@@ -21,6 +21,7 @@ export interface Backchannel {
 
 export const EVENT_TYPES = [
   'account.provision',
+  'account.update',
   'account.deactivate',
   'account.reactivate',
   'account.delete',
