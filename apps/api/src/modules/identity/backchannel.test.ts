@@ -113,6 +113,7 @@ describe('GamePro ID account events', () => {
         aud?: string;
         key?: Parameters<SignJWT['sign']>[0];
         exp?: boolean;
+        sub?: string;
       } = {},
     ) => {
       const jwt = new SignJWT({ event })
@@ -121,7 +122,7 @@ describe('GamePro ID account events', () => {
         .setAudience(opts.aud ?? 'academy')
         .setIssuedAt()
         .setJti(crypto.randomUUID())
-        .setSubject('5b959b15-8e9a-4d7e-b224-47b083a6f092');
+        .setSubject(opts.sub ?? '5b959b15-8e9a-4d7e-b224-47b083a6f092');
       if (opts.exp !== false) jwt.setExpirationTime('5m');
       return jwt.sign(opts.key ?? privateKey);
     };
@@ -187,6 +188,20 @@ describe('GamePro ID account events', () => {
     );
     expect(res.statusCode).toBe(200);
     expect(applied).toHaveLength(1);
+  });
+
+  it('commercial.mode (Pagamento Global) only from the Core subject; person events never with it', async () => {
+    const { sign, post, applied } = await eventSetup();
+    const mode = {
+      type: 'commercial.mode',
+      data: { payment_mode: 'paid', version: '1797860000000000' },
+    };
+    expect((await post(await sign(mode, { sub: 'gamepro-core' }))).statusCode).toBe(200);
+    expect((await post(await sign(mode))).statusCode).toBe(401);
+    expect(
+      (await post(await sign({ type: 'account.delete' }, { sub: 'gamepro-core' }))).statusCode,
+    ).toBe(401);
+    expect(applied).toEqual([{ sub: 'gamepro-core', ...mode }]);
   });
 
   it('asks the GamePro ID to retry when the database fails', async () => {
