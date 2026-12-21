@@ -25,6 +25,8 @@ export const EVENT_TYPES = [
   'account.deactivate',
   'account.reactivate',
   'account.delete',
+  // Snapshot of the person's current access rights here (GamePro Core plans), newest `version` wins.
+  'entitlements.update',
 ] as const;
 export type AccountEventType = (typeof EVENT_TYPES)[number];
 export interface AccountEvent {
