@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Navigate, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Navigate, Link, useLocation } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
@@ -21,27 +21,15 @@ import { GAMEPRO_ID_ISSUER } from '../lib/gameproId';
 import { useLessonTitles, useLibrary } from '../lib/useLibrary';
 import { CardSkeletons, ContinueCard, SectionHeader } from '../components/lms/LibraryParts';
 import { CompletedList } from './HomePage';
-import { HUD, weaponIcon } from '../lib/cs2/assets';
+import { weaponIcon } from '../lib/cs2/assets';
+import { BADGE_ICON } from '../components/achievements/badgeIcons';
 import {
   BADGES,
   fetchGamification,
   fetchLeaderboard,
   fetchMyCertificates,
   levelOf,
-  type BadgeId,
 } from '../lib/gamification';
-
-/** Decorative CS2 icon per achievement (registry assets, aria-hidden). */
-const BADGE_ICON: Record<BadgeId, string> = {
-  first_lesson: weaponIcon('deagle'),
-  ten_lessons: weaponIcon('ak47'),
-  first_quiz: weaponIcon('flashbang'),
-  perfect_quiz: HUD.headshot,
-  first_course: weaponIcon('awp'),
-  three_courses: weaponIcon('m4a1_silencer'),
-  certified: HUD.bomb,
-  regular: HUD.timer,
-};
 
 export function ProfilePage() {
   const { t } = useTranslation();
@@ -279,7 +267,14 @@ function AccountInfoCard({
 
 function Progression() {
   const { t } = useTranslation();
+  const location = useLocation();
   const g = useQuery({ queryKey: ['gamification'], queryFn: fetchGamification });
+  // "Ver conquistas" (popup de conquista) abre /profile#conquistas: rola até a lista.
+  useEffect(() => {
+    if (g.data && location.hash === '#conquistas') {
+      document.getElementById('conquistas')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [g.data, location.hash]);
   if (g.isLoading) return <Spinner label={t('loading')} />;
   if (g.isError || !g.data) return <p className="text-sm text-danger">{t('error_generic')}</p>;
   const { xp, facts, badges } = g.data;
@@ -316,7 +311,9 @@ function Progression() {
         />
         <StatTile label={t('gam_courses')} value={facts.courses} icon={weaponIcon('awp')} />
       </div>
-      <h3 className="hud-label mt-6 mb-3 text-white">{t('gam_badges')}</h3>
+      <h3 id="conquistas" className="hud-label mt-6 mb-3 scroll-mt-24 text-white">
+        {t('gam_badges')}
+      </h3>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {BADGES.map((b) => {
           const on = badges[b];

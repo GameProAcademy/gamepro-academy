@@ -339,5 +339,8 @@
   "acct_security_button": "Informations et Mot de passe dans GamePro ID",
   "acct_2fa_title": "Validation en deux étapes",
   "acct_2fa_action": "Activer",
-  "acct_2fa_hint": "Désactivée par défaut. Pour plus de protection, activez-la dans GamePro ID : un code vous est envoyé par e-mail à chaque connexion."
+  "acct_2fa_hint": "Désactivée par défaut. Pour plus de protection, activez-la dans GamePro ID : un code vous est envoyé par e-mail à chaque connexion.",
+  "ach_unlocked": "Succès débloqué",
+  "ach_view": "Voir les succès",
+  "ach_close": "Fermer"
 }

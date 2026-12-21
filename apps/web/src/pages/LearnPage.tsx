@@ -130,6 +130,8 @@ export function LearnPage() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['progress'] });
       void qc.invalidateQueries({ queryKey: ['my-library'] });
+      // XP e conquistas mudam ao concluir aula (dispara o popup de conquista).
+      void qc.invalidateQueries({ queryKey: ['gamification'] });
     },
   });
 

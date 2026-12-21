@@ -339,5 +339,8 @@
   "acct_security_button": "Details & Password in GamePro ID",
   "acct_2fa_title": "Two-step verification",
   "acct_2fa_action": "Turn on",
-  "acct_2fa_hint": "Off by default. For extra protection, turn it on in GamePro ID: a code is emailed to you at each sign-in."
+  "acct_2fa_hint": "Off by default. For extra protection, turn it on in GamePro ID: a code is emailed to you at each sign-in.",
+  "ach_unlocked": "Achievement unlocked",
+  "ach_view": "View achievements",
+  "ach_close": "Close"
 }
