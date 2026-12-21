@@ -288,3 +288,19 @@ select option:checked {
     background: color-mix(in oklch, var(--color-ink) 94%, transparent);
   }
 }
+
+/*
+ * Tailwind 4 deixou de pôr a mãozinha em <button>. Tudo que é clicável volta a mostrar o cursor de
+ * clique (ex.: botão Sair do topo, que não tinha). Desabilitado continua com o cursor normal.
+ */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  label[for],
+  select:not(:disabled),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled) {
+    cursor: pointer;
+  }
+}
