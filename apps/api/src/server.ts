@@ -13,7 +13,7 @@ const admin =
     ? createClient(env.SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } })
     : null;
 
-/** Course of a published lesson in a published module, if the user holds an active enrollment. */
+/** Course of a published lesson in a published module, if the user may access it (paywall + enrollment). */
 async function enrolledCourseOfLesson(
   db: NonNullable<typeof admin>,
   userId: string,
@@ -35,6 +35,12 @@ async function enrolledCourseOfLesson(
     row.modules.courses.status !== 'published'
   )
     return null;
+  // One access rule for the whole Academy (GamePro paywall, see migration 20261221100000): the pass in
+  // 'gamepro' mode, the allowlist in 'private', everyone in 'open'; staff always.
+  const { data: ok, error: accessError } = await db.rpc('academy_access_ok_for', { p_uid: userId });
+  if (accessError || ok !== true) return null;
+  const { data: mode } = await db.rpc('academy_mode');
+  if (mode === 'gamepro') return row.modules.course_id;
   const { data: enr } = await db
     .from('enrollments')
     .select('status')
@@ -226,6 +232,12 @@ const app = await buildApp({
         lessons: { status: string; modules: { course_id: string } };
       } | null;
       if (!row?.pdf_path || row.lessons.status !== 'published') return null;
+      const { data: ok, error: accessError } = await admin.rpc('academy_access_ok_for', {
+        p_uid: userId,
+      });
+      if (accessError || ok !== true) return null;
+      const { data: mode } = await admin.rpc('academy_mode');
+      if (mode === 'gamepro') return row.pdf_path;
       const { data: enr } = await admin
         .from('enrollments')
         .select('status')
