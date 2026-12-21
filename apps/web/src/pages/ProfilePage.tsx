@@ -216,7 +216,10 @@ function AccountInfoCard({
   country: string | null;
 }) {
   const { t, i18n } = useTranslation();
-  const security = `${GAMEPRO_ID_ISSUER}/account/security?lang=${encodeURIComponent(i18n.language)}`;
+  const lang = encodeURIComponent(i18n.language);
+  // Nome, país e o resto do cadastro ficam em "Minha conta"; senha e duas etapas em "Segurança".
+  const account = `${GAMEPRO_ID_ISSUER}/account?lang=${lang}`;
+  const security = `${GAMEPRO_ID_ISSUER}/account/security?lang=${lang}`;
   const row = (label: string, value: string, attr: string) => (
     <div className="border-b border-line/60 py-3 last:border-b-0" {...{ [attr]: '' }}>
       <dt className="text-xs uppercase tracking-wider text-muted-fg">{label}</dt>
@@ -239,9 +242,9 @@ function AccountInfoCard({
       </dl>
       <p className="mt-3 text-xs text-muted-fg">{t('acct_managed_hint')}</p>
 
-      <div className="mt-5 space-y-2">
+      <div className="mt-5">
         <a
-          href={security}
+          href={account}
           target="_blank"
           rel="noopener"
           className="flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-line bg-ink px-4 text-sm font-medium shadow-sm transition-colors hover:bg-slate-panel hover:text-white"
@@ -250,7 +253,6 @@ function AccountInfoCard({
           <KeyRound className="size-4" aria-hidden="true" />
           {t('acct_security_button')}
         </a>
-        <p className="text-xs text-muted-fg">{t('acct_password_hint')}</p>
       </div>
 
       <div className="mt-5 rounded-md border border-line/60 p-3" data-account-2fa>
@@ -263,7 +265,8 @@ function AccountInfoCard({
             href={security}
             target="_blank"
             rel="noopener"
-            className="text-sm text-lime-brand hover:underline"
+            className="shrink-0 text-sm font-medium text-lime-brand hover:underline"
+            data-account-2fa-activate
           >
             {t('acct_2fa_action')}
           </a>

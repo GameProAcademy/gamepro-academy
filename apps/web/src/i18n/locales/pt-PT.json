@@ -211,7 +211,7 @@
   "gam_locked": "Bloqueada",
   "gam_leaderboard": "Classificação",
   "gam_optin": "Aparecer na classificação",
-  "gam_optin_hint": "Apenas o seu nome de apresentação e o seu XP ficam visíveis para outros alunos. Pode sair quando quiser.",
+  "gam_optin_hint": "Apenas o seu nome completo e o seu XP ficam visíveis para outros alunos. Pode sair quando quiser.",
   "gam_rank_empty": "Ainda ninguém na classificação. Ative a opção acima para participar.",
   "gam_you": "Você",
   "badge_first_lesson": "Primeira baixa",
@@ -335,10 +335,9 @@
   "acct_full_name": "Nome completo",
   "acct_email": "E-mail",
   "acct_country": "País",
-  "acct_managed_hint": "Nome, e-mail e país vêm do seu GamePro ID e alteram-se lá.",
-  "acct_security_button": "Palavra-passe e segurança no GamePro ID",
-  "acct_password_hint": "Para alterar a palavra-passe, abra Palavra-passe e segurança no GamePro ID. A mesma palavra-passe vale para todas as plataformas GamePro.",
+  "acct_managed_hint": "Nome, e-mail, país e palavra-passe vêm do seu GamePro ID e alteram-se lá.",
+  "acct_security_button": "Informações e Palavra-passe no GamePro ID",
   "acct_2fa_title": "Verificação em dois passos",
-  "acct_2fa_action": "Ativar no GamePro ID",
+  "acct_2fa_action": "Ativar",
   "acct_2fa_hint": "Desligada por predefinição. Se quiser mais proteção, ative-a no GamePro ID: recebe um código no e-mail a cada início de sessão."
 }

@@ -211,7 +211,7 @@
   "gam_locked": "Locked",
   "gam_leaderboard": "Leaderboard",
   "gam_optin": "Show me on the leaderboard",
-  "gam_optin_hint": "Only your display name and XP are visible to other students. You can leave at any time.",
+  "gam_optin_hint": "Only your full name and XP are visible to other students. You can leave at any time.",
   "gam_rank_empty": "Nobody on the leaderboard yet. Turn on the option above to join.",
   "gam_you": "You",
   "badge_first_lesson": "First frag",
@@ -335,10 +335,9 @@
   "acct_full_name": "Full name",
   "acct_email": "Email",
   "acct_country": "Country",
-  "acct_managed_hint": "Name, email and country come from your GamePro ID and are changed there.",
-  "acct_security_button": "Password & security in GamePro ID",
-  "acct_password_hint": "To change your password, open Password & security in GamePro ID. The same password works on every GamePro platform.",
+  "acct_managed_hint": "Name, email, country and password come from your GamePro ID and are changed there.",
+  "acct_security_button": "Details & Password in GamePro ID",
   "acct_2fa_title": "Two-step verification",
-  "acct_2fa_action": "Turn on in GamePro ID",
+  "acct_2fa_action": "Turn on",
   "acct_2fa_hint": "Off by default. For extra protection, turn it on in GamePro ID: a code is emailed to you at each sign-in."
 }
