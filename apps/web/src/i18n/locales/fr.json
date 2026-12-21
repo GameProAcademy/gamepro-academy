@@ -354,5 +354,14 @@
   "acct_2fa_hint": "Désactivée par défaut. Pour plus de protection, activez-la dans GamePro ID : un code vous est envoyé par e-mail à chaque connexion.",
   "ach_unlocked": "Succès débloqué",
   "ach_view": "Voir les succès",
-  "ach_close": "Fermer"
+  "ach_close": "Fermer",
+  "billing_notice_past_due_title": "Votre paiement est en attente.",
+  "billing_notice_past_due_body": "Nous n’avons pas pu confirmer le paiement de votre abonnement GamePro. Votre accès est temporairement limité et l’envoi de nouvelles démos est bloqué jusqu’à régularisation.",
+  "billing_notice_payment_declined_title": "Nous n’avons pas pu traiter votre paiement.",
+  "billing_notice_payment_declined_body": "L’émetteur de votre carte ou votre banque a refusé le prélèvement de votre abonnement. Mettez à jour votre moyen de paiement pour continuer à utiliser toutes les fonctionnalités.",
+  "billing_notice_grace_title": "Votre abonnement est en période de grâce.",
+  "billing_notice_grace_body": "Votre abonnement rencontre un problème de paiement. Vous êtes encore dans la période de régularisation, mais l’envoi de nouvelles démos est temporairement bloqué.",
+  "billing_notice_dispute_title": "Nous devons vérifier votre paiement.",
+  "billing_notice_dispute_body": "Une contestation liée à votre abonnement a été détectée. L’accès aux fonctionnalités liées à ce paiement peut rester suspendu jusqu’à la résolution du dossier.",
+  "billing_notice_resolve": "Résoudre le problème de paiement"
 }

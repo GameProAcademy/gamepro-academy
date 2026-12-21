@@ -5,10 +5,15 @@ import { db } from '../lib/supabase';
 import { GAMEPRO_ID_ISSUER } from '../lib/gameproId';
 
 /** Snapshot of GamePro Core access rights kept here (`entitlements.update`). Core is the source of truth. */
+export type BillingNoticeKind = 'payment_declined' | 'grace' | 'past_due' | 'dispute';
+const NOTICE_KINDS: BillingNoticeKind[] = ['payment_declined', 'grace', 'past_due', 'dispute'];
+
 export interface PassAccess {
   active: boolean;
   status: 'active' | 'grace' | 'none';
   apps: string[];
+  /** Billing problem that needs the person's action, as decided by the GamePro Core (or null). */
+  billing: { kind: BillingNoticeKind; graceUntil: string | null } | null;
 }
 
 export function passFromSnapshot(raw: unknown): PassAccess {
@@ -22,10 +27,15 @@ export function passFromSnapshot(raw: unknown): PassAccess {
   const academy = ents.find((e) => e.app === 'academy' && e.entitlement === 'all_access');
   const status =
     academy?.status === 'active' ? 'active' : academy?.status === 'grace' ? 'grace' : 'none';
+  const b = (raw as { billing?: { kind?: unknown; grace_until?: unknown } | null } | null)?.billing;
+  const kind = NOTICE_KINDS.find((k) => k === b?.kind) ?? null;
   return {
     active: status !== 'none',
     status,
     apps: [...new Set(ents.map((e) => String(e.app ?? '')).filter(Boolean))],
+    billing: kind
+      ? { kind, graceUntil: typeof b?.grace_until === 'string' ? b.grace_until : null }
+      : null,
   };
 }
 

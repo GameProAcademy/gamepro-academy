@@ -12,7 +12,7 @@ describe('GamePro Pass snapshot', () => {
           { app: 'cs2pro', entitlement: 'all_access', status: 'active' },
         ],
       }),
-    ).toEqual({ active: true, status: 'active', apps: ['academy', 'cs2pro'] });
+    ).toEqual({ active: true, status: 'active', apps: ['academy', 'cs2pro'], billing: null });
     expect(
       passFromSnapshot({
         entitlements: [{ app: 'academy', entitlement: 'all_access', status: 'grace' }],

@@ -354,5 +354,14 @@
   "acct_2fa_hint": "Desligada por predefinição. Se quiser mais proteção, ative-a no GamePro ID: recebe um código no e-mail a cada início de sessão.",
   "ach_unlocked": "Conquista desbloqueada",
   "ach_view": "Ver conquistas",
-  "ach_close": "Fechar"
+  "ach_close": "Fechar",
+  "billing_notice_past_due_title": "O seu pagamento está pendente.",
+  "billing_notice_past_due_body": "Não conseguimos confirmar o pagamento da sua subscrição GamePro. O seu acesso está temporariamente limitado e o envio de novas demos está bloqueado até à regularização.",
+  "billing_notice_payment_declined_title": "Não foi possível processar o seu pagamento.",
+  "billing_notice_payment_declined_body": "A entidade emissora ou instituição financeira recusou a cobrança da sua subscrição. Atualize o seu método de pagamento para continuar a utilizar todos os recursos.",
+  "billing_notice_grace_title": "A sua subscrição está em período de carência.",
+  "billing_notice_grace_body": "A sua subscrição tem um problema de pagamento. Ainda está dentro do período de regularização, mas o envio de novas demos está temporariamente bloqueado.",
+  "billing_notice_dispute_title": "Precisamos de rever o seu pagamento.",
+  "billing_notice_dispute_body": "Foi identificada uma contestação relacionada com a sua subscrição. O acesso aos recursos associados ao pagamento poderá ficar suspenso até à resolução do caso.",
+  "billing_notice_resolve": "Resolver problema de pagamento"
 }
