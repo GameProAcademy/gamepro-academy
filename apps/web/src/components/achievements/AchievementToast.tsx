@@ -153,9 +153,9 @@ export function AchievementToast({ unlock, onDone }: { unlock: Unlock; onDone: (
       role="status"
       aria-live="polite"
       data-achievement-toast={unlock.badge}
-      className={`ach-toast fixed right-4 top-1/2 z-[60] w-[min(360px,calc(100vw-2rem))] ${leaving ? 'ach-out' : 'ach-in'}`}
+      className={`ach-toast ach-glass fixed right-4 top-1/2 z-[60] w-[min(360px,calc(100vw-2rem))] rounded-xl ${leaving ? 'ach-out' : 'ach-in'}`}
     >
-      <div className="ach-frame relative overflow-hidden rounded-xl border border-lime-brand/50 bg-ink/95 p-4 shadow-[0_0_40px_rgba(163,230,53,0.25)] backdrop-blur">
+      <div className="ach-frame relative overflow-hidden rounded-xl border border-white/15 p-4">
         <span className="ach-corner ach-tl" aria-hidden="true" />
         <span className="ach-corner ach-br" aria-hidden="true" />
         <span className="ach-scan" aria-hidden="true" />

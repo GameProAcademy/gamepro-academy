@@ -373,10 +373,16 @@ select option:checked {
 @keyframes ach-glow {
   0%,
   100% {
-    box-shadow: 0 0 24px rgba(163, 230, 53, 0.18);
+    box-shadow:
+      0 0 24px rgba(163, 230, 53, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 0 0 1px rgba(163, 230, 53, 0.25);
   }
   50% {
-    box-shadow: 0 0 48px rgba(163, 230, 53, 0.4);
+    box-shadow:
+      0 0 48px rgba(163, 230, 53, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 0 0 1px rgba(163, 230, 53, 0.25);
   }
 }
 .ach-toast.ach-in {
@@ -391,6 +397,30 @@ select option:checked {
     linear-gradient(rgba(163, 230, 53, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(163, 230, 53, 0.05) 1px, transparent 1px);
   background-size: 18px 18px;
+}
+/* Vidro: fundo translúcido com desfoque do que está atrás, reflexo no topo e borda clara. */
+.ach-glass {
+  /* No próprio elemento que anima: um ancestral animado vira "raiz do fundo" e o desfoque some. */
+  background-color: rgba(11, 15, 20, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    0 0 40px rgba(163, 230, 53, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(163, 230, 53, 0.25);
+}
+.ach-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 35%,
+    rgba(163, 230, 53, 0.06) 100%
+  );
+  pointer-events: none;
 }
 .ach-scan {
   position: absolute;
