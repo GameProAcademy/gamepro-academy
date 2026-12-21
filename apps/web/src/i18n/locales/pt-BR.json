@@ -64,6 +64,8 @@
   "no_account": "Não tem conta? Criar conta",
   "auth_error": "Não foi possível concluir. Verifique os dados e tente novamente.",
   "loading": "Carregando…",
+  "change_photo": "Alterar foto",
+  "profile_photo_alt": "Foto de perfil",
   "reload_page": "Recarregar página",
   "error_generic": "Algo deu errado. Tente novamente.",
   "back_to_course": "Voltar ao curso",
