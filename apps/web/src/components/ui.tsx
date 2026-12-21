@@ -78,6 +78,7 @@ export function PageHeader({
   subtitle,
   map,
   actions,
+  leading,
   children,
 }: {
   eyebrow?: string;
@@ -85,6 +86,8 @@ export function PageHeader({
   subtitle?: string;
   map?: MapId;
   actions?: ReactNode;
+  /** Shown before the title block (e.g. the user's photo on the profile). */
+  leading?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -95,14 +98,17 @@ export function PageHeader({
       {map ? <MapScene map={map} strength={0.5} /> : null}
       <div className="grid-backdrop pointer-events-none absolute inset-0 opacity-25" aria-hidden />
       <div className="relative flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0 max-w-3xl">
-          {eyebrow ? <HudLabel>{eyebrow}</HudLabel> : null}
-          <h1 className="mt-2 font-display text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl">
-            {title}
-          </h1>
-          {subtitle ? (
-            <p className="mt-2 text-sm leading-relaxed text-muted-fg">{subtitle}</p>
-          ) : null}
+        <div className="flex min-w-0 max-w-3xl items-center gap-5">
+          {leading}
+          <div className="min-w-0">
+            {eyebrow ? <HudLabel>{eyebrow}</HudLabel> : null}
+            <h1 className="mt-2 font-display text-2xl font-bold uppercase tracking-tight text-white sm:text-3xl">
+              {title}
+            </h1>
+            {subtitle ? (
+              <p className="mt-2 text-sm leading-relaxed text-muted-fg">{subtitle}</p>
+            ) : null}
+          </div>
         </div>
         {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
       </div>

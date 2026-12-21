@@ -18,6 +18,7 @@ import { CertificateDownload } from '../components/cert/CertificateDownload';
 import { useAuth } from '../lib/auth';
 import { db } from '../lib/supabase';
 import { GAMEPRO_ID_ISSUER } from '../lib/gameproId';
+import { ProfileAvatar } from '../components/ProfileAvatar';
 import { useLessonTitles, useLibrary } from '../lib/useLibrary';
 import { CardSkeletons, ContinueCard, SectionHeader } from '../components/lms/LibraryParts';
 import { CompletedList } from './HomePage';
@@ -32,9 +33,10 @@ import {
 } from '../lib/gamification';
 
 export function ProfilePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { session, loading } = useAuth();
   const userId = session?.user.id;
+  const gameproId = useGameproId(userId);
   const profile = useQuery({
     queryKey: ['profile', userId],
     enabled: Boolean(userId),
@@ -65,6 +67,18 @@ export function ProfilePage() {
         title={name || t('profile_title')}
         subtitle={session.user.email ?? undefined}
         map="de_ancient"
+        leading={
+          <div className="flex flex-col items-center gap-2">
+            <ProfileAvatar gameproId={gameproId.data} name={name} alt={t('profile_photo_alt')} />
+            <a
+              href={`${GAMEPRO_ID_ISSUER}/account?lang=${encodeURIComponent(i18n.language)}#foto`}
+              data-change-photo
+              className="inline-flex min-h-8 items-center rounded-md border border-line bg-ink/60 px-3 text-xs font-semibold text-white/85 transition hover:border-lime-brand hover:text-lime-brand"
+            >
+              {t('change_photo')}
+            </a>
+          </div>
+        }
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-8">
@@ -133,18 +147,23 @@ function MyLearning() {
   );
 }
 
-/** O GamePro ID público (6 caracteres): o mesmo em todas as plataformas GamePro. */
-function GameProIdCard({ userId }: { userId: string }) {
-  const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
-  const id = useQuery({
+function useGameproId(userId: string | undefined) {
+  return useQuery({
     queryKey: ['gamepro-id', userId],
+    enabled: Boolean(userId),
     queryFn: async () => {
       const { data, error } = await db().rpc('my_gamepro_id');
       if (error) throw error;
       return typeof data === 'string' && /^[A-Za-z0-9]{6}$/.test(data) ? data : null;
     },
   });
+}
+
+/** O GamePro ID público (6 caracteres): o mesmo em todas as plataformas GamePro. */
+function GameProIdCard({ userId }: { userId: string }) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const id = useGameproId(userId);
   const value = id.data;
   return (
     <Card data-gamepro-id-card>
