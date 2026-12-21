@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LogOut, Search, Shield, User } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { AchievementWatcher } from './achievements/AchievementToast';
+import { PaymentNotice } from './PaymentNotice';
 import { LanguageSelector } from './LanguageSelector';
 import { AcademyBrand } from './Brand';
 
@@ -124,6 +125,7 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
       {session ? <AchievementWatcher userId={session.user.id} /> : null}
+      {session ? <PaymentNotice userId={session.user.id} /> : null}
       <footer className="border-t border-line/70 px-4 py-6 text-center text-xs text-muted-fg">
         © {new Date().getFullYear()} GamePro Academy. {t('footer_rights')}
       </footer>

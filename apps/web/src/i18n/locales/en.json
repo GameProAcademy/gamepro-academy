@@ -354,5 +354,14 @@
   "acct_2fa_hint": "Off by default. For extra protection, turn it on in GamePro ID: a code is emailed to you at each sign-in.",
   "ach_unlocked": "Achievement unlocked",
   "ach_view": "View achievements",
-  "ach_close": "Close"
+  "ach_close": "Close",
+  "billing_notice_past_due_title": "Your payment is pending.",
+  "billing_notice_past_due_body": "We couldn't confirm the payment for your GamePro subscription. Your access is temporarily limited and uploading new demos is blocked until it's settled.",
+  "billing_notice_payment_declined_title": "We couldn't process your payment.",
+  "billing_notice_payment_declined_body": "Your card issuer or bank declined the charge for your subscription. Update your payment method to keep using every feature.",
+  "billing_notice_grace_title": "Your subscription is in its grace period.",
+  "billing_notice_grace_body": "Your subscription has a payment problem. You're still within the period to fix it, but uploading new demos is temporarily blocked.",
+  "billing_notice_dispute_title": "We need to review your payment.",
+  "billing_notice_dispute_body": "A dispute related to your subscription was found. Access to the features tied to that payment may stay suspended until the case is resolved.",
+  "billing_notice_resolve": "Fix payment problem"
 }
