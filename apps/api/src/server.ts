@@ -66,6 +66,14 @@ const app = await buildApp({
           return Number(data ?? 0);
         },
         applyEvent: async (event) => {
+          if (event.type === 'entitlements.update') {
+            const { data, error } = await admin.rpc('gamepro_entitlements_event', {
+              _subject: event.sub,
+              _data: event.data,
+            });
+            if (error) throw new Error('event failed');
+            return data as { result: string };
+          }
           const { data, error } = await admin.rpc('gamepro_account_event', {
             _type: event.type,
             _subject: event.sub,
