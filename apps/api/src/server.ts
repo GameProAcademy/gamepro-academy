@@ -72,6 +72,13 @@ const app = await buildApp({
           return Number(data ?? 0);
         },
         applyEvent: async (event) => {
+          if (event.type === 'commercial.mode') {
+            const { data, error } = await admin.rpc('gamepro_commercial_mode_event', {
+              _data: event.data,
+            });
+            if (error) throw new Error('event failed');
+            return data as { result: string };
+          }
           if (event.type === 'entitlements.update') {
             const { data, error } = await admin.rpc('gamepro_entitlements_event', {
               _subject: event.sub,

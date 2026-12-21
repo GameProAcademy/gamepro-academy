@@ -27,7 +27,12 @@ export const EVENT_TYPES = [
   'account.delete',
   // Snapshot of the person's current access rights here (GamePro Core plans), newest `version` wins.
   'entitlements.update',
+  // Global commercial mode (GamePro Core "Pagamento Global"): no person; sub is the Core itself.
+  'commercial.mode',
 ] as const;
+
+/** `sub` of platform-wide events sent by the GamePro Core (no person involved). */
+export const CORE_SUBJECT = 'gamepro-core';
 export type AccountEventType = (typeof EVENT_TYPES)[number];
 export interface AccountEvent {
   sub: string;
@@ -63,6 +68,9 @@ export async function verifyEventToken(
   )
     throw new Error('data');
   if (typeof payload.sub !== 'string' || !payload.sub) throw new Error('sub');
+  // A platform-wide event must come with the Core subject, and a person event never with it.
+  if ((ev.type === 'commercial.mode') !== (payload.sub === CORE_SUBJECT))
+    throw new Error('subject_kind');
   return {
     sub: payload.sub,
     type: ev.type as AccountEventType,
