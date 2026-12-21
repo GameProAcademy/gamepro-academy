@@ -19,6 +19,7 @@ import { useAuth } from '../lib/auth';
 import { db } from '../lib/supabase';
 import { GAMEPRO_ID_ISSUER } from '../lib/gameproId';
 import { ProfileAvatar } from '../components/ProfileAvatar';
+import { PassCard } from '../components/GameProPass';
 import { useLessonTitles, useLibrary } from '../lib/useLibrary';
 import { CardSkeletons, ContinueCard, SectionHeader } from '../components/lms/LibraryParts';
 import { CompletedList } from './HomePage';
@@ -87,6 +88,7 @@ export function ProfilePage() {
           <Certificates />
         </div>
         <div className="space-y-6">
+          <PassCard userId={session.user.id} />
           <GameProIdCard userId={session.user.id} />
           <AccountInfoCard
             name={name}

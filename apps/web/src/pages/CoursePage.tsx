@@ -1,3 +1,4 @@
+import { PassRequired } from '../components/GameProPass';
 import { useMemo } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -133,6 +134,8 @@ export function CoursePage() {
     </Link>
   ) : !emailVerified ? (
     <p className="text-sm text-warning">{t('verify_email_needed')}</p>
+  ) : access.data === 'subscription_required' ? (
+    <PassRequired compact />
   ) : access.data === 'waitlist' ? (
     <div role="status">
       <p className="font-semibold text-lime-brand">{t('private_beta_title')}</p>

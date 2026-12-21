@@ -1,4 +1,5 @@
 import { lazyPage } from '../lib/lazyPage';
+import { PassRequired } from '../components/GameProPass';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -162,6 +163,7 @@ export function LearnPage() {
       </p>
     );
   if (access.isLoading) return <Spinner label={t('loading')} />;
+  if (access.data === 'subscription_required') return <PassRequired />;
   if (access.data === 'waitlist') {
     return (
       <Card className="relative mx-auto max-w-lg overflow-hidden text-center">

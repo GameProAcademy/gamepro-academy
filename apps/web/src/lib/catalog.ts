@@ -182,7 +182,7 @@ export function isCourseComplete(tree: CourseTree, progress: ProgressState): boo
   return required.length > 0 && required.every((l) => progress.completed.has(l.id));
 }
 
-export type AccessState = 'anonymous' | 'granted' | 'waitlist';
+export type AccessState = 'anonymous' | 'granted' | 'waitlist' | 'subscription_required';
 
 /** Server-side gate status (private pre-launch); the RPC never exposes the allowlist itself. */
 export async function fetchMyAccess(): Promise<AccessState> {
