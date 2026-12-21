@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import '../../i18n';
 import type { Gamification } from '../../lib/gamification';
+import type * as GamificationModule from '../../lib/gamification';
 
 const base: Gamification = {
   xp: 20,
@@ -29,7 +30,7 @@ const base: Gamification = {
 };
 let next = base;
 vi.mock('../../lib/gamification', async (orig) => {
-  const mod = await orig<typeof import('../../lib/gamification')>();
+  const mod = await orig<typeof GamificationModule>();
   return { ...mod, fetchGamification: vi.fn(async () => next) };
 });
 const { AchievementWatcher } = await import('./AchievementToast');
