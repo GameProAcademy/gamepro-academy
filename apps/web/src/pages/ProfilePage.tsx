@@ -1,13 +1,12 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Lock } from 'lucide-react';
+import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import {
   Badge,
   Button,
   Card,
-  Field,
   PageHeader,
   ProgressBar,
   Spinner,
@@ -18,6 +17,7 @@ import { HudLabel } from '../components/vgl/TacticalBackdrop';
 import { CertificateDownload } from '../components/cert/CertificateDownload';
 import { useAuth } from '../lib/auth';
 import { db } from '../lib/supabase';
+import { GAMEPRO_ID_ISSUER } from '../lib/gameproId';
 import { useLessonTitles, useLibrary } from '../lib/useLibrary';
 import { CardSkeletons, ContinueCard, SectionHeader } from '../components/lms/LibraryParts';
 import { CompletedList } from './HomePage';
@@ -53,11 +53,12 @@ export function ProfilePage() {
     queryFn: async () => {
       const { data, error } = await db()
         .from('profiles')
-        .select('display_name')
+        .select('display_name, country')
         .eq('id', userId)
         .maybeSingle();
       if (error) throw error;
-      return (data as { display_name: string | null } | null)?.display_name ?? '';
+      const row = data as { display_name: string | null; country: string | null } | null;
+      return { name: row?.display_name?.trim() ?? '', country: row?.country ?? null };
     },
   });
 
@@ -65,15 +66,19 @@ export function ProfilePage() {
   if (!session) return <Navigate to="/login?next=/profile" replace />;
   if (profile.isLoading) return <Spinner label={t('loading')} />;
 
+  // O nome é sempre o do GamePro ID (cadastro); a claim `name` do login cobre quem ainda não tem perfil sincronizado.
+  const meta = session.user.user_metadata as { name?: unknown } | undefined;
+  const name = profile.data?.name || (typeof meta?.name === 'string' ? meta.name.trim() : '');
+
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <PageHeader
         eyebrow={t('vgl.profile_eyebrow')}
-        title={profile.data?.trim() || t('profile_title')}
+        title={name || t('profile_title')}
         subtitle={session.user.email ?? undefined}
         map="de_ancient"
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-8">
           <Progression />
           <MyLearning />
@@ -81,7 +86,11 @@ export function ProfilePage() {
         </div>
         <div className="space-y-6">
           <GameProIdCard userId={session.user.id} />
-          <NameForm userId={session.user.id} initial={profile.data ?? ''} />
+          <AccountInfoCard
+            name={name}
+            email={session.user.email ?? ''}
+            country={profile.data?.country ?? null}
+          />
           <Leaderboard />
         </div>
       </div>
@@ -180,37 +189,87 @@ function GameProIdCard({ userId }: { userId: string }) {
   );
 }
 
-function NameForm({ userId, initial }: { userId: string; initial: string }) {
-  const { t } = useTranslation();
-  const qc = useQueryClient();
-  const [name, setName] = useState(initial);
-  const [saved, setSaved] = useState(false);
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const { error } = await db()
-      .from('profiles')
-      .update({ display_name: name.trim().slice(0, 80) || null })
-      .eq('id', userId);
-    setSaved(!error);
-    void qc.invalidateQueries({ queryKey: ['profile', userId] });
+/** Nome do país no idioma da tela, com a bandeira (ex.: "🇧🇷 Brasil"). */
+function countryLabel(code: string | null, lang: string): string | null {
+  if (!code || !/^[A-Z]{2}$/.test(code)) return null;
+  const flag = String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+  let label = code;
+  try {
+    label = new Intl.DisplayNames([lang], { type: 'region' }).of(code) ?? code;
+  } catch {
+    /* navegador sem Intl.DisplayNames: fica o código */
   }
+  return `${flag} ${label}`;
+}
+
+/**
+ * Dados da conta: tudo vem do GamePro ID e se altera lá (nome, e-mail, país, senha e verificação em
+ * duas etapas). Aqui só aparecem, com o atalho para "Senha e segurança" no GamePro ID.
+ */
+function AccountInfoCard({
+  name,
+  email,
+  country,
+}: {
+  name: string;
+  email: string;
+  country: string | null;
+}) {
+  const { t, i18n } = useTranslation();
+  const security = `${GAMEPRO_ID_ISSUER}/account/security?lang=${encodeURIComponent(i18n.language)}`;
+  const row = (label: string, value: string, attr: string) => (
+    <div className="border-b border-line/60 py-3 last:border-b-0" {...{ [attr]: '' }}>
+      <dt className="text-xs uppercase tracking-wider text-muted-fg">{label}</dt>
+      <dd className="mt-1 break-words text-white">{value}</dd>
+    </div>
+  );
   return (
-    <Card>
-      <h2 className="mb-5 font-display text-lg font-bold uppercase tracking-tight">
+    <Card data-account-info>
+      <h2 className="mb-3 font-display text-lg font-bold uppercase tracking-tight">
         {t('lms.personal_info')}
       </h2>
-      <form onSubmit={(e) => void submit(e)} className="space-y-4">
-        <Field
-          label={t('display_name')}
-          maxLength={80}
-          value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            setSaved(false);
-          }}
-        />
-        <Button type="submit">{saved ? t('saved') : t('save')}</Button>
-      </form>
+      <dl>
+        {row(t('acct_full_name'), name || '—', 'data-account-name')}
+        {row(t('acct_email'), email || '—', 'data-account-email')}
+        {row(
+          t('acct_country'),
+          countryLabel(country, i18n.language) ?? '—',
+          'data-account-country',
+        )}
+      </dl>
+      <p className="mt-3 text-xs text-muted-fg">{t('acct_managed_hint')}</p>
+
+      <div className="mt-5 space-y-2">
+        <a
+          href={security}
+          target="_blank"
+          rel="noopener"
+          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-md border border-line bg-ink px-4 text-sm font-medium shadow-sm transition-colors hover:bg-slate-panel hover:text-white"
+          data-account-security
+        >
+          <KeyRound className="size-4" aria-hidden="true" />
+          {t('acct_security_button')}
+        </a>
+        <p className="text-xs text-muted-fg">{t('acct_password_hint')}</p>
+      </div>
+
+      <div className="mt-5 rounded-md border border-line/60 p-3" data-account-2fa>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="size-4 text-muted-fg" aria-hidden="true" />
+            <span className="text-sm font-medium text-white">{t('acct_2fa_title')}</span>
+          </div>
+          <a
+            href={security}
+            target="_blank"
+            rel="noopener"
+            className="text-sm text-lime-brand hover:underline"
+          >
+            {t('acct_2fa_action')}
+          </a>
+        </div>
+        <p className="mt-2 text-xs text-muted-fg">{t('acct_2fa_hint')}</p>
+      </div>
     </Card>
   );
 }
