@@ -54,7 +54,7 @@ describe('ContinueCard', () => {
       s.className.includes('bg-lime-brand'),
     );
     expect(pill).toBeTruthy();
-    expect(pill!.closest('.pointer-events-none')).not.toBeNull();
-    expect(pill!.closest('a')).toBeNull();
+    expect(pill?.closest('.pointer-events-none')).not.toBeNull();
+    expect(pill?.closest('a')).toBeNull();
   });
 });
