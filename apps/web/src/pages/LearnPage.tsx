@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazyPage } from '../lib/lazyPage';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -32,7 +33,7 @@ import {
   startCourse,
 } from '../lib/catalog';
 
-const PdfViewer = lazy(() =>
+const PdfViewer = lazyPage(() =>
   import('../components/pdf/PdfViewer').then((m) => ({ default: m.PdfViewer })),
 );
 

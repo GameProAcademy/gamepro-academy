@@ -321,7 +321,9 @@ export function ContinueCard({
             <span className="text-white/50">{t('lms.next_lesson_label')}:</span> {nextTitle}
           </p>
         ) : null}
-        <div className="mt-auto pt-3">
+        {/* No pointer events here: the progress bar and the "Continue" pill are positioned, so they
+            would sit above the title link's full-card overlay and swallow the click. */}
+        <div className="pointer-events-none mt-auto pt-3">
           <Meter percent={entry.percent} label={t('progress_label', { percent: entry.percent })} />
           <div className="mt-2 flex items-center justify-between gap-2">
             <span className="font-mono text-[11px] tabular-nums text-muted-fg">
@@ -552,6 +554,11 @@ export function CourseRail({
     drag.current = null;
     if (!d?.moved || !el) return;
     suppressClick.current = true;
+    // Only the click that ends this drag is swallowed; if none comes (released outside the rail),
+    // the flag must not eat the next real click on a card.
+    window.setTimeout(() => {
+      suppressClick.current = false;
+    }, 0);
     setDragging(false);
     // Glide a little in the drag direction, then settle on a card edge.
     animateTo(snapIndex(el.scrollLeft + d.v * 180), 420);

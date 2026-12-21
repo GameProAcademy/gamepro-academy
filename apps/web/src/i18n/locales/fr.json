@@ -64,6 +64,7 @@
   "no_account": "Pas de compte ? En créer un",
   "auth_error": "Impossible de terminer. Vérifiez vos informations et réessayez.",
   "loading": "Chargement…",
+  "reload_page": "Recharger la page",
   "error_generic": "Une erreur s’est produite. Réessayez.",
   "back_to_course": "Retour au cours",
   "course_content": "Contenu du cours",
