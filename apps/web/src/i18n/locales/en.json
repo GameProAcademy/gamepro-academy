@@ -64,6 +64,7 @@
   "no_account": "No account? Create one",
   "auth_error": "Could not complete. Check your details and try again.",
   "loading": "Loading…",
+  "reload_page": "Reload page",
   "error_generic": "Something went wrong. Please try again.",
   "back_to_course": "Back to course",
   "course_content": "Course content",

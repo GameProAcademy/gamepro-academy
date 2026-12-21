@@ -1,8 +1,10 @@
-import { lazy, Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Layout } from './components/Layout';
+import { RouteErrorBoundary } from './components/RouteErrorBoundary';
+import { lazyPage, reloadOnceForNewBuild } from './lib/lazyPage';
 import { Spinner } from './components/ui';
 import { AuthProvider, useAuth } from './lib/auth';
 import { supabase } from './lib/supabase';
@@ -18,47 +20,49 @@ import {
 } from './pages/AuthPages';
 
 // Code splitting: player and admin are loaded on demand.
-const LearnPage = lazy(() => import('./pages/LearnPage').then((m) => ({ default: m.LearnPage })));
-const VerifyPage = lazy(() =>
+const LearnPage = lazyPage(() =>
+  import('./pages/LearnPage').then((m) => ({ default: m.LearnPage })),
+);
+const VerifyPage = lazyPage(() =>
   import('./pages/VerifyPage').then((m) => ({ default: m.VerifyPage })),
 );
-const ProfilePage = lazy(() =>
+const ProfilePage = lazyPage(() =>
   import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })),
 );
-const AdminLayout = lazy(() =>
+const AdminLayout = lazyPage(() =>
   import('./pages/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })),
 );
-const AdminDashboard = lazy(() =>
+const AdminDashboard = lazyPage(() =>
   import('./pages/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })),
 );
-const AdminCourses = lazy(() =>
+const AdminCourses = lazyPage(() =>
   import('./pages/admin/AdminCourses').then((m) => ({ default: m.AdminCourses })),
 );
-const AdminTracks = lazy(() =>
+const AdminTracks = lazyPage(() =>
   import('./pages/admin/AdminTracks').then((m) => ({ default: m.AdminTracks })),
 );
-const AdminStudents = lazy(() =>
+const AdminStudents = lazyPage(() =>
   import('./pages/admin/AdminStudents').then((m) => ({ default: m.AdminStudents })),
 );
-const AdminStudentDetail = lazy(() =>
+const AdminStudentDetail = lazyPage(() =>
   import('./pages/admin/AdminStudents').then((m) => ({ default: m.AdminStudentDetail })),
 );
-const AdminQuizzes = lazy(() =>
+const AdminQuizzes = lazyPage(() =>
   import('./pages/admin/AdminQuizzes').then((m) => ({ default: m.AdminQuizzes })),
 );
-const AdminQuizEdit = lazy(() =>
+const AdminQuizEdit = lazyPage(() =>
   import('./pages/admin/AdminQuizzes').then((m) => ({ default: m.AdminQuizEdit })),
 );
-const AdminPages = lazy(() =>
+const AdminPages = lazyPage(() =>
   import('./pages/admin/AdminPages').then((m) => ({ default: m.AdminPages })),
 );
-const AdminPageEditor = lazy(() =>
+const AdminPageEditor = lazyPage(() =>
   import('./pages/admin/AdminPageEditor').then((m) => ({ default: m.AdminPageEditor })),
 );
-const PublicPage = lazy(() =>
+const PublicPage = lazyPage(() =>
   import('./pages/PublicPage').then((m) => ({ default: m.PublicPage })),
 );
-const AdminCourseEditor = lazy(() =>
+const AdminCourseEditor = lazyPage(() =>
   import('./pages/admin/AdminCourseEditor').then((m) => ({ default: m.AdminCourseEditor })),
 );
 
@@ -107,43 +111,62 @@ export function App() {
   );
 }
 
+/** New page → start at the top (the router keeps the old scroll position otherwise). */
+function useScrollToTopOnNavigate(pathname: string) {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+}
+
 function SiteRoutes() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  useScrollToTopOnNavigate(pathname);
+  useEffect(() => {
+    // Vite fires this when a preloaded file of an older build is gone (new deploy).
+    const onPreloadError = (e: Event) => {
+      if (reloadOnceForNewBuild()) e.preventDefault();
+    };
+    window.addEventListener('vite:preloadError', onPreloadError);
+    return () => window.removeEventListener('vite:preloadError', onPreloadError);
+  }, []);
   return (
     <Layout>
-      <Suspense fallback={<Spinner label={t('loading')} />}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/courses" element={<CatalogPage />} />
-          <Route
-            path="/my-courses"
-            element={
-              <RequireSession>
-                <CatalogPage mine />
-              </RequireSession>
-            }
-          />
-          <Route path="/courses/:slug" element={<CoursePage />} />
-          <Route path="/learn/:slug" element={<LearnPage />} />
-          <Route path="/learn/:slug/:lessonId" element={<LearnPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/verify/:code" element={<VerifyPage />} />
-          <Route path="/p/:slug" element={<PublicPage />} />
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<AdminDashboard />} />
-            <Route path="courses" element={<AdminCourses />} />
-            <Route path="courses/:id" element={<AdminCourseEditor />} />
-            <Route path="tracks" element={<AdminTracks />} />
-            <Route path="quizzes" element={<AdminQuizzes />} />
-            <Route path="quizzes/:lessonId" element={<AdminQuizEdit />} />
-            <Route path="students" element={<AdminStudents />} />
-            <Route path="students/:id" element={<AdminStudentDetail />} />
-            <Route path="pages" element={<AdminPages />} />
-            <Route path="pages/:id" element={<AdminPageEditor />} />
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
+      <RouteErrorBoundary resetKey={pathname}>
+        <Suspense fallback={<Spinner label={t('loading')} />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/courses" element={<CatalogPage />} />
+            <Route
+              path="/my-courses"
+              element={
+                <RequireSession>
+                  <CatalogPage mine />
+                </RequireSession>
+              }
+            />
+            <Route path="/courses/:slug" element={<CoursePage />} />
+            <Route path="/learn/:slug" element={<LearnPage />} />
+            <Route path="/learn/:slug/:lessonId" element={<LearnPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/verify/:code" element={<VerifyPage />} />
+            <Route path="/p/:slug" element={<PublicPage />} />
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="courses" element={<AdminCourses />} />
+              <Route path="courses/:id" element={<AdminCourseEditor />} />
+              <Route path="tracks" element={<AdminTracks />} />
+              <Route path="quizzes" element={<AdminQuizzes />} />
+              <Route path="quizzes/:lessonId" element={<AdminQuizEdit />} />
+              <Route path="students" element={<AdminStudents />} />
+              <Route path="students/:id" element={<AdminStudentDetail />} />
+              <Route path="pages" element={<AdminPages />} />
+              <Route path="pages/:id" element={<AdminPageEditor />} />
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </RouteErrorBoundary>
     </Layout>
   );
 }

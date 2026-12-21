@@ -64,6 +64,7 @@
   "no_account": "Não tem conta? Criar conta",
   "auth_error": "Não foi possível concluir. Verifique os dados e tente novamente.",
   "loading": "A carregar…",
+  "reload_page": "Recarregar página",
   "error_generic": "Algo correu mal. Tente novamente.",
   "back_to_course": "Voltar ao curso",
   "course_content": "Conteúdo do curso",
