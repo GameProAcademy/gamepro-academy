@@ -339,5 +339,8 @@
   "acct_security_button": "Informações e Senha no GamePro ID",
   "acct_2fa_title": "Verificação em duas etapas",
   "acct_2fa_action": "Ativar",
-  "acct_2fa_hint": "Desligada por padrão. Se quiser mais proteção, ative no GamePro ID: um código chega no seu e-mail a cada login."
+  "acct_2fa_hint": "Desligada por padrão. Se quiser mais proteção, ative no GamePro ID: um código chega no seu e-mail a cada login.",
+  "ach_unlocked": "Conquista desbloqueada",
+  "ach_view": "Ver conquistas",
+  "ach_close": "Fechar"
 }

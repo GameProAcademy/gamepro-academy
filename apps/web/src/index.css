@@ -304,3 +304,195 @@ select option:checked {
     cursor: pointer;
   }
 }
+
+/*
+ * Popup "Conquista desbloqueada" (estilo jogo/CS2). Entra devagar pela direita, varredura de luz,
+ * cantos de mira, anel girando no emblema e barra de XP enchendo. Sem movimento para quem pede.
+ */
+@keyframes ach-in {
+  0% {
+    opacity: 0;
+    transform: translate(120%, -50%) skewX(-6deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-4%, -50%) skewX(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+@keyframes ach-out {
+  to {
+    opacity: 0;
+    transform: translate(110%, -50%);
+  }
+}
+@keyframes ach-scan {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+@keyframes ach-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ach-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ach-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.7;
+  }
+}
+@keyframes ach-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 24px rgba(163, 230, 53, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 0 0 1px rgba(163, 230, 53, 0.25);
+  }
+  50% {
+    box-shadow:
+      0 0 48px rgba(163, 230, 53, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 0 0 1px rgba(163, 230, 53, 0.25);
+  }
+}
+.ach-toast.ach-in {
+  animation: ach-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.ach-toast.ach-out {
+  animation: ach-out 450ms ease-in both;
+}
+.ach-frame {
+  animation: ach-glow 2.4s ease-in-out 900ms infinite;
+  background-image:
+    linear-gradient(rgba(163, 230, 53, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(163, 230, 53, 0.05) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+/* Vidro: fundo translúcido com desfoque do que está atrás, reflexo no topo e borda clara. */
+.ach-glass {
+  /* No próprio elemento que anima: um ancestral animado vira "raiz do fundo" e o desfoque some. */
+  background-color: rgba(11, 15, 20, 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow:
+    0 0 40px rgba(163, 230, 53, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 1px rgba(163, 230, 53, 0.25);
+}
+.ach-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 35%,
+    rgba(163, 230, 53, 0.06) 100%
+  );
+  pointer-events: none;
+}
+.ach-scan {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(163, 230, 53, 0.22), transparent);
+  animation: ach-scan 1.4s ease-out 650ms both;
+  pointer-events: none;
+}
+.ach-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgb(163 230 53);
+  pointer-events: none;
+}
+.ach-tl {
+  top: 6px;
+  left: 6px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+}
+.ach-br {
+  right: 6px;
+  bottom: 6px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+}
+.ach-kicker {
+  animation: ach-flicker 900ms steps(2, end) 700ms both;
+}
+.ach-emblem {
+  animation: ach-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 500ms both;
+}
+.ach-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px dashed rgba(163, 230, 53, 0.7);
+  box-shadow: 0 0 18px rgba(163, 230, 53, 0.35) inset;
+  animation: ach-ring 8s linear infinite;
+}
+.ach-title {
+  animation: vgl-rise 600ms var(--ease-vgl, ease-out) 700ms both;
+  text-shadow: 0 0 18px rgba(163, 230, 53, 0.35);
+}
+.ach-bar {
+  transition: width 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 12px rgba(163, 230, 53, 0.7);
+}
+.ach-gain {
+  animation: ach-pop 500ms ease-out 1.2s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ach-toast.ach-in,
+  .ach-toast.ach-out,
+  .ach-frame,
+  .ach-scan,
+  .ach-kicker,
+  .ach-emblem,
+  .ach-ring,
+  .ach-title,
+  .ach-gain {
+    animation: none;
+  }
+  .ach-toast.ach-in {
+    transform: translate(0, -50%);
+  }
+  .ach-scan {
+    display: none;
+  }
+  .ach-bar {
+    transition: none;
+  }
+}
