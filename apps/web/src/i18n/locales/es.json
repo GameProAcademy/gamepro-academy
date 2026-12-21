@@ -331,5 +331,14 @@
   "gpid_hint": "Tu ID único en todas las plataformas GamePro (Academy, CS2 INSIGHTS…).",
   "gpid_copy": "Copiar",
   "gpid_copied": "Copiado",
-  "gpid_missing": "Tu GamePro ID aparecerá aquí en tu próximo inicio de sesión."
+  "gpid_missing": "Tu GamePro ID aparecerá aquí en tu próximo inicio de sesión.",
+  "acct_full_name": "Nombre completo",
+  "acct_email": "Correo electrónico",
+  "acct_country": "País",
+  "acct_managed_hint": "El nombre, el correo y el país vienen de tu GamePro ID y se cambian allí.",
+  "acct_security_button": "Contraseña y seguridad en GamePro ID",
+  "acct_password_hint": "Para cambiar tu contraseña, abre Contraseña y seguridad en GamePro ID. La misma contraseña sirve en todas las plataformas GamePro.",
+  "acct_2fa_title": "Verificación en dos pasos",
+  "acct_2fa_action": "Activar en GamePro ID",
+  "acct_2fa_hint": "Desactivada por defecto. Si quieres más protección, actívala en GamePro ID: recibirás un código por correo en cada inicio de sesión."
 }
