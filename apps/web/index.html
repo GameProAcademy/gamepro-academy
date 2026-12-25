@@ -9,10 +9,17 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- App GamePro: um só app para Insights, Academy, Lobby e conta (instala id.gamepro.gg/app) -->
+    <link rel="manifest" href="/gamepro-app.webmanifest" />
     <title>GamePro Academy</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script
+      async
+      src="https://id.gamepro.gg/assets/app.js"
+      data-skip="/login,/register,/signup,/forgot-password,/reset-password,/admin,/learn"
+    ></script>
   </body>
 </html>
