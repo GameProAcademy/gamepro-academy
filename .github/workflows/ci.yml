@@ -59,6 +59,8 @@ jobs:
         with:
           name: web-dist
           path: apps/web/dist
+          # Sem isto a pasta .well-known (associação com o App GamePro) fica de fora do pacote publicado.
+          include-hidden-files: true
           retention-days: 7
 
   secrets:
@@ -202,6 +204,7 @@ jobs:
           curl -fsSI https://gamepro-academy.pages.dev/ | grep -i "x-robots-tag: noindex"
           if curl -fsS https://gamepro.academy/ | grep -q 'id="root"'; then
             curl -fsS -o /dev/null -w "gamepro.academy %{http_code}\n" https://gamepro.academy/
+            curl -fsS https://gamepro.academy/.well-known/web-app-origin-association | grep -q 'id.gamepro.gg/app'
             if curl -fsSI https://gamepro.academy/ | grep -qi "x-robots-tag: noindex"; then
               echo "gamepro.academy ainda está noindex"; exit 1
             fi

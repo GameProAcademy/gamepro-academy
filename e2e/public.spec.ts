@@ -26,6 +26,16 @@ test('home renders; only the pages.dev hostname is kept out of search engines', 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('GamePro App: origin association is in the published build; page declares the visitor language', async ({
+  page,
+}) => {
+  const res = await page.request.get('/.well-known/web-app-origin-association');
+  expect(JSON.parse(await res.text())).toEqual({ 'https://id.gamepro.gg/app': { scope: '/' } });
+  await page.goto('/');
+  const lang = await page.evaluate(() => navigator.language);
+  await expect(page.locator('html')).toHaveAttribute('lang', lang.startsWith('en') ? 'en' : lang);
+});
+
 test('language selector: five locales, SVG flags, persisted, no mixed language', async ({
   page,
 }) => {
