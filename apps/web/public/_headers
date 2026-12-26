@@ -4,7 +4,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; connect-src 'self' https://*.r2.cloudflarestorage.com https://*.supabase.co https://*.up.railway.app https://api.gamepro.academy; frame-src https://www.dailymotion.com https://geo.dailymotion.com https://player.mediadelivery.net https://www.youtube-nocookie.com https://player.vimeo.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' https://id.gamepro.gg; worker-src 'self'; connect-src 'self' https://*.r2.cloudflarestorage.com https://*.supabase.co https://*.up.railway.app https://api.gamepro.academy; frame-src https://www.dailymotion.com https://geo.dailymotion.com https://player.mediadelivery.net https://www.youtube-nocookie.com https://player.vimeo.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 
 # Public launch on gamepro.academy (2026-12-15): only the canonical domain is indexable.
 # The pages.dev hostnames keep serving the same build but must never be indexed.

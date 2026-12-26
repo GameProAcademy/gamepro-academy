@@ -1,8 +1,9 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { LogOut, Search, Shield, User } from 'lucide-react';
+import { Download, LayoutGrid, LogOut, Search, Shield, User } from 'lucide-react';
 import { useAuth } from '../lib/auth';
+import { openGameProApp, useGameProApp } from '../lib/gameproApp';
 import { AchievementWatcher } from './achievements/AchievementToast';
 import { PaymentNotice } from './PaymentNotice';
 import { LanguageSelector } from './LanguageSelector';
@@ -16,6 +17,10 @@ export function Layout({ children }: { children: ReactNode }) {
   const { session, isStaff, signOut } = useAuth();
   const navigate = useNavigate();
   const [q, setQ] = useState('');
+  const app = useGameProApp();
+  const appLabel = app === 'inside' ? t('app_switch_area') : t('app_install');
+  const AppIcon = app === 'inside' ? LayoutGrid : Download;
+  const appItem = app === 'available' || app === 'inside';
 
   function search(e: FormEvent) {
     e.preventDefault();
@@ -45,6 +50,15 @@ export function Layout({ children }: { children: ReactNode }) {
             <NavLink to="/courses" className={link}>
               {t('lms.nav_explore')}
             </NavLink>
+            {appItem && (
+              <button
+                type="button"
+                onClick={openGameProApp}
+                className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap text-white/75 transition hover:text-white"
+              >
+                <AppIcon className="h-4 w-4" aria-hidden="true" /> {appLabel}
+              </button>
+            )}
           </nav>
           <form
             onSubmit={search}
@@ -119,6 +133,15 @@ export function Layout({ children }: { children: ReactNode }) {
               {t(label)}
             </NavLink>
           ))}
+          {appItem && (
+            <button
+              type="button"
+              onClick={openGameProApp}
+              className="flex min-h-11 flex-1 items-center justify-center text-sm text-white/70"
+            >
+              {appLabel}
+            </button>
+          )}
         </nav>
       </header>
       <main id="main" className="mx-auto w-full max-w-[1300px] flex-1 px-4 py-8">
