@@ -49,4 +49,7 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+// The page declares its language from the first visit, not only after a choice (screen readers, GamePro App invite).
+if (typeof document !== 'undefined') document.documentElement.lang = i18n.language;
+
 export default i18n;
