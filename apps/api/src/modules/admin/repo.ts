@@ -251,7 +251,7 @@ export function supabaseAdminRepo(db: SupabaseClient): AdminRepo {
       const { data, error } = await db
         .from('courses')
         .select(
-          `id, slug, status, level, featured, certificate_enabled, position,
+          `id, slug, status, level, featured, certificate_enabled, cover_path, position,
            course_translations(*),
            modules(id, position, status, release_after_days, module_translations(*),
              lessons(id, position, status, required, duration_seconds, allow_pdf_download, lesson_translations(*)))`,

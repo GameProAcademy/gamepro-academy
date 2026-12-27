@@ -23,6 +23,8 @@ export const courseTranslationInput = z.object({
   description: shortText(5000).optional().nullable(),
   objectives: shortText(5000).optional().nullable(),
   prerequisites: shortText(5000).optional().nullable(),
+  /** Cover for this language; null = use the course's general cover. */
+  cover_path: R2_KEY('cover').nullable().optional(),
 });
 
 export const courseInput = z.object({
