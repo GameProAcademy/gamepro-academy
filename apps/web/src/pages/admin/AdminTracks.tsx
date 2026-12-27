@@ -146,58 +146,60 @@ export function AdminTracks() {
                       {LOCALES.filter((l) => t.names[l]).length}/5 idiomas
                     </p>
                   </div>
-                  <Button
-                    variant="ghost"
-                    className="max-sm:px-2.5"
-                    aria-label={`Subir ${t.names['pt-BR']}`}
-                    disabled={i === 0 || move.isPending}
-                    onClick={() => {
-                      const ids = list.map((x) => x.id);
-                      [ids[i - 1], ids[i]] = [ids[i] as string, ids[i - 1] as string];
-                      move.mutate(ids);
-                    }}
-                  >
-                    <ArrowUp />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    className="max-sm:px-2.5"
-                    aria-label={`Descer ${t.names['pt-BR']}`}
-                    disabled={i === list.length - 1 || move.isPending}
-                    onClick={() => {
-                      const ids = list.map((x) => x.id);
-                      [ids[i + 1], ids[i]] = [ids[i] as string, ids[i + 1] as string];
-                      move.mutate(ids);
-                    }}
-                  >
-                    <ArrowDown />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    aria-expanded={open === t.id}
-                    onClick={() => setOpen(open === t.id ? null : t.id)}
-                  >
-                    <Pencil /> Editar
-                    <ChevronDown
-                      className={cx('transition-transform', open === t.id && 'rotate-180')}
-                    />
-                  </Button>
-                  <Button
-                    variant="danger"
-                    className="max-sm:px-2.5"
-                    aria-label={`Remover ${t.names['pt-BR']}`}
-                    disabled={remove.isPending}
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          `Remover a trilha “${t.names['pt-BR']}”? Os cursos não são apagados; só saem desta trilha.`,
+                  <div className="flex items-center gap-2 max-sm:basis-full sm:gap-3">
+                    <Button
+                      variant="ghost"
+                      className="max-sm:px-2.5"
+                      aria-label={`Subir ${t.names['pt-BR']}`}
+                      disabled={i === 0 || move.isPending}
+                      onClick={() => {
+                        const ids = list.map((x) => x.id);
+                        [ids[i - 1], ids[i]] = [ids[i] as string, ids[i - 1] as string];
+                        move.mutate(ids);
+                      }}
+                    >
+                      <ArrowUp />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="max-sm:px-2.5"
+                      aria-label={`Descer ${t.names['pt-BR']}`}
+                      disabled={i === list.length - 1 || move.isPending}
+                      onClick={() => {
+                        const ids = list.map((x) => x.id);
+                        [ids[i + 1], ids[i]] = [ids[i] as string, ids[i + 1] as string];
+                        move.mutate(ids);
+                      }}
+                    >
+                      <ArrowDown />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      aria-expanded={open === t.id}
+                      onClick={() => setOpen(open === t.id ? null : t.id)}
+                    >
+                      <Pencil /> Editar
+                      <ChevronDown
+                        className={cx('transition-transform', open === t.id && 'rotate-180')}
+                      />
+                    </Button>
+                    <Button
+                      variant="danger"
+                      className="max-sm:px-2.5"
+                      aria-label={`Remover ${t.names['pt-BR']}`}
+                      disabled={remove.isPending}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Remover a trilha “${t.names['pt-BR']}”? Os cursos não são apagados; só saem desta trilha.`,
+                          )
                         )
-                      )
-                        remove.mutate(t.id);
-                    }}
-                  >
-                    <Trash2 />
-                  </Button>
+                          remove.mutate(t.id);
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </div>
                 </div>
                 {open === t.id ? (
                   <TrackEditor
