@@ -574,25 +574,9 @@ describe('lesson media (rich blocks)', () => {
       method: 'PUT',
       url: '/v1/admin/import/course',
       headers,
-      payload: {
-        ...doc,
-        modules: [
-          {
-            ...doc.modules[0],
-            lessons: [
-              {
-                ...doc.modules[0].lessons[0],
-                translations: [
-                  {
-                    ...doc.modules[0].lessons[0].translations[0],
-                    content: { v: 1, blocks: [{ type: 'script' }] },
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
+      payload: JSON.parse(
+        JSON.stringify(doc).replace('{"type":"text","md":"Oi"}', '{"type":"script"}'),
+      ) as unknown as Record<string, unknown>,
     });
     expect(bad.statusCode).toBe(400);
     expect(saved).toBeNull();
