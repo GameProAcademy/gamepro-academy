@@ -10,7 +10,7 @@ import {
   PlayCircle,
 } from 'lucide-react';
 import type { Locale } from '@gamepro/shared';
-import { pick, type CourseSummary } from '../../lib/catalog';
+import { coverPathFor, pick, type CourseSummary } from '../../lib/catalog';
 import { coverUrl } from '../../lib/uploads';
 import { mapArt, mapEmblem, mapForKey } from '../../lib/cs2/assets';
 import type { CourseState, LibraryEntry } from '../../lib/library';
@@ -69,12 +69,14 @@ export function CourseCover({
   sizes,
   eager,
 }: {
-  course: Pick<CourseSummary, 'slug' | 'cover_path'>;
+  course: Pick<CourseSummary, 'slug' | 'cover_path'> &
+    Partial<Pick<CourseSummary, 'course_translations'>>;
   className?: string;
   sizes?: string;
   eager?: boolean;
 }) {
-  const src = coverUrl(course.cover_path);
+  const { i18n } = useTranslation();
+  const src = coverUrl(coverPathFor(course, i18n.language));
   if (src) {
     return eager ? (
       <img

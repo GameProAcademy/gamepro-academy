@@ -5,6 +5,8 @@ export interface Translated {
   locale: Locale;
   title: string;
   description?: string | null;
+  /** Optional per-language cover (falls back to the course cover). */
+  cover_path?: string | null;
 }
 
 export interface CourseSummary {
@@ -28,11 +30,24 @@ export function pick<T extends { locale: Locale }>(rows: T[], locale: string): T
   return rows.find((r) => r.locale === locale) ?? rows.find((r) => r.locale === 'pt-BR') ?? rows[0];
 }
 
+/**
+ * Cover for the visitor's language: the translation's own cover when it has one, else the course
+ * cover. Uses the exact locale only (a pt-PT visitor never gets another language's title art by
+ * fallback; they get the course cover).
+ */
+export function coverPathFor(
+  course: { cover_path: string | null; course_translations?: Translated[] },
+  locale: string,
+): string | null {
+  const own = course.course_translations?.find((t) => t.locale === locale)?.cover_path;
+  return own || course.cover_path;
+}
+
 export async function fetchCatalog(): Promise<CourseSummary[]> {
   const { data, error } = await db()
     .from('courses')
     .select(
-      'id, slug, level, featured, cover_path, position, course_translations(locale, title, description), course_categories(category_id), modules(id, lessons(id, duration_seconds))',
+      'id, slug, level, featured, cover_path, position, course_translations(locale, title, description, cover_path), course_categories(category_id), modules(id, lessons(id, duration_seconds))',
     )
     .eq('status', 'published')
     .order('position');
@@ -75,7 +90,7 @@ export async function fetchCourseTree(slug: string): Promise<CourseTree | null> 
   const { data, error } = await db()
     .from('courses')
     .select(
-      `id, slug, level, featured, certificate_enabled, cover_path, course_translations(locale, title, description),
+      `id, slug, level, featured, certificate_enabled, cover_path, course_translations(locale, title, description, cover_path),
        course_categories(category_id),
        modules(id, position, release_after_days, module_translations(locale, title),
          lessons(id, position, required, duration_seconds, allow_pdf_download,

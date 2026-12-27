@@ -131,8 +131,12 @@ const app = await buildApp({
     },
     isReferenced: async (key) => {
       if (!admin) return true;
-      const [c, l, a] = await Promise.all([
+      const [c, t, l, a] = await Promise.all([
         admin.from('courses').select('id', { count: 'exact', head: true }).eq('cover_path', key),
+        admin
+          .from('course_translations')
+          .select('course_id', { count: 'exact', head: true })
+          .eq('cover_path', key),
         admin
           .from('lesson_translations')
           .select('lesson_id', { count: 'exact', head: true })
@@ -142,8 +146,8 @@ const app = await buildApp({
           .select('id', { count: 'exact', head: true })
           .eq('file_path', key),
       ]);
-      if (c.error || l.error || a.error) return true; // fail closed
-      if ((c.count ?? 0) + (l.count ?? 0) + (a.count ?? 0) > 0) return true;
+      if (c.error || t.error || l.error || a.error) return true; // fail closed
+      if ((c.count ?? 0) + (t.count ?? 0) + (l.count ?? 0) + (a.count ?? 0) > 0) return true;
       if (!key.startsWith('media/')) return false;
       const m = await admin
         .from('lesson_translations')
