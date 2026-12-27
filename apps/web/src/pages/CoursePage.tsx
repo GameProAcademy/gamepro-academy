@@ -21,6 +21,7 @@ import { useAuth } from '../lib/auth';
 import { coverUrl } from '../lib/uploads';
 import {
   fetchCourseTree,
+  coverPathFor,
   fetchLessonTitles,
   fetchMyAccess,
   fetchProgress,
@@ -114,7 +115,7 @@ export function CoursePage() {
   const cats = (categories.data ?? []).filter((c) =>
     (course.course_categories ?? []).some((cc) => cc.category_id === c.id),
   );
-  const cover = coverUrl(course.cover_path);
+  const cover = coverUrl(coverPathFor(course, i18n.language));
 
   const requested = params.get('tab') as Tab | null;
   const tabs: Tab[] = [
