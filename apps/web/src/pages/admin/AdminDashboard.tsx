@@ -98,7 +98,7 @@ function WpCoverImport() {
       api<{
         total: number;
         imported: number;
-        results: { id: string; ok: boolean; error?: string }[];
+        results: { id: string; locale?: string; ok: boolean; error?: string }[];
       }>('/v1/admin/import/wp-covers', { method: 'POST' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['catalog'] }),
   });
@@ -108,8 +108,8 @@ function WpCoverImport() {
         <div>
           <h2 className="font-display font-bold uppercase tracking-tight">Capas do WordPress</h2>
           <p className="text-xs text-muted-fg">
-            Copia para o armazenamento da Academy as capas originais dos cursos migrados que ainda
-            estão sem capa. Pode ser executado de novo sem duplicar.
+            Copia para o armazenamento da Academy as capas originais dos cursos migrados, a geral e
+            a de cada idioma, quando ainda faltam. Pode ser executado de novo sem duplicar.
           </p>
         </div>
         <Button variant="outline" disabled={run.isPending} onClick={() => run.mutate()}>
@@ -129,8 +129,8 @@ function WpCoverImport() {
           {run.data.results
             .filter((r) => !r.ok)
             .map((r) => (
-              <span key={r.id} className="block text-xs text-danger">
-                {r.id}: {r.error}
+              <span key={`${r.id}-${r.locale ?? ''}`} className="block text-xs text-danger">
+                {r.id} {r.locale}: {r.error}
               </span>
             ))}
         </p>

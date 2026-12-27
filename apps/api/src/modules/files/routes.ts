@@ -19,8 +19,9 @@ export interface FilesRepo {
   /** Returns the PDF key only if the lesson+translation are published and the user is enrolled. */
   lessonPdfFor(userId: string, lessonId: string, locale: string): Promise<string | null>;
   /** WordPress-migrated courses still without a cover (id + original image URL). */
-  wpCoverJobs?(): Promise<{ id: string; url: string }[]>;
-  setCoverPath?(courseId: string, key: string): Promise<void>;
+  /** Covers still to copy from WordPress: the course's own, or one language's (`locale`). */
+  wpCoverJobs?(): Promise<{ id: string; url: string; locale?: string }[]>;
+  setCoverPath?(courseId: string, key: string, locale?: string): Promise<void>;
   /**
    * Downloads of a lesson for a student: null when the lesson is not published or the user is not
    * enrolled (same rule as the RLS policy lesson_attachments_enrolled). Locale-specific files are
@@ -237,12 +238,13 @@ export function fileRoutes(
       return reply.code(501).send({ error: 'unavailable' });
     const s = ready();
     const jobs = await repo.wpCoverJobs();
-    const results: { id: string; ok: boolean; error?: string }[] = [];
+    const results: { id: string; locale?: string; ok: boolean; error?: string }[] = [];
     for (const job of jobs) {
+      const ref = job.locale ? { id: job.id, locale: job.locale } : { id: job.id };
       try {
         const got = await fetchWpCover(job.url);
         if ('error' in got) {
-          results.push({ id: job.id, ok: false, error: got.error });
+          results.push({ ...ref, ok: false, error: got.error });
           continue;
         }
         const key = newObjectKey('cover', got.contentType);
@@ -255,13 +257,13 @@ export function fileRoutes(
           body: got.bytes,
         });
         if (!put.ok) {
-          results.push({ id: job.id, ok: false, error: `r2_${put.status}` });
+          results.push({ ...ref, ok: false, error: `r2_${put.status}` });
           continue;
         }
-        await repo.setCoverPath(job.id, key);
-        results.push({ id: job.id, ok: true });
+        await repo.setCoverPath(job.id, key, job.locale);
+        results.push({ ...ref, ok: true });
       } catch (e) {
-        results.push({ id: job.id, ok: false, error: e instanceof Error ? e.name : 'error' });
+        results.push({ ...ref, ok: false, error: e instanceof Error ? e.name : 'error' });
       }
     }
     req.log.info(
