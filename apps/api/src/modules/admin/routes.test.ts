@@ -98,6 +98,37 @@ describe('admin routes — courses', () => {
     expect(res.statusCode).toBe(400);
   });
 
+  it('stores a cover per language, clears it with null and refuses foreign paths', async () => {
+    const repo = staff();
+    const app = await make(repo);
+    const key = 'cover/2026/12/00000000-0000-0000-0000-000000000001.jpg';
+    const patch = (en: string, fr: string | null = null) =>
+      app.inject({
+        method: 'PATCH',
+        url: `/v1/admin/courses/${COURSE}`,
+        headers: auth,
+        payload: {
+          translations: {
+            en: { title: 'Mindset', status: 'published', cover_path: en },
+            fr: { title: 'Mentalité', status: 'published', cover_path: fr },
+          },
+        },
+      });
+    expect((await patch(key)).statusCode).toBe(200);
+    expect(repo.upsertTranslations).toHaveBeenCalledWith(
+      'course_translations',
+      'course_id',
+      COURSE,
+      [
+        expect.objectContaining({ locale: 'en', cover_path: key }),
+        expect.objectContaining({ locale: 'fr', cover_path: null }),
+      ],
+    );
+    expect((await patch('https://example.com/x.jpg')).statusCode).toBe(400);
+    expect((await patch(key.replace('cover/', 'pdf/'))).statusCode).toBe(400);
+    expect(repo.upsertTranslations).toHaveBeenCalledTimes(1);
+  });
+
   it('archives instead of deleting', async () => {
     const repo = staff();
     const app = await make(repo);

@@ -8,7 +8,8 @@ import { HudLabel } from '../../components/vgl/TacticalBackdrop';
 import { CourseTracksPicker } from './AdminTracks';
 import { api, ApiError } from '../../lib/api';
 import { STATUS_PT } from './AdminCourses';
-import { coverUrl, uploadFile, UPLOAD_ERRORS } from '../../lib/uploads';
+import { LOCALE_LABEL } from '../../components/LanguageSelector';
+import { CoverField } from './CoverField';
 import { LessonEditor, type AdminLesson } from './LessonEditor';
 import { LocaleTabs, TR_STATUS_OPTIONS } from './LocaleTabs';
 
@@ -17,6 +18,8 @@ interface Tr {
   status: string;
   title: string;
   description?: string | null;
+  /** Course translations only: cover for this language (null = the course's general cover). */
+  cover_path?: string | null;
 }
 interface AdminModule {
   id: string;
@@ -140,7 +143,6 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
     certificate_enabled: course.certificate_enabled,
     cover_path: course.cover_path,
   }));
-  const [uploading, setUploading] = useState('');
   const [trs, setTrs] = useState<Partial<Record<Locale, Tr>>>(() =>
     Object.fromEntries(course.course_translations.map((t) => [t.locale, t])),
   );
@@ -158,6 +160,7 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
                     status: t.status,
                     title: t.title,
                     description: t.description ?? null,
+                    cover_path: t.cover_path ?? null,
                   },
                 ],
               ]
@@ -173,7 +176,12 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
   });
 
   const tr = trs[locale] ?? { locale, status: 'draft', title: '' };
-  const setTr = (patch: Partial<Tr>) => setTrs((s) => ({ ...s, [locale]: { ...tr, ...patch } }));
+  // Merges into the latest state: an upload may finish after other fields (or the tab) changed.
+  const setTr = (patch: Partial<Tr>) =>
+    setTrs((s) => ({
+      ...s,
+      [locale]: { ...(s[locale] ?? { locale, status: 'draft', title: '' }), ...patch },
+    }));
 
   return (
     <Card>
@@ -242,43 +250,13 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
           Certificado
         </label>
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-4">
-        <div className="flex aspect-video w-48 items-center justify-center overflow-hidden rounded-lg border border-line bg-ink">
-          {coverUrl(form.cover_path) ? (
-            <img
-              src={coverUrl(form.cover_path) ?? ''}
-              alt="Capa do curso"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <span className="text-xs text-muted-fg">Sem capa</span>
-          )}
-        </div>
-        <label className="text-sm">
-          <span className="mb-1 block text-white/70">Capa (WebP, AVIF, PNG ou JPEG, até 5 MB)</span>
-          <input
-            type="file"
-            accept="image/webp,image/avif,image/png,image/jpeg"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              setUploading('Enviando…');
-              try {
-                const key = await uploadFile('cover', file);
-                setForm((f) => ({ ...f, cover_path: key }));
-                setUploading('Capa enviada. Clique em “Salvar curso”.');
-              } catch (err) {
-                const code = (err as { code?: string }).code ?? '';
-                setUploading(UPLOAD_ERRORS[code] ?? 'Falha no envio da capa.');
-              }
-            }}
-          />
-          {uploading && (
-            <span role="status" className="mt-1 block text-xs text-muted-fg">
-              {uploading}
-            </span>
-          )}
-        </label>
+      <div className="mt-5">
+        <CoverField
+          label="Capa geral do curso"
+          hint="Usada nos idiomas sem capa própria. WebP, AVIF, PNG ou JPEG, até 5 MB; ideal 1000×1300."
+          value={form.cover_path}
+          onChange={(key) => setForm((f) => ({ ...f, cover_path: key }))}
+        />
       </div>
       <div className="mt-6">
         <LocaleTabs value={locale} onChange={setLocale} statusOf={(l) => trs[l]?.status} />
@@ -313,6 +291,18 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
               onChange={(e) => setTr({ description: e.target.value })}
             />
           </Labeled>
+          <CoverField
+            key={locale}
+            label={`Capa em ${LOCALE_LABEL[locale]}`}
+            hint="Opcional: aparece só para quem usa o site neste idioma. Sem ela, vale a capa geral."
+            value={tr.cover_path}
+            fallback={form.cover_path}
+            disabledReason={
+              tr.title.trim() ? undefined : 'Preencha o título neste idioma para enviar uma capa.'
+            }
+            onChange={(key) => setTr({ cover_path: key })}
+            onClear={() => setTr({ cover_path: null })}
+          />
         </div>
       </div>
     </Card>
