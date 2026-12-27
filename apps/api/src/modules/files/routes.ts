@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { LOCALES, mediaKeysOf } from '@gamepro/shared';
+import { LOCALES, lessonContent, mediaKeysOf } from '@gamepro/shared';
 import {
   KEY_PATTERN,
   newObjectKey,
@@ -56,7 +56,85 @@ export interface FilesRepo {
   lessonContentStaff?(lessonId: string, locale: string): Promise<unknown>;
   /** True when sha-256 of the presented ingest token matches an unexpired operator token. */
   ingestTokenValid?(sha256: string): Promise<boolean>;
+  /** Operator course import (insert-only, server-side DB function). Returns the new course id. */
+  importCourse?(doc: CourseImportDoc): Promise<string>;
 }
+
+const locale = z.enum(LOCALES);
+const quizTr = z.record(
+  locale,
+  z.object({ prompt: z.string().min(1).max(2000), explanation: z.string().max(4000).optional() }),
+);
+const optionTr = z.record(locale, z.object({ label: z.string().min(1).max(1000) }));
+/** Shape accepted by PUT /v1/admin/import/course (every lesson's rich content is validated too). */
+export const courseImportDoc = z.object({
+  course: z.object({
+    slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/),
+    level: z.enum(['beginner', 'intermediate', 'advanced']),
+    cover_path: z.string().regex(KEY_PATTERN).startsWith('cover/').nullable(),
+    certificate_enabled: z.boolean(),
+    featured: z.boolean(),
+    position: z.number().int().min(0).max(10000),
+    category_ids: z.array(z.string().uuid()).max(10),
+    translations: z
+      .array(
+        z.object({ locale, title: z.string().min(1).max(200), description: z.string().max(5000) }),
+      )
+      .min(1)
+      .max(LOCALES.length),
+  }),
+  modules: z
+    .array(
+      z.object({
+        release_after_days: z.number().int().min(0).max(3650),
+        translations: z
+          .array(z.object({ locale, title: z.string().min(1).max(200) }))
+          .min(1)
+          .max(LOCALES.length),
+        lessons: z
+          .array(
+            z.object({
+              duration_seconds: z.number().int().min(0).max(86400),
+              translations: z
+                .array(
+                  z.object({
+                    locale,
+                    title: z.string().min(1).max(200),
+                    description: z.string().max(2000).nullable(),
+                    transcript: z.string().max(60000).nullable(),
+                    content: lessonContent,
+                  }),
+                )
+                .min(1)
+                .max(LOCALES.length),
+              quiz: z
+                .object({
+                  pass_percent: z.number().int().min(1).max(100),
+                  questions: z
+                    .array(
+                      z.object({
+                        kind: z.enum(['single', 'multiple']),
+                        translations: quizTr,
+                        options: z
+                          .array(z.object({ is_correct: z.boolean(), translations: optionTr }))
+                          .min(2)
+                          .max(8),
+                      }),
+                    )
+                    .min(1)
+                    .max(50),
+                })
+                .optional(),
+            }),
+          )
+          .min(1)
+          .max(100),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+export type CourseImportDoc = z.infer<typeof courseImportDoc>;
 
 /** Signed lesson media URLs last long enough for a full video with seeking; keys stay private. */
 export const MEDIA_URL_TTL = 6 * 3600;
@@ -353,6 +431,39 @@ export function fileRoutes(
       'application/octet-stream',
       { parseAs: 'buffer', bodyLimit: UPLOAD_KINDS.media.max },
       (_req, body, done) => done(null, body),
+    );
+    const ingestAuthorized = async (token: unknown) => {
+      if (
+        typeof token !== 'string' ||
+        token.length < 32 ||
+        token.length > 200 ||
+        !repo.ingestTokenValid
+      )
+        return false;
+      return repo.ingestTokenValid(createHash('sha256').update(token).digest('hex'));
+    };
+    scope.put(
+      '/v1/admin/import/course',
+      { bodyLimit: 8 * 1024 * 1024, config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
+      async (req, reply) => {
+        if (!(await ingestAuthorized(req.headers['x-ingest-token'])) || !repo.importCourse)
+          return reply.code(401).send({ error: 'unauthorized' });
+        const doc = courseImportDoc.safeParse(req.body);
+        if (!doc.success)
+          return reply.code(400).send({
+            error: 'invalid_input',
+            issues: doc.error.issues.slice(0, 5).map((i) => i.path.join('.')),
+          });
+        try {
+          const id = await repo.importCourse(doc.data);
+          req.log.info({ courseId: id, slug: doc.data.course.slug }, 'course imported');
+          return reply.code(201).send({ id });
+        } catch (e) {
+          const code = (e as { code?: string }).code;
+          if (code === '23505') return reply.code(409).send({ error: 'slug_exists' });
+          throw e;
+        }
+      },
     );
     scope.put(
       '/v1/admin/media',

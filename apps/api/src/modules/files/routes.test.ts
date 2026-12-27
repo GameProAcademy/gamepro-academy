@@ -518,6 +518,85 @@ describe('lesson media (rich blocks)', () => {
     expect(videoAsCover.statusCode).toBe(415);
   });
 
+  it('course import: token required, schema enforced, insert-only', async () => {
+    const doc = {
+      course: {
+        slug: 'curso-teste',
+        level: 'beginner',
+        cover_path: null,
+        certificate_enabled: true,
+        featured: false,
+        position: 0,
+        category_ids: [],
+        translations: [{ locale: 'pt-BR', title: 'Curso', description: '' }],
+      },
+      modules: [
+        {
+          release_after_days: 7,
+          translations: [{ locale: 'pt-BR', title: 'M1' }],
+          lessons: [
+            {
+              duration_seconds: 60,
+              translations: [
+                {
+                  locale: 'pt-BR',
+                  title: 'Aula',
+                  description: null,
+                  transcript: null,
+                  content: { v: 1, blocks: [{ type: 'text', md: 'Oi' }] },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const headers = { 'content-type': 'application/json', 'x-ingest-token': 'x'.repeat(40) };
+    const noTok = await make({ extra: { importCourse: async () => 'id' } });
+    const r401 = await noTok.inject({
+      method: 'PUT',
+      url: '/v1/admin/import/course',
+      payload: doc,
+    });
+    expect(r401.statusCode).toBe(401);
+    let saved: unknown = null;
+    const app = await make({
+      extra: {
+        ingestTokenValid: async () => true,
+        importCourse: async (d) => {
+          saved = d;
+          if (d.course.slug === 'existe') throw Object.assign(new Error('dup'), { code: '23505' });
+          return '11111111-1111-4111-8111-111111111111';
+        },
+      },
+    });
+    const bad = await app.inject({
+      method: 'PUT',
+      url: '/v1/admin/import/course',
+      headers,
+      payload: JSON.parse(
+        JSON.stringify(doc).replace('{"type":"text","md":"Oi"}', '{"type":"script"}'),
+      ) as unknown as Record<string, unknown>,
+    });
+    expect(bad.statusCode).toBe(400);
+    expect(saved).toBeNull();
+    const ok = await app.inject({
+      method: 'PUT',
+      url: '/v1/admin/import/course',
+      headers,
+      payload: doc,
+    });
+    expect(ok.statusCode).toBe(201);
+    expect(saved).not.toBeNull();
+    const dup = await app.inject({
+      method: 'PUT',
+      url: '/v1/admin/import/course',
+      headers,
+      payload: { ...doc, course: { ...doc.course, slug: 'existe' } },
+    });
+    expect(dup.statusCode).toBe(409);
+  });
+
   it('sniffs media signatures (mp4, mp3, webm, vtt) without confusing images', () => {
     const mp4 = Uint8Array.from([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
     expect(sniffMime(mp4)).toBe('video/mp4');
