@@ -28,7 +28,7 @@ export function LocaleTabs({
             aria-label={LOCALE_LABEL[l]}
             onClick={() => onChange(l)}
             className={cx(
-              'flex min-h-10 items-center gap-2 rounded-md border px-3 text-xs font-medium transition-colors',
+              'flex min-h-10 items-center gap-2 rounded-md border px-3 text-xs max-sm:flex-1 max-sm:justify-center max-sm:px-1 font-medium transition-colors',
               value === l
                 ? 'border-lime-brand/30 bg-lime-brand/10 text-lime-brand'
                 : 'border-transparent text-muted-fg hover:text-white',

@@ -12,6 +12,7 @@ import { LOCALE_LABEL } from '../../components/LanguageSelector';
 import { CoverField } from './CoverField';
 import { LessonEditor, type AdminLesson } from './LessonEditor';
 import { LocaleTabs, TR_STATUS_OPTIONS } from './LocaleTabs';
+import { ROW_MAIN } from './responsive';
 
 interface Tr {
   locale: Locale;
@@ -88,7 +89,7 @@ export function AdminCourseEditor() {
       <CourseSettings key={q.dataUpdatedAt} course={course} onSaved={refresh} />
       <CourseTracksPicker courseId={course.id} />
       <section>
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold uppercase tracking-tight">
             Módulos e aulas
           </h2>
@@ -260,7 +261,7 @@ function CourseSettings({ course, onSaved }: { course: AdminCourse; onSaved: () 
       </div>
       <div className="mt-6">
         <LocaleTabs value={locale} onChange={setLocale} statusOf={(l) => trs[l]?.status} />
-        <div className="grid gap-4 pt-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pt-4">
           <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
             <Labeled label="Título">
               <input
@@ -324,7 +325,7 @@ function AddModule({ courseId, onDone }: { courseId: string; onDone: () => void 
   });
   return (
     <form
-      className="flex gap-2"
+      className="flex gap-2 max-sm:w-full"
       onSubmit={(e) => {
         e.preventDefault();
         if (title.trim()) add.mutate();
@@ -411,9 +412,9 @@ function ModuleCard({
   return (
     <Card>
       <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 max-sm:basis-full">
           <LocaleTabs value={locale} onChange={setLocale} statusOf={(l) => trs[l]?.status} />
-          <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_150px_150px_120px_auto]">
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_150px_150px_120px_auto]">
             <input
               className={input}
               aria-label="Título do módulo"
@@ -466,7 +467,7 @@ function ModuleCard({
             </Button>
           </div>
         </div>
-        <div className="flex gap-1">
+        <div className="flex gap-1 max-sm:ml-auto">
           <Button
             variant="ghost"
             aria-label="Mover módulo para cima"
@@ -512,7 +513,7 @@ function ModuleCard({
           return (
             <li key={l.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm">
               <span className="w-6 text-muted-fg">{i + 1}</span>
-              <span className="min-w-0 flex-1 truncate">{pt?.title ?? '(sem título pt-BR)'}</span>
+              <span className={`${ROW_MAIN} sm:truncate`}>{pt?.title ?? '(sem título pt-BR)'}</span>
               <span className="text-xs text-muted-fg">{STATUS_PT[l.status]}</span>
               <span className="text-xs text-muted-fg">
                 {
@@ -522,47 +523,49 @@ function ModuleCard({
                 }
                 /5 vídeos
               </span>
-              <Button
-                variant="ghost"
-                aria-label="Subir aula"
-                disabled={i === 0}
-                onClick={() => void moveLesson(i, -1)}
-              >
-                <ArrowUp className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                aria-label="Descer aula"
-                disabled={i === lessons.length - 1}
-                onClick={() => void moveLesson(i, 1)}
-              >
-                <ArrowDown className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" aria-label="Editar aula" onClick={() => onEditLesson(l)}>
-                <Pencil className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                aria-label="Duplicar aula"
-                onClick={() =>
-                  void run(() => api(`/v1/admin/lessons/${l.id}/duplicate`, { method: 'POST' }))
-                }
-              >
-                <Copy className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                aria-label="Excluir aula"
-                onClick={() => {
-                  if (
-                    window.confirm('Excluir esta aula? O progresso dos alunos nela será perdido.')
-                  ) {
-                    void run(() => api(`/v1/admin/lessons/${l.id}`, { method: 'DELETE' }));
+              <span className="flex max-sm:basis-full max-sm:justify-between sm:gap-2">
+                <Button
+                  variant="ghost"
+                  aria-label="Subir aula"
+                  disabled={i === 0}
+                  onClick={() => void moveLesson(i, -1)}
+                >
+                  <ArrowUp className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  aria-label="Descer aula"
+                  disabled={i === lessons.length - 1}
+                  onClick={() => void moveLesson(i, 1)}
+                >
+                  <ArrowDown className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" aria-label="Editar aula" onClick={() => onEditLesson(l)}>
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  aria-label="Duplicar aula"
+                  onClick={() =>
+                    void run(() => api(`/v1/admin/lessons/${l.id}/duplicate`, { method: 'POST' }))
                   }
-                }}
-              >
-                <Trash2 className="h-4 w-4 text-danger" />
-              </Button>
+                >
+                  <Copy className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  aria-label="Excluir aula"
+                  onClick={() => {
+                    if (
+                      window.confirm('Excluir esta aula? O progresso dos alunos nela será perdido.')
+                    ) {
+                      void run(() => api(`/v1/admin/lessons/${l.id}`, { method: 'DELETE' }));
+                    }
+                  }}
+                >
+                  <Trash2 className="h-4 w-4 text-danger" />
+                </Button>
+              </span>
             </li>
           );
         })}

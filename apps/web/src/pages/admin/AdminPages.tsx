@@ -6,6 +6,7 @@ import { HOME_PAGE_SLUG } from '@gamepro/shared';
 import { useAdminTracks } from './AdminTracks';
 import { Badge, Button, Card, Field, PageHeader, Spinner } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
+import { ROW_MAIN } from './responsive';
 
 interface PageRow {
   id: string;
@@ -73,11 +74,11 @@ export function AdminPages() {
             <ul className="divide-y divide-line/70">
               {list.data.pages.map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
-                  <div className="min-w-0 flex-1">
+                  <div className={ROW_MAIN}>
                     <Link to={`/admin/pages/${p.id}`} className="font-medium hover:text-lime-brand">
                       {p.page_translations.find((t) => t.locale === 'pt-BR')?.title ?? p.slug}
                     </Link>
-                    <p className="font-mono text-xs text-muted-fg">
+                    <p className="font-mono text-xs break-words text-muted-fg">
                       {p.slug === HOME_PAGE_SLUG ? '/ (página inicial)' : `/p/${p.slug}`}
                     </p>
                   </div>
@@ -88,7 +89,7 @@ export function AdminPages() {
                         ? 'Arquivada'
                         : 'Rascunho'}
                   </Badge>
-                  <span className="flex gap-1">
+                  <span className="flex flex-wrap gap-1">
                     {p.page_translations.map((t) => (
                       <Badge key={t.locale} tone={t.status === 'published' ? 'lime' : 'neutral'}>
                         {t.locale}
@@ -145,7 +146,7 @@ function HomePageCard({ pages }: { pages: PageRow[] | undefined }) {
         <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-ink">
           <House className="h-5 w-5 text-lime-brand" aria-hidden="true" />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className={ROW_MAIN}>
           <p className="font-display font-bold uppercase tracking-tight">Página inicial</p>
           <p className="text-sm text-muted-fg">
             “Continue aprendendo” fica sempre no topo. Daqui para baixo você monta a página com

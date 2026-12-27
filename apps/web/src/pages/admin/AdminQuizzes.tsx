@@ -7,6 +7,7 @@ import { Flag, LOCALE_LABEL } from '../../components/LanguageSelector';
 import { Badge, Button, Card, PageHeader, Select, Spinner, cx } from '../../components/ui';
 import { api } from '../../lib/api';
 import { STATUS_PT } from './AdminCourses';
+import { ROW_MAIN } from './responsive';
 import { QuizEditor } from './QuizEditor';
 
 type Titles = Partial<Record<Locale, string>>;
@@ -155,7 +156,7 @@ function DeleteQuiz({
         />
         Excluir também a aula (e o módulo, se ficar vazio)
       </label>
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         <Button variant="danger" disabled={remove.isPending} onClick={() => remove.mutate()}>
           <Trash2 /> Confirmar exclusão
         </Button>
@@ -231,7 +232,7 @@ export function AdminQuizzes() {
                     <Card className="p-0">
                       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
                         <ListChecks className="h-4 w-4 text-lime-brand" aria-hidden="true" />
-                        <div className="min-w-0 flex-1">
+                        <div className={ROW_MAIN}>
                           <p className="font-semibold">{pt(q.lesson.titles)}</p>
                           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-muted-fg">
                             <span>{pt(q.module.titles)}</span>·

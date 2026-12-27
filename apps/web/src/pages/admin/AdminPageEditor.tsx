@@ -201,7 +201,7 @@ function Editor({ page }: { page: PageDetail }) {
         </div>
       </Card>
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,440px)_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,440px)_minmax(0,1fr)]">
         <Card className="space-y-4">
           <Labeled label={`Título (${locale})`}>
             <input
@@ -225,17 +225,17 @@ function Editor({ page }: { page: PageDetail }) {
                   selected === b.id ? 'border-lime-brand/50 bg-lime-brand/5' : 'border-line',
                 )}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 max-sm:gap-0 max-sm:[&>button:not(:first-child)]:px-2.5">
                   <button
                     type="button"
-                    className="flex-1 text-left text-sm font-medium"
+                    className="min-h-10 min-w-0 flex-1 text-left text-sm font-medium break-words"
                     onClick={() => setSelected(selected === b.id ? null : b.id)}
                     aria-expanded={selected === b.id}
                   >
                     <span className="mr-2 font-mono text-xs text-lime-brand">{i + 1}</span>
                     {BLOCK_LABEL[b.type]}
                     {b.type === 'track' ? (
-                      <span className="ml-2 font-mono text-xs text-muted-fg">
+                      <span className="ml-2 font-mono text-xs text-muted-fg max-sm:ml-0 max-sm:block">
                         {b.track || 'escolha a trilha'}
                       </span>
                     ) : null}
@@ -477,7 +477,7 @@ function BlockForm({
       return (
         <>
           {b.items.map((it, i) => (
-            <div key={i} className="grid grid-cols-[1fr_2fr_auto] gap-2">
+            <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] gap-2">
               <input
                 className={input}
                 aria-label={`Número ${i + 1}`}

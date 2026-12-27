@@ -36,9 +36,9 @@ export function Layout({ children }: { children: ReactNode }) {
         {t('skip_to_content')}
       </a>
       <header className="glass-header sticky top-0 z-30">
-        <div className="mx-auto flex max-w-[1300px] items-center gap-3 px-4 py-2.5">
+        <div className="mx-auto flex max-w-[1300px] items-center gap-1 px-3 py-2.5 min-[360px]:gap-2 sm:gap-3 sm:px-4">
           <Logo />
-          <nav className="ml-2 hidden items-center md:flex" aria-label="Principal">
+          <nav className="ml-2 hidden items-center lg:flex" aria-label="Principal">
             <NavLink to="/" end className={link}>
               {t('nav_home')}
             </NavLink>
@@ -63,7 +63,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <form
             onSubmit={search}
             role="search"
-            className="ml-auto hidden flex-1 sm:block sm:max-w-xs"
+            className="ml-auto hidden min-w-0 flex-1 sm:block sm:max-w-xs"
           >
             <label className="relative block">
               <span className="sr-only">{t('search_placeholder')}</span>
@@ -76,22 +76,24 @@ export function Layout({ children }: { children: ReactNode }) {
               />
             </label>
           </form>
-          <div className="ml-auto flex items-center gap-2 sm:ml-0">
+          <div className="ml-auto flex items-center gap-0.5 sm:ml-0 sm:gap-2">
             <LanguageSelector />
             {session ? (
               <>
                 {isStaff && (
                   <Link
                     to="/admin"
-                    className="hidden min-h-11 items-center gap-1 rounded-lg px-3 text-sm text-white/75 hover:text-lime-brand sm:flex"
+                    aria-label={t('nav_admin')}
+                    className="hidden min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg text-sm text-white/75 hover:text-lime-brand sm:flex xl:px-3"
                   >
-                    <Shield className="h-4 w-4" /> {t('nav_admin')}
+                    <Shield className="h-5 w-5 xl:h-4 xl:w-4" aria-hidden="true" />
+                    <span className="hidden xl:inline">{t('nav_admin')}</span>
                   </Link>
                 )}
                 <Link
                   to="/profile"
                   aria-label={t('nav_profile')}
-                  className="flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-slate-panel"
+                  className="flex min-h-11 min-w-9 min-[360px]:min-w-10 sm:min-w-11 items-center justify-center rounded-lg hover:bg-slate-panel"
                 >
                   <User className="h-5 w-5" />
                 </Link>
@@ -99,7 +101,7 @@ export function Layout({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => void signOut().then(() => navigate('/'))}
                   aria-label={t('nav_logout')}
-                  className="flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-slate-panel"
+                  className="flex min-h-11 min-w-9 min-[360px]:min-w-10 sm:min-w-11 items-center justify-center rounded-lg hover:bg-slate-panel"
                 >
                   <LogOut className="h-5 w-5" />
                 </button>
@@ -114,7 +116,7 @@ export function Layout({ children }: { children: ReactNode }) {
             )}
           </div>
         </div>
-        <nav className="flex border-t border-line/70 md:hidden" aria-label="Principal (mobile)">
+        <nav className="flex border-t border-line/70 lg:hidden" aria-label="Principal (mobile)">
           {(
             [
               ['/', 'nav_home', true],
@@ -127,7 +129,7 @@ export function Layout({ children }: { children: ReactNode }) {
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex min-h-11 flex-1 items-center justify-center text-sm ${isActive ? 'text-lime-brand' : 'text-white/70'}`
+                `flex min-h-11 flex-auto items-center justify-center px-1 text-[13px] whitespace-nowrap min-[400px]:text-sm ${isActive ? 'text-lime-brand' : 'text-white/70'}`
               }
             >
               {t(label)}
@@ -137,10 +139,22 @@ export function Layout({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={openGameProApp}
-              className="flex min-h-11 flex-1 items-center justify-center text-sm text-white/70"
+              className="flex min-h-11 flex-auto items-center justify-center px-1 text-[13px] whitespace-nowrap text-white/70 min-[400px]:text-sm"
             >
               {appLabel}
             </button>
+          )}
+          {/* The header link does not fit on phones: staff reach the admin from here. */}
+          {session && isStaff && (
+            <NavLink
+              to="/admin"
+              aria-label={t('nav_admin')}
+              className={({ isActive }) =>
+                `flex min-h-11 w-12 shrink-0 items-center justify-center border-l border-line/70 sm:hidden ${isActive ? 'text-lime-brand' : 'text-white/70'}`
+              }
+            >
+              <Shield className="h-5 w-5" aria-hidden="true" />
+            </NavLink>
           )}
         </nav>
       </header>

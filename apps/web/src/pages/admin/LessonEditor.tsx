@@ -226,7 +226,7 @@ export function LessonEditor({
           <X className="h-5 w-5" />
         </Button>
       </div>
-      <div className="max-h-[75dvh] space-y-5 overflow-y-auto p-5">
+      <div className="max-h-[75dvh] space-y-5 overflow-y-auto p-4 sm:p-5">
         <div className="grid gap-4 sm:grid-cols-4">
           <Labeled label="Situação da aula">
             <select
@@ -276,7 +276,7 @@ export function LessonEditor({
           onChange={setLocale}
           statusOf={(l) => (drafts[l].title.trim() ? drafts[l].status : undefined)}
         />
-        <div className="grid gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
           <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
             <Labeled label="Título">
               <input
@@ -337,6 +337,7 @@ export function LessonEditor({
               <input
                 type="file"
                 accept="application/pdf"
+                className="block max-w-full"
                 aria-label="Enviar PDF"
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
@@ -405,7 +406,7 @@ export function LessonEditor({
           )}
         </div>
       </div>
-      <div className="flex items-center justify-end gap-3 border-t border-line px-5 py-4">
+      <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line px-5 py-4">
         {save.isError && (
           <p role="alert" className="mr-auto text-sm text-danger">
             {errorText(save.error)}

@@ -71,8 +71,10 @@ export function AttachmentsEditor({ lessonId }: { lessonId: string }) {
       {list.data && list.data.length > 0 ? (
         <ul className="mb-3 divide-y divide-line/60 rounded-md border border-line/60">
           {list.data.map((a) => (
-            <li key={a.id} className="flex items-center gap-2 px-3 py-2">
-              <span className="min-w-0 flex-1 truncate">{a.file_name}</span>
+            <li key={a.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
+              <span className="min-w-0 flex-1 break-words max-sm:basis-full sm:truncate">
+                {a.file_name}
+              </span>
               <span className="font-mono text-[11px] text-muted-fg">
                 {a.locale ?? 'todos'} · {formatBytes(a.size_bytes, 'pt-BR')}
               </span>
@@ -106,7 +108,7 @@ export function AttachmentsEditor({ lessonId }: { lessonId: string }) {
           aria-label="Idioma do material"
           value={locale}
           onChange={(e) => setLocale(e.target.value as '' | Locale)}
-          className="w-auto"
+          className="sm:w-auto"
         >
           <option value="">Todos os idiomas</option>
           {LOCALES.map((l) => (
@@ -120,7 +122,7 @@ export function AttachmentsEditor({ lessonId }: { lessonId: string }) {
         type="file"
         accept={ACCEPT}
         aria-label="Enviar material"
-        className="mt-2"
+        className="mt-2 block max-w-full"
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = '';

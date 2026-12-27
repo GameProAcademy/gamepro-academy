@@ -7,6 +7,7 @@ import { Flag, LOCALE_LABEL } from '../../components/LanguageSelector';
 import { Badge, Button, Card, Field, PageHeader, Spinner, cx } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
 import { STATUS_PT } from './AdminCourses';
+import { ROW_MAIN } from './responsive';
 
 export interface AdminTrack {
   id: string;
@@ -132,14 +133,14 @@ export function AdminTracks() {
           {list.map((t, i) => (
             <li key={t.id} data-track={t.slug}>
               <Card className="p-0">
-                <div className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <div className="flex flex-wrap items-center gap-2 py-3 sm:gap-3 sm:px-4">
                   <span className="font-mono text-xs text-lime-brand">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <Route className="h-4 w-4 text-muted-fg" aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
+                  <div className={ROW_MAIN}>
                     <p className="font-semibold">{t.names['pt-BR'] ?? t.slug}</p>
-                    <p className="font-mono text-[11px] text-muted-fg">
+                    <p className="font-mono text-[11px] break-words text-muted-fg">
                       {t.slug} · {t.course_ids.length}{' '}
                       {t.course_ids.length === 1 ? 'curso' : 'cursos'} ·{' '}
                       {LOCALES.filter((l) => t.names[l]).length}/5 idiomas
@@ -147,6 +148,7 @@ export function AdminTracks() {
                   </div>
                   <Button
                     variant="ghost"
+                    className="max-sm:px-2.5"
                     aria-label={`Subir ${t.names['pt-BR']}`}
                     disabled={i === 0 || move.isPending}
                     onClick={() => {
@@ -159,6 +161,7 @@ export function AdminTracks() {
                   </Button>
                   <Button
                     variant="ghost"
+                    className="max-sm:px-2.5"
                     aria-label={`Descer ${t.names['pt-BR']}`}
                     disabled={i === list.length - 1 || move.isPending}
                     onClick={() => {
@@ -181,6 +184,7 @@ export function AdminTracks() {
                   </Button>
                   <Button
                     variant="danger"
+                    className="max-sm:px-2.5"
                     aria-label={`Remover ${t.names['pt-BR']}`}
                     disabled={remove.isPending}
                     onClick={() => {
@@ -304,7 +308,7 @@ function TrackEditor({
             onChange={(e) => setFilter(e.target.value)}
           />
         </div>
-        <ul className="grid max-h-80 gap-1 overflow-y-auto rounded-md border border-line/70 p-2 sm:grid-cols-2">
+        <ul className="grid max-h-80 grid-cols-[minmax(0,1fr)] gap-1 overflow-y-auto rounded-md border border-line/70 p-2 sm:grid-cols-2">
           {visible.map((c) => {
             const on = selected.has(c.id);
             return (
@@ -381,7 +385,7 @@ export function CourseTracksPicker({ courseId }: { courseId: string }) {
   if (tracks.isLoading) return null;
   return (
     <Card data-course-tracks>
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 className="font-display text-lg font-bold uppercase tracking-tight">
           Trilhas de Aprendizado
         </h2>
@@ -420,7 +424,7 @@ export function CourseTracksPicker({ courseId }: { courseId: string }) {
         </div>
       )}
       {picked ? (
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           <Button onClick={() => save.mutate()} disabled={save.isPending}>
             Salvar trilhas do curso
           </Button>
