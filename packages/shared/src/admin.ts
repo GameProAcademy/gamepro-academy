@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LOCALES, TRANSLATION_STATUSES } from './locales';
 import { VIDEO_PROVIDERS } from './video';
+import { lessonContent } from './lessonBlocks';
 
 export const CONTENT_STATUSES = ['draft', 'published', 'archived'] as const;
 export const COURSE_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
@@ -43,6 +44,8 @@ export const moduleTranslationInput = z.object({
 
 export const moduleInput = z.object({
   status: z.enum(CONTENT_STATUSES).default('draft'),
+  /** Scheduled release ("drip"): days after the student's enrollment; 0 = immediately. */
+  release_after_days: z.number().int().min(0).max(3650).optional(),
   translations: z.partialRecord(localeEnum, moduleTranslationInput).default({}),
 });
 export const modulePatch = moduleInput.partial();
@@ -56,6 +59,7 @@ export const lessonTranslationInput = z.object({
   video_provider: z.enum(VIDEO_PROVIDERS).optional().nullable(),
   video_url: z.string().trim().max(2048).optional().nullable(),
   pdf_path: R2_KEY('pdf').optional().nullable(),
+  content: lessonContent.optional().nullable(),
 });
 
 export const lessonInput = z.object({

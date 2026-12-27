@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, ChevronLeft, ChevronRight, ListVideo, Trophy, X } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, ListVideo, Lock, Trophy, X } from 'lucide-react';
 import type { Locale } from '@gamepro/shared';
 import { VideoPlayer } from '../components/player/VideoPlayer';
 import { QuizPanel } from '../components/quiz/QuizPanel';
@@ -19,12 +19,16 @@ import { useLibrary } from '../lib/useLibrary';
 import { Meter } from '../components/lms/LibraryParts';
 import { Curriculum } from '../components/lms/Curriculum';
 import { LessonDownloads } from '../components/lms/LessonDownloads';
+import { LessonBlocks } from '../components/lesson/LessonBlocks';
 import { CertificateCard } from '../components/lms/CertificateCard';
 import { api } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import {
   fetchCourseTree,
+  fetchLessonContent,
+  fetchLessonTitles,
   fetchProgress,
+  fetchRelease,
   flatLessons,
   isCourseComplete,
   fetchMyAccess,
@@ -120,6 +124,34 @@ export function LearnPage() {
     enabled: Boolean(tree.data),
   });
 
+  // Scheduled release (drip) and syllabus titles for lessons still locked.
+  const release = useQuery({
+    queryKey: ['course-release', tree.data?.id, session?.user.id],
+    queryFn: () => fetchRelease(tree.data?.id ?? ''),
+    enabled: Boolean(tree.data),
+  });
+  const titles = useQuery({
+    queryKey: ['course-titles', tree.data?.id],
+    queryFn: () => fetchLessonTitles(tree.data?.id ?? ''),
+    enabled: Boolean(tree.data),
+    staleTime: 5 * 60_000,
+  });
+  const currentModuleId = tree.data?.modules.find((m) =>
+    m.lessons.some((l) => l.id === lessonId),
+  )?.id;
+  const currentRelease = currentModuleId ? release.data?.get(currentModuleId) : undefined;
+  const currentLocked = currentRelease ? !currentRelease.released : false;
+  const currentTr = useMemo(() => {
+    const l = tree.data?.modules.flatMap((m) => m.lessons).find((x) => x.id === lessonId);
+    return l ? pick(l.lesson_translations, i18n.language) : undefined;
+  }, [tree.data, lessonId, i18n.language]);
+  const content = useQuery({
+    queryKey: ['lesson-content', lessonId, currentTr?.locale],
+    queryFn: () => fetchLessonContent(lessonId ?? '', currentTr?.locale ?? 'pt-BR'),
+    enabled: Boolean(lessonId && currentTr),
+    staleTime: 5 * 60_000,
+  });
+
   const quizLessons = useQuery({
     queryKey: ['quiz-lessons', tree.data?.id, session?.user.id],
     queryFn: () => fetchQuizLessons(tree.data?.id ?? ''),
@@ -147,9 +179,11 @@ export function LearnPage() {
 
   // Record "last lesson accessed" whenever a lesson is opened (resume across devices).
   const { mutate } = save;
+  const releaseReady = release.isSuccess || release.isError;
   useEffect(() => {
-    if (lessonId && tree.data) mutate({ id: lessonId, completed: false });
-  }, [lessonId, tree.data, mutate]);
+    if (lessonId && tree.data && releaseReady && !currentLocked)
+      mutate({ id: lessonId, completed: false });
+  }, [lessonId, tree.data, releaseReady, currentLocked, mutate]);
 
   if (loading) return <Spinner label={t('loading')} />;
   if (!session) return <Navigate to={`/login?next=/learn/${slug}`} replace />;
@@ -240,8 +274,16 @@ export function LearnPage() {
   const moduleTitle = currentModule
     ? pick(currentModule.module_translations, i18n.language)?.title
     : undefined;
-  const nextTitle = next ? pick(next.lesson_translations, i18n.language)?.title : undefined;
-  const prevTitle = prev ? pick(prev.lesson_translations, i18n.language)?.title : undefined;
+  const titleOf = (id: string, rows: { locale: Locale; title: string }[]) =>
+    pick(rows, i18n.language)?.title ?? pick(titles.data?.get(id) ?? [], i18n.language)?.title;
+  const nextTitle = next ? titleOf(next.id, next.lesson_translations) : undefined;
+  const prevTitle = prev ? titleOf(prev.id, prev.lesson_translations) : undefined;
+  const lockedTitle = titleOf(lesson.id, lesson.lesson_translations);
+  const unlockDate = currentRelease
+    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long', timeStyle: 'short' }).format(
+        new Date(currentRelease.unlock_at),
+      )
+    : '';
   const isLast = !next;
 
   const lessonIdNow = lesson.id;
@@ -289,6 +331,8 @@ export function LearnPage() {
           completed={prog.completed}
           currentId={lesson.id}
           quizLessons={quizLessons.data}
+          release={release.data}
+          titles={titles.data}
           linkable
           variant="sidebar"
           onNavigate={() => setDrawer(false)}
@@ -349,7 +393,27 @@ export function LearnPage() {
             </Button>
           </div>
 
-          {!tr ? (
+          {currentLocked ? (
+            <Card className="relative overflow-hidden text-center" data-lesson-locked>
+              <MapScene map={mapForKey(course.slug ?? slug ?? '')} strength={0.3} />
+              <div className="relative py-6">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-side-t/40 bg-side-t/10">
+                  <Lock className="h-7 w-7 text-side-t" />
+                </div>
+                {lockedTitle ? (
+                  <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-fg">
+                    {lockedTitle}
+                  </p>
+                ) : null}
+                <h1 className="mt-2 font-display text-xl font-bold uppercase tracking-tight">
+                  {t('lms.locked_title')}
+                </h1>
+                <p className="mx-auto mt-2 max-w-md text-muted-fg">
+                  {t('lms.locked_body', { date: unlockDate })}
+                </p>
+              </div>
+            </Card>
+          ) : !tr ? (
             <Card className="text-center">
               <h1 className="font-display text-xl font-bold uppercase tracking-tight">
                 {t('unavailable_title')}
@@ -395,6 +459,9 @@ export function LearnPage() {
               ) : null}
 
               <div className="mt-6 space-y-6">
+                {content.data ? (
+                  <LessonBlocks content={content.data} lessonId={lesson.id} locale={tr.locale} />
+                ) : null}
                 <LessonDownloads lessonId={lesson.id} locale={tr.locale} />
                 {tr.pdf_path ? (
                   <LessonPdf
@@ -450,7 +517,7 @@ export function LearnPage() {
               ) : (
                 <Button
                   variant={done ? 'outline' : 'primary'}
-                  disabled={done || save.isPending || celebrate === lesson.id}
+                  disabled={done || currentLocked || save.isPending || celebrate === lesson.id}
                   className="min-h-11 w-full sm:w-auto"
                   onClick={completeAndAdvance}
                   data-mark-complete

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { LOCALES } from '@gamepro/shared';
+import { LOCALES, mediaKeysOf } from '@gamepro/shared';
 import {
   KEY_PATTERN,
   newObjectKey,
@@ -46,7 +47,19 @@ export interface FilesRepo {
   }): Promise<Attachment>;
   /** Deletes the row; returns its storage key (or null when it did not exist). */
   adminRemoveAttachment?(attachmentId: string): Promise<string | null>;
+  /**
+   * Content document (blocks) of a lesson translation, only if this student may see it now: published,
+   * access rule, enrollment rule and scheduled release. Null otherwise.
+   */
+  lessonContentFor?(userId: string, lessonId: string, locale: string): Promise<unknown>;
+  /** Staff preview: content of any translation (drafts included). */
+  lessonContentStaff?(lessonId: string, locale: string): Promise<unknown>;
+  /** True when sha-256 of the presented ingest token matches an unexpired operator token. */
+  ingestTokenValid?(sha256: string): Promise<boolean>;
 }
+
+/** Signed lesson media URLs last long enough for a full video with seeking; keys stay private. */
+export const MEDIA_URL_TTL = 6 * 3600;
 
 export interface Attachment {
   id: string;
@@ -307,6 +320,74 @@ export function fileRoutes(
       return reply.header('cache-control', 'public, max-age=60').redirect(url, 302);
     },
   );
+
+  /**
+   * Rich lesson media: the student receives signed URLs only for the keys referenced by the lesson
+   * translation they may see now (same rule as the lesson content, scheduled release included).
+   */
+  app.get('/v1/lessons/:id/media', { preHandler: app.requireUser }, async (req, reply) => {
+    const params = z.object({ id: z.string().uuid() }).safeParse(req.params);
+    const query = z.object({ locale: z.enum(LOCALES) }).safeParse(req.query);
+    if (!params.success || !query.success) return reply.code(400).send({ error: 'invalid_input' });
+    if (!req.user || !repo.lessonContentFor) return reply.code(404).send({ error: 'not_found' });
+    let content = await repo.lessonContentFor(req.user.id, params.data.id, query.data.locale);
+    if (!content && repo.lessonContentStaff && (await repo.canManage(req.user.id))) {
+      content = await repo.lessonContentStaff(params.data.id, query.data.locale);
+    }
+    if (!content) return reply.code(404).send({ error: 'not_found' });
+    const s = ready();
+    const keys = mediaKeysOf(content).filter((k) => KEY_PATTERN.test(k) && k.startsWith('media/'));
+    const urls: Record<string, string> = {};
+    for (const k of keys) urls[k] = await s.presignGet(k, undefined, 'inline', MEDIA_URL_TTL);
+    return reply
+      .header('cache-control', 'private, no-store')
+      .send({ urls, expiresIn: MEDIA_URL_TTL });
+  });
+
+  /**
+   * Operator media ingest (batch production of course media): raw bytes, one-time token checked by its
+   * sha-256 against the database, real signature sniffed, server-generated key. Never used by browsers.
+   */
+  void app.register(async (scope) => {
+    scope.addContentTypeParser(
+      'application/octet-stream',
+      { parseAs: 'buffer', bodyLimit: UPLOAD_KINDS.media.max },
+      (_req, body, done) => done(null, body),
+    );
+    scope.put(
+      '/v1/admin/media',
+      { config: { rateLimit: { max: 600, timeWindow: '1 minute' } } },
+      async (req, reply) => {
+        const token = req.headers['x-ingest-token'];
+        if (
+          typeof token !== 'string' ||
+          token.length < 32 ||
+          token.length > 200 ||
+          !repo.ingestTokenValid
+        )
+          return reply.code(401).send({ error: 'unauthorized' });
+        const sha = createHash('sha256').update(token).digest('hex');
+        if (!(await repo.ingestTokenValid(sha)))
+          return reply.code(401).send({ error: 'unauthorized' });
+        const bytes = req.body as Buffer | undefined;
+        if (!bytes || !Buffer.isBuffer(bytes) || bytes.byteLength === 0)
+          return reply.code(400).send({ error: 'invalid_input' });
+        const real = sniffMime(new Uint8Array(bytes.subarray(0, 16)));
+        if (!real || !(UPLOAD_KINDS.media.types as readonly string[]).includes(real))
+          return reply.code(415).send({ error: 'unsupported_type' });
+        const s = ready();
+        const key = newObjectKey('media', real);
+        const put = await fetch(await s.presignPut(key, real, bytes.byteLength), {
+          method: 'PUT',
+          headers: { 'content-type': real, 'content-length': String(bytes.byteLength) },
+          body: new Uint8Array(bytes),
+        });
+        if (!put.ok) return reply.code(502).send({ error: `storage_${put.status}` });
+        req.log.info({ key, size: bytes.byteLength, type: real }, 'media ingested');
+        return reply.code(201).send({ key, contentType: real, size: bytes.byteLength });
+      },
+    );
+  });
 
   /** Private PDF delivery: authorization in the DB, short-lived signed URL, bucket never public. */
   app.get('/v1/lessons/:id/pdf', { preHandler: app.requireUser }, async (req, reply) => {

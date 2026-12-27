@@ -39,6 +39,12 @@ async function enrolledCourseOfLesson(
   // 'gamepro' mode, the allowlist in 'private', everyone in 'open'; staff always.
   const { data: ok, error: accessError } = await db.rpc('academy_access_ok_for', { p_uid: userId });
   if (accessError || ok !== true) return null;
+  // Scheduled release (drip): nothing of a module is served before its unlock moment.
+  const { data: released, error: releaseError } = await db.rpc('lesson_released_for', {
+    p_uid: userId,
+    p_lesson_id: lessonId,
+  });
+  if (releaseError || released !== true) return null;
   const { data: mode } = await db.rpc('academy_mode');
   if (mode === 'gamepro') return row.modules.course_id;
   const { data: enr } = await db
@@ -137,7 +143,13 @@ const app = await buildApp({
           .eq('file_path', key),
       ]);
       if (c.error || l.error || a.error) return true; // fail closed
-      return (c.count ?? 0) + (l.count ?? 0) + (a.count ?? 0) > 0;
+      if ((c.count ?? 0) + (l.count ?? 0) + (a.count ?? 0) > 0) return true;
+      if (!key.startsWith('media/')) return false;
+      const m = await admin
+        .from('lesson_translations')
+        .select('lesson_id', { count: 'exact', head: true })
+        .like('content::text', `%${key}%`);
+      return m.error ? true : (m.count ?? 0) > 0;
     },
     wpCoverJobs: async () => {
       if (!admin) return [];
@@ -225,8 +237,42 @@ const app = await buildApp({
       if (error) throw error;
       return (data?.file_path as string | undefined) ?? null;
     },
+    lessonContentFor: async (userId, lessonId, locale) => {
+      if (!admin) return null;
+      const { data, error } = await admin.rpc('lesson_content_for', {
+        p_uid: userId,
+        p_lesson_id: lessonId,
+        p_locale: locale,
+      });
+      if (error) throw error;
+      return data ?? null;
+    },
+    lessonContentStaff: async (lessonId, locale) => {
+      if (!admin) return null;
+      const { data, error } = await admin.rpc('lesson_content_staff', {
+        p_lesson_id: lessonId,
+        p_locale: locale,
+      });
+      if (error) throw error;
+      return data ?? null;
+    },
+    ingestTokenValid: async (sha256) => {
+      if (!admin || !/^[0-9a-f]{64}$/.test(sha256)) return false;
+      const { data, error } = await admin
+        .from('media_ingest_tokens')
+        .select('token_sha256')
+        .eq('token_sha256', sha256)
+        .gt('expires_at', new Date().toISOString())
+        .maybeSingle();
+      return !error && Boolean(data);
+    },
     lessonPdfFor: async (userId, lessonId, locale) => {
       if (!admin) return null;
+      const { data: rel } = await admin.rpc('lesson_released_for', {
+        p_uid: userId,
+        p_lesson_id: lessonId,
+      });
+      if (rel !== true) return null;
       const { data: tr } = await admin
         .from('lesson_translations')
         .select('pdf_path, lessons!inner(status, modules!inner(course_id))')

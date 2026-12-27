@@ -443,3 +443,81 @@ describe('lesson downloads', () => {
     expect(s.remove).toHaveBeenCalledWith(KEY);
   });
 });
+
+describe('lesson media (rich blocks)', () => {
+  const auth = { authorization: 'Bearer good' };
+  const key = 'media/2026/12/11111111-2222-3333-4444-555555555555.mp4';
+  const content = { v: 1, blocks: [{ type: 'video', src: key, title: 'Aula' }] };
+  const lesson = '9b0a1f7e-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
+
+  it('signs only the keys of a lesson the student may see', async () => {
+    const s = storage();
+    const app = await make({ s, extra: { lessonContentFor: async () => content } });
+    const r = await app.inject({
+      method: 'GET',
+      url: `/v1/lessons/${lesson}/media?locale=pt-BR`,
+      headers: auth,
+    });
+    expect(r.statusCode).toBe(200);
+    expect(Object.keys(r.json().urls)).toEqual([key]);
+    expect(s.presignGet).toHaveBeenCalledWith(key, undefined, 'inline', 21600);
+  });
+
+  it('404 when locked, unpublished or not allowed (repo returns null)', async () => {
+    const app = await make({ extra: { lessonContentFor: async () => null } });
+    const r = await app.inject({
+      method: 'GET',
+      url: `/v1/lessons/${lesson}/media?locale=pt-BR`,
+      headers: auth,
+    });
+    expect(r.statusCode).toBe(404);
+  });
+
+  it('requires sign-in', async () => {
+    const app = await make({ extra: { lessonContentFor: async () => content } });
+    const r = await app.inject({ method: 'GET', url: `/v1/lessons/${lesson}/media?locale=pt-BR` });
+    expect(r.statusCode).toBe(401);
+  });
+
+  it('ingest refuses missing or wrong token and unknown file types', async () => {
+    const app = await make({
+      extra: { ingestTokenValid: async (sha) => sha.length === 64 && false },
+    });
+    const body = Buffer.from([
+      0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d,
+    ]);
+    const noToken = await app.inject({
+      method: 'PUT',
+      url: '/v1/admin/media',
+      headers: { 'content-type': 'application/octet-stream' },
+      payload: body,
+    });
+    expect(noToken.statusCode).toBe(401);
+    const bad = await app.inject({
+      method: 'PUT',
+      url: '/v1/admin/media',
+      headers: { 'content-type': 'application/octet-stream', 'x-ingest-token': 'x'.repeat(40) },
+      payload: body,
+    });
+    expect(bad.statusCode).toBe(401);
+    const ok = await make({ extra: { ingestTokenValid: async () => true } });
+    const html = await ok.inject({
+      method: 'PUT',
+      url: '/v1/admin/media',
+      headers: { 'content-type': 'application/octet-stream', 'x-ingest-token': 'x'.repeat(40) },
+      payload: Buffer.from('<html><script>alert(1)</script>'),
+    });
+    expect(html.statusCode).toBe(415);
+  });
+
+  it('sniffs media signatures (mp4, mp3, webm, vtt) without confusing images', () => {
+    const mp4 = Uint8Array.from([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]);
+    expect(sniffMime(mp4)).toBe('video/mp4');
+    expect(sniffMime(enc('ID3\u0004\u0000'))).toBe('audio/mpeg');
+    expect(sniffMime(Uint8Array.from([0x1a, 0x45, 0xdf, 0xa3]))).toBe('video/webm');
+    expect(sniffMime(enc('WEBVTT\n\n'))).toBe('text/vtt');
+    expect(sniffMime(Uint8Array.from([0xff, 0xd8, 0xff, 0xe0]))).toBe('image/jpeg');
+    expect(sniffMime(Uint8Array.from([0xff]))).toBeNull();
+    expect(KEY_PATTERN.test(key)).toBe(true);
+  });
+});

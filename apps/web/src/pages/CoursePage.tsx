@@ -21,8 +21,10 @@ import { useAuth } from '../lib/auth';
 import { coverUrl } from '../lib/uploads';
 import {
   fetchCourseTree,
+  fetchLessonTitles,
   fetchMyAccess,
   fetchProgress,
+  fetchRelease,
   flatLessons,
   pick,
   startCourse,
@@ -71,6 +73,17 @@ export function CoursePage() {
     enabled: Boolean(entry),
   });
   const categories = useQuery({ queryKey: ['categories'], queryFn: fetchCategories });
+  const lessonTitles = useQuery({
+    queryKey: ['course-titles', course?.id],
+    queryFn: () => fetchLessonTitles(course?.id ?? ''),
+    enabled: Boolean(course),
+    staleTime: 5 * 60_000,
+  });
+  const release = useQuery({
+    queryKey: ['course-release', course?.id, session?.user.id],
+    queryFn: () => fetchRelease(course?.id ?? ''),
+    enabled: Boolean(session && course),
+  });
   const nextTitle = useLessonTitles(entry?.next_lesson_id ? [entry.next_lesson_id] : []);
 
   const start = useMutation({
@@ -390,6 +403,8 @@ export function CoursePage() {
               nextId={state === 'not_started' ? lessons[0]?.id : entry?.next_lesson_id}
               quizLessons={quiz.data}
               linkable={canLearn}
+              titles={lessonTitles.data}
+              release={release.data}
             />
           ) : (
             <CertificateCard

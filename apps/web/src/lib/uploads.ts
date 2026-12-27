@@ -1,7 +1,7 @@
 import { api } from './api';
 import { env } from './env';
 
-export type UploadKind = 'cover' | 'pdf' | 'attachment' | 'editor-image';
+export type UploadKind = 'cover' | 'pdf' | 'attachment' | 'editor-image' | 'media';
 
 /** 3-step upload: API issues a signed PUT for a server-generated key → browser PUTs → API verifies bytes. */
 export async function uploadFile(kind: UploadKind, file: File): Promise<string> {
