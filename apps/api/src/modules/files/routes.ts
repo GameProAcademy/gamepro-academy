@@ -372,11 +372,16 @@ export function fileRoutes(
         const bytes = req.body as Buffer | undefined;
         if (!bytes || !Buffer.isBuffer(bytes) || bytes.byteLength === 0)
           return reply.code(400).send({ error: 'invalid_input' });
+        // `?kind=cover` stores a course cover (served by /v1/public/covers); default is lesson media.
+        const kind =
+          (req.query as { kind?: unknown } | undefined)?.kind === 'cover' ? 'cover' : 'media';
+        if (bytes.byteLength > UPLOAD_KINDS[kind].max)
+          return reply.code(413).send({ error: 'too_large' });
         const real = sniffMime(new Uint8Array(bytes.subarray(0, 16)));
-        if (!real || !(UPLOAD_KINDS.media.types as readonly string[]).includes(real))
+        if (!real || !(UPLOAD_KINDS[kind].types as readonly string[]).includes(real))
           return reply.code(415).send({ error: 'unsupported_type' });
         const s = ready();
-        const key = newObjectKey('media', real);
+        const key = newObjectKey(kind, real);
         const put = await fetch(await s.presignPut(key, real, bytes.byteLength), {
           method: 'PUT',
           headers: { 'content-type': real, 'content-length': String(bytes.byteLength) },

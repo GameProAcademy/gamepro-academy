@@ -508,6 +508,14 @@ describe('lesson media (rich blocks)', () => {
       payload: Buffer.from('<html><script>alert(1)</script>'),
     });
     expect(html.statusCode).toBe(415);
+    // kind=cover only accepts cover image types: a video is refused even with a valid token.
+    const videoAsCover = await ok.inject({
+      method: 'PUT',
+      url: '/v1/admin/media?kind=cover',
+      headers: { 'content-type': 'application/octet-stream', 'x-ingest-token': 'x'.repeat(40) },
+      payload: body,
+    });
+    expect(videoAsCover.statusCode).toBe(415);
   });
 
   it('sniffs media signatures (mp4, mp3, webm, vtt) without confusing images', () => {
