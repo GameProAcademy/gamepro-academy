@@ -22,6 +22,7 @@ interface AdminModule {
   id: string;
   position: number;
   status: string;
+  release_after_days?: number;
   module_translations: Tr[];
   lessons: AdminLesson[];
 }
@@ -375,6 +376,7 @@ function ModuleCard({
     Object.fromEntries(m.module_translations.map((t) => [t.locale, t])),
   );
   const [status, setStatus] = useState(m.status);
+  const [days, setDays] = useState(String(m.release_after_days ?? 0));
   const [error, setError] = useState('');
   const lessons = [...m.lessons].sort((a, b) => a.position - b.position);
   const tr = trs[locale] ?? { locale, status: 'draft', title: '' };
@@ -395,6 +397,7 @@ function ModuleCard({
         method: 'PATCH',
         body: JSON.stringify({
           status,
+          release_after_days: Math.min(3650, Math.max(0, Number.parseInt(days, 10) || 0)),
           translations: Object.fromEntries(
             LOCALES.flatMap((l) =>
               trs[l]?.title.trim() ? [[l, { title: trs[l]?.title, status: trs[l]?.status }]] : [],
@@ -420,7 +423,7 @@ function ModuleCard({
       <div className="flex flex-wrap items-start gap-3">
         <div className="min-w-0 flex-1">
           <LocaleTabs value={locale} onChange={setLocale} statusOf={(l) => trs[l]?.status} />
-          <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_160px_160px_auto]">
+          <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_150px_150px_120px_auto]">
             <input
               className={input}
               aria-label="Título do módulo"
@@ -452,6 +455,22 @@ function ModuleCard({
               <option value="draft">Oculto (rascunho)</option>
               <option value="published">Publicado</option>
             </select>
+            <label
+              className="flex items-center gap-2 text-xs text-muted-fg"
+              title="Liberação programada: dias depois que o aluno começa o curso (0 = imediato)"
+            >
+              <input
+                className={input}
+                type="number"
+                min={0}
+                max={3650}
+                inputMode="numeric"
+                aria-label="Liberar após (dias)"
+                value={days}
+                onChange={(e) => setDays(e.target.value)}
+              />
+              <span className="whitespace-nowrap">dias</span>
+            </label>
             <Button variant="outline" onClick={() => void saveModule()}>
               Salvar
             </Button>

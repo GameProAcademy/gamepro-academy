@@ -12,6 +12,21 @@ export const UPLOAD_KINDS = {
     types: ['application/pdf', 'application/zip', 'image/png', 'image/jpeg'],
     max: 100 * 1024 * 1024,
   },
+  /** Rich lesson media (images, narration, videos, captions); served only through signed URLs. */
+  media: {
+    types: [
+      'image/webp',
+      'image/png',
+      'image/jpeg',
+      'image/avif',
+      'audio/mpeg',
+      'audio/mp4',
+      'video/mp4',
+      'video/webm',
+      'text/vtt',
+    ],
+    max: 400 * 1024 * 1024,
+  },
 } as const;
 export type UploadKind = keyof typeof UPLOAD_KINDS;
 
@@ -22,6 +37,11 @@ const EXT: Record<string, string> = {
   'image/avif': 'avif',
   'application/pdf': 'pdf',
   'application/zip': 'zip',
+  'audio/mpeg': 'mp3',
+  'audio/mp4': 'm4a',
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'text/vtt': 'vtt',
 };
 
 /** Object keys are generated server-side only: no user-controlled path → no traversal. */
@@ -32,7 +52,7 @@ export function newObjectKey(kind: UploadKind, contentType: string, now = new Da
 }
 
 export const KEY_PATTERN =
-  /^(cover|editor-image|pdf|attachment)\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.(webp|png|jpg|avif|pdf|zip|bin)$/;
+  /^(cover|editor-image|pdf|attachment|media)\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.(webp|png|jpg|avif|pdf|zip|mp3|m4a|mp4|webm|vtt|bin)$/;
 
 /** Validates the real file signature (magic bytes), not the declared MIME type. */
 export function sniffMime(bytes: Uint8Array): string | null {
@@ -44,6 +64,16 @@ export function sniffMime(bytes: Uint8Array): string | null {
   if (b(0) === 0xff && b(1) === 0xd8 && b(2) === 0xff) return 'image/jpeg';
   if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') return 'image/webp';
   if (ascii(4, 4) === 'ftyp' && /avi[fs]/.test(ascii(8, 4))) return 'image/avif';
+  if (ascii(4, 4) === 'ftyp' && /^M4A /.test(ascii(8, 4))) return 'audio/mp4';
+  if (ascii(4, 4) === 'ftyp' && /^(isom|iso[2-6]|mp41|mp42|avc1|dash|M4V )/.test(ascii(8, 4)))
+    return 'video/mp4';
+  if (b(0) === 0x1a && b(1) === 0x45 && b(2) === 0xdf && b(3) === 0xa3) return 'video/webm';
+  if (ascii(0, 3) === 'ID3' || (b(0) === 0xff && b(1) >= 0xe0)) return 'audio/mpeg';
+  if (
+    ascii(0, 6) === 'WEBVTT' ||
+    (b(0) === 0xef && b(1) === 0xbb && b(2) === 0xbf && ascii(3, 6) === 'WEBVTT')
+  )
+    return 'text/vtt';
   if (b(0) === 0x50 && b(1) === 0x4b && b(2) === 0x03 && b(3) === 0x04) return 'application/zip';
   return null;
 }
@@ -54,6 +84,7 @@ export interface ObjectStorage {
     key: string,
     filename?: string,
     disposition?: 'inline' | 'attachment',
+    expiresSec?: number,
   ): Promise<string>;
   head(key: string, length: number): Promise<{ bytes: Uint8Array; size: number } | null>;
   remove(key: string): Promise<void>;
@@ -91,9 +122,9 @@ export function r2Storage(cfg: {
       );
       return signed.url;
     },
-    async presignGet(key, filename, disposition = 'inline') {
+    async presignGet(key, filename, disposition = 'inline', expiresSec = 120) {
       const u = new URL(url(key));
-      u.searchParams.set('X-Amz-Expires', '120');
+      u.searchParams.set('X-Amz-Expires', String(Math.min(Math.max(expiresSec, 30), 43_200)));
       if (filename) {
         u.searchParams.set(
           'response-content-disposition',

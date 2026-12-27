@@ -62,6 +62,7 @@ export interface LessonNode {
 export interface ModuleNode {
   id: string;
   position: number;
+  release_after_days?: number;
   module_translations: { locale: Locale; title: string }[];
   lessons: LessonNode[];
 }
@@ -76,7 +77,7 @@ export async function fetchCourseTree(slug: string): Promise<CourseTree | null> 
     .select(
       `id, slug, level, featured, certificate_enabled, cover_path, course_translations(locale, title, description),
        course_categories(category_id),
-       modules(id, position, module_translations(locale, title),
+       modules(id, position, release_after_days, module_translations(locale, title),
          lessons(id, position, required, duration_seconds, allow_pdf_download,
            lesson_translations(locale, title, description, body_md, video_provider, video_id, pdf_path)))`,
     )
@@ -116,6 +117,46 @@ export async function fetchProgress(courseId: string, lessonIds: string[]): Prom
     lastLessonId: (enr.data as { last_lesson_id: string | null } | null)?.last_lesson_id ?? null,
     completed,
   };
+}
+
+/** Scheduled release of each module for the signed-in student (drip). */
+export interface ModuleRelease {
+  module_id: string;
+  release_after_days: number;
+  unlock_at: string;
+  released: boolean;
+}
+export async function fetchRelease(courseId: string): Promise<Map<string, ModuleRelease>> {
+  const { data, error } = await db().rpc('my_course_release', { p_course_id: courseId });
+  if (error) throw error;
+  return new Map(((data ?? []) as ModuleRelease[]).map((r) => [r.module_id, r]));
+}
+
+/** Published lesson titles (syllabus), also for lessons whose content is still locked. */
+export async function fetchLessonTitles(
+  courseId: string,
+): Promise<Map<string, { locale: Locale; title: string }[]>> {
+  const { data, error } = await db().rpc('course_lesson_titles', { p_course_id: courseId });
+  if (error) throw error;
+  const out = new Map<string, { locale: Locale; title: string }[]>();
+  for (const r of (data ?? []) as { lesson_id: string; locale: Locale; title: string }[]) {
+    const list = out.get(r.lesson_id) ?? [];
+    list.push({ locale: r.locale, title: r.title });
+    out.set(r.lesson_id, list);
+  }
+  return out;
+}
+
+/** Rich content (blocks) of one lesson in one language; null when absent or not visible. */
+export async function fetchLessonContent(lessonId: string, locale: Locale): Promise<unknown> {
+  const { data, error } = await db()
+    .from('lesson_translations')
+    .select('content')
+    .eq('lesson_id', lessonId)
+    .eq('locale', locale)
+    .maybeSingle();
+  if (error) throw error;
+  return (data as { content: unknown } | null)?.content ?? null;
 }
 
 export async function startCourse(courseId: string): Promise<void> {

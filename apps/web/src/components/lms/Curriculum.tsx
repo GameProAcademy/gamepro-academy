@@ -10,7 +10,8 @@ import {
   BookOpen,
   Lock,
 } from 'lucide-react';
-import { pick, type CourseTree, type LessonNode } from '../../lib/catalog';
+import { pick, type CourseTree, type LessonNode, type ModuleRelease } from '../../lib/catalog';
+import type { Locale } from '@gamepro/shared';
 import { cx } from '../ui';
 import { Meter } from './LibraryParts';
 
@@ -43,7 +44,11 @@ export function Curriculum({
   linkable,
   variant = 'page',
   onNavigate,
+  release,
+  titles,
 }: {
+  release?: Map<string, ModuleRelease>;
+  titles?: Map<string, { locale: Locale; title: string }[]>;
   course: CourseTree;
   completed: Set<string>;
   currentId?: string | null;
@@ -55,6 +60,7 @@ export function Curriculum({
 }) {
   const { t, i18n } = useTranslation();
   const focusId = currentId ?? nextId ?? null;
+  const [now] = useState(() => Date.now());
   const focusModule = useMemo(
     () => course.modules.find((m) => m.lessons.some((l) => l.id === focusId))?.id,
     [course.modules, focusId],
@@ -110,6 +116,11 @@ export function Curriculum({
           const done = m.lessons.filter((l) => completed.has(l.id)).length;
           const pct = m.lessons.length ? Math.round((100 * done) / m.lessons.length) : 0;
           const title = pick(m.module_translations, i18n.language)?.title ?? '—';
+          const rel = release?.get(m.id);
+          const locked = Boolean(rel && !rel.released);
+          const daysLeft = rel
+            ? Math.max(0, Math.ceil((new Date(rel.unlock_at).getTime() - now) / 86_400_000))
+            : 0;
           const panelId = `mod-${variant}-${m.id}`;
           const start = starts[mi] ?? 0;
           return (
@@ -165,6 +176,17 @@ export function Curriculum({
                         ? t('lms.module_progress', { done, total: m.lessons.length })
                         : t('lessons_count', { count: m.lessons.length })}
                     </span>
+                    {locked ? (
+                      <span
+                        className="mt-1 inline-flex items-center gap-1 rounded border border-side-t/40 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-side-t"
+                        data-module-locked
+                      >
+                        <Lock className="h-3 w-3" aria-hidden="true" />
+                        {daysLeft > 0
+                          ? t('lms.locked_in_days', { count: daysLeft })
+                          : t('lms.locked_today')}
+                      </span>
+                    ) : null}
                     <span
                       className={cx(
                         'block font-semibold leading-snug',
@@ -202,7 +224,9 @@ export function Curriculum({
                   >
                     {m.lessons.map((l, li) => {
                       const n = start + li + 1;
-                      const lt = pick(l.lesson_translations, i18n.language);
+                      const lt =
+                        pick(l.lesson_translations, i18n.language) ??
+                        pick(titles?.get(l.id) ?? [], i18n.language);
                       const isDone = completed.has(l.id);
                       const isCurrent = l.id === currentId;
                       const isNext = !currentId && l.id === nextId;
@@ -250,7 +274,7 @@ export function Curriculum({
                               {dur}
                             </span>
                           ) : null}
-                          {!linkable ? (
+                          {!linkable || locked ? (
                             <Lock
                               className="h-3.5 w-3.5 shrink-0 text-muted-fg"
                               aria-hidden="true"

@@ -253,7 +253,7 @@ export function supabaseAdminRepo(db: SupabaseClient): AdminRepo {
         .select(
           `id, slug, status, level, featured, certificate_enabled, position,
            course_translations(*),
-           modules(id, position, status, module_translations(*),
+           modules(id, position, status, release_after_days, module_translations(*),
              lessons(id, position, status, required, duration_seconds, allow_pdf_download, lesson_translations(*)))`,
         )
         .eq('id', id)

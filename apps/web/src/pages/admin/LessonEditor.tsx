@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { X } from 'lucide-react';
 import {
   embedUrl,
+  lessonContent,
   LOCALES,
   VIDEO_PROVIDERS,
   type Locale,
@@ -26,6 +27,7 @@ export interface LessonTr {
   video_provider: VideoProvider | null;
   video_id: string | null;
   pdf_path: string | null;
+  content?: unknown;
 }
 
 export interface AdminLesson {
@@ -47,6 +49,7 @@ interface Draft {
   video_provider: VideoProvider;
   video_url: string;
   pdf_path: string | null;
+  content_json: string;
 }
 
 const PROVIDER_LABEL: Record<VideoProvider, string> = {
@@ -69,7 +72,67 @@ function toDraft(t: LessonTr | undefined): Draft {
         ? embedUrl({ provider: t.video_provider, videoId: t.video_id })
         : '',
     pdf_path: t?.pdf_path ?? null,
+    content_json: t?.content ? JSON.stringify(t.content, null, 2) : '',
   };
+}
+
+/** Parses and validates the rich content JSON of one language; throws a readable message. */
+function parseContent(raw: string, locale: string): unknown {
+  if (!raw.trim()) return null;
+  let doc: unknown;
+  try {
+    doc = JSON.parse(raw);
+  } catch {
+    throw new Error(`Conteúdo rico (${locale}): JSON inválido.`);
+  }
+  const r = lessonContent.safeParse(doc);
+  if (!r.success) {
+    const first = r.error.issues[0];
+    throw new Error(
+      `Conteúdo rico (${locale}): ${first?.path.join('.') ?? ''} ${first?.message ?? 'inválido'}`,
+    );
+  }
+  return r.data;
+}
+
+function MediaUploader() {
+  const [busy, setBusy] = useState(false);
+  const [keys, setKeys] = useState<string[]>([]);
+  const [err, setErr] = useState('');
+  return (
+    <div className="rounded-lg border border-line/70 p-3">
+      <p className="text-xs text-muted-fg">
+        Mídia do conteúdo rico (imagem, áudio MP3, vídeo MP4): envie e copie a chave para o bloco.
+      </p>
+      <input
+        type="file"
+        accept="image/webp,image/png,image/jpeg,audio/mpeg,video/mp4,text/vtt"
+        className="mt-2 block text-xs"
+        disabled={busy}
+        onChange={async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          setBusy(true);
+          setErr('');
+          try {
+            const key = await uploadFile('media', f);
+            setKeys((k) => [key, ...k]);
+          } catch (x) {
+            setErr(UPLOAD_ERRORS[(x as Error).message] ?? 'Falha no envio.');
+          } finally {
+            setBusy(false);
+            e.target.value = '';
+          }
+        }}
+      />
+      {err && <p className="mt-1 text-xs text-danger">{err}</p>}
+      {keys.map((k) => (
+        <code key={k} className="mt-1 block select-all break-all text-[11px] text-lime-brand">
+          {k}
+        </code>
+      ))}
+    </div>
+  );
 }
 
 export function LessonEditor({
@@ -120,6 +183,7 @@ export function LessonEditor({
                 video_provider: d.video_url ? d.video_provider : null,
                 video_url: d.video_url || null,
                 pdf_path: d.pdf_path,
+                content: parseContent(d.content_json, l),
               },
             ],
           ];
@@ -309,6 +373,15 @@ export function LessonEditor({
               onChange={(e) => set({ body_md: e.target.value })}
             />
           </Labeled>
+          <Labeled label="Conteúdo rico (blocos em JSON: textos, imagens, áudio, vídeo, exercícios interativos)">
+            <textarea
+              className={`${textarea} min-h-40 font-mono text-xs`}
+              spellCheck={false}
+              value={d.content_json}
+              onChange={(e) => set({ content_json: e.target.value })}
+            />
+          </Labeled>
+          <MediaUploader />
           <Labeled label="Transcrição">
             <textarea
               className={textarea}
