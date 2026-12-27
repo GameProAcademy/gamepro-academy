@@ -256,6 +256,12 @@ const app = await buildApp({
       if (error) throw error;
       return data ?? null;
     },
+    importCourse: async (doc) => {
+      if (!admin) throw new Error('database not configured');
+      const { data, error } = await admin.rpc('import_course_doc', { p_doc: doc });
+      if (error) throw error;
+      return String(data);
+    },
     ingestTokenValid: async (sha256) => {
       if (!admin || !/^[0-9a-f]{64}$/.test(sha256)) return false;
       const { data, error } = await admin
