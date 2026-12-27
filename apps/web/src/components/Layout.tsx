@@ -129,7 +129,7 @@ export function Layout({ children }: { children: ReactNode }) {
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex min-h-11 flex-auto items-center justify-center px-1 text-[13px] whitespace-nowrap min-[400px]:text-sm ${isActive ? 'text-lime-brand' : 'text-white/70'}`
+                `flex min-h-11 flex-auto items-center justify-center px-1 text-xs whitespace-nowrap min-[360px]:text-[13px] min-[400px]:text-sm ${isActive ? 'text-lime-brand' : 'text-white/70'}`
               }
             >
               {t(label)}
@@ -139,7 +139,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={openGameProApp}
-              className="flex min-h-11 flex-auto items-center justify-center px-1 text-[13px] whitespace-nowrap text-white/70 min-[400px]:text-sm"
+              className="flex min-h-11 flex-auto items-center justify-center px-1 text-xs whitespace-nowrap min-[360px]:text-[13px] text-white/70 min-[400px]:text-sm"
             >
               {appLabel}
             </button>
@@ -150,7 +150,7 @@ export function Layout({ children }: { children: ReactNode }) {
               to="/admin"
               aria-label={t('nav_admin')}
               className={({ isActive }) =>
-                `flex min-h-11 w-12 shrink-0 items-center justify-center border-l border-line/70 sm:hidden ${isActive ? 'text-lime-brand' : 'text-white/70'}`
+                `flex min-h-11 w-10 shrink-0 min-[360px]:w-12 items-center justify-center border-l border-line/70 sm:hidden ${isActive ? 'text-lime-brand' : 'text-white/70'}`
               }
             >
               <Shield className="h-5 w-5" aria-hidden="true" />
