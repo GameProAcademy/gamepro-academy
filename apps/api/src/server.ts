@@ -164,14 +164,35 @@ const app = await buildApp({
         .is('cover_path', null)
         .not('source_cover_url', 'is', null);
       if (error) throw error;
-      return (data ?? []).map((r) => ({
-        id: (r as { id: string }).id,
-        url: (r as { source_cover_url: string }).source_cover_url,
-      }));
+      const localized = await admin
+        .from('course_translations')
+        .select('course_id, locale, source_cover_url')
+        .is('cover_path', null)
+        .not('source_cover_url', 'is', null);
+      if (localized.error) throw localized.error;
+      return [
+        ...(data ?? []).map((r) => ({
+          id: (r as { id: string }).id,
+          url: (r as { source_cover_url: string }).source_cover_url,
+        })),
+        ...(
+          (localized.data ?? []) as {
+            course_id: string;
+            locale: string;
+            source_cover_url: string;
+          }[]
+        ).map((r) => ({ id: r.course_id, locale: r.locale, url: r.source_cover_url })),
+      ];
     },
-    setCoverPath: async (courseId, key) => {
+    setCoverPath: async (courseId, key, locale) => {
       if (!admin) return;
-      const { error } = await admin.from('courses').update({ cover_path: key }).eq('id', courseId);
+      const { error } = locale
+        ? await admin
+            .from('course_translations')
+            .update({ cover_path: key })
+            .eq('course_id', courseId)
+            .eq('locale', locale)
+        : await admin.from('courses').update({ cover_path: key }).eq('id', courseId);
       if (error) throw error;
     },
     lessonAttachmentsFor: async (userId, lessonId, locale) => {

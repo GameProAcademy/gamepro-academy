@@ -311,6 +311,53 @@ describe('WordPress cover import (migration helper)', () => {
     const ok = await fetchWpCover(url, jpg);
     expect('contentType' in ok && ok.contentType).toBe('image/jpeg');
   });
+
+  it('stores each cover on the course or on the language it belongs to', async () => {
+    const base = 'https://hub.gamepro.academy/wp-content/uploads/2026/03';
+    const setCoverPath = vi.fn(async () => undefined);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string | URL, init?: RequestInit) => {
+        if (init?.method === 'PUT') return new Response(null, { status: 200 });
+        if (String(url).endsWith('-fr.jpg')) return new Response(null, { status: 404 });
+        return new Response(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2]), { status: 200 });
+      }),
+    );
+    try {
+      const app = await make({
+        staff: true,
+        extra: {
+          wpCoverJobs: async () => [
+            { id: 'c1', url: `${base}/capa-curso-5-pt.jpg` },
+            { id: 'c1', locale: 'en', url: `${base}/capa-curso-5-en.jpg` },
+            { id: 'c1', locale: 'fr', url: `${base}/capa-curso-5-fr.jpg` },
+          ],
+          setCoverPath,
+        },
+      });
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v1/admin/import/wp-covers',
+        headers: auth,
+      });
+      expect(res.json()).toEqual({
+        total: 3,
+        imported: 2,
+        results: [
+          { id: 'c1', ok: true },
+          { id: 'c1', locale: 'en', ok: true },
+          { id: 'c1', locale: 'fr', ok: false, error: 'http_404' },
+        ],
+      });
+      const key = expect.stringMatching(KEY_PATTERN);
+      expect(setCoverPath.mock.calls).toEqual([
+        ['c1', key, undefined],
+        ['c1', key, 'en'],
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('lesson downloads', () => {
