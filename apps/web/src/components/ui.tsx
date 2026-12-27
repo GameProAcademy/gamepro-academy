@@ -83,7 +83,7 @@ export function PageHeader({
 }: {
   eyebrow?: string;
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   map?: MapId;
   actions?: ReactNode;
   /** Shown before the title block (e.g. the user's photo on the profile). */

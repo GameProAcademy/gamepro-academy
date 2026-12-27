@@ -106,7 +106,10 @@ function QuizForm({
   }
 
   return (
-    <section className="space-y-4 rounded-xl border border-line bg-ink/40 p-4" data-quiz-editor>
+    <section
+      className="space-y-4 rounded-xl border border-line bg-ink/40 p-3 sm:p-4"
+      data-quiz-editor
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <HudLabel>Quiz da aula</HudLabel>
@@ -196,7 +199,7 @@ function QuizForm({
                 {qq.options.map((o, oi) => {
                   const ot = o.translations[locale] ?? { label: '' };
                   return (
-                    <div key={oi} className="flex items-center gap-2">
+                    <div key={oi} className="flex items-center gap-1 sm:gap-2">
                       <input
                         type={qq.kind === 'single' ? 'radio' : 'checkbox'}
                         name={`correct-${i}`}

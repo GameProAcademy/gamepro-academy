@@ -34,6 +34,7 @@ import { api, ApiError } from '../../lib/api';
 import { env } from '../../lib/env';
 import { db } from '../../lib/supabase';
 import { input, textarea } from './AdminCourseEditor';
+import { RTABLE, RTBODY, RTD, RTD_MAIN, RTHEAD, RTR } from './responsive';
 
 /* ------------------------------------------------------------------------------------ types */
 
@@ -331,7 +332,7 @@ export function AdminStudents() {
 
       <Card className="p-0">
         <div className="flex flex-wrap items-end gap-3 border-b border-line/70 p-4">
-          <label className="min-w-60 flex-1 text-sm">
+          <label className="min-w-0 flex-1 text-sm max-sm:basis-full sm:min-w-60">
             <span className="mb-1 block text-muted-fg">Buscar (nome, e-mail ou IP)</span>
             <span className="relative block">
               <Search
@@ -380,8 +381,10 @@ export function AdminStudents() {
           <p className="p-6 text-muted-fg">Nenhum aluno encontrado.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-left text-sm" data-students-table>
-              <thead className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-fg">
+            <table className={`${RTABLE} lg:min-w-[860px]`} data-students-table>
+              <thead
+                className={`font-mono text-[11px] uppercase tracking-[0.12em] text-muted-fg ${RTHEAD}`}
+              >
                 <tr className="border-b border-line/70">
                   <th className="px-4 py-3 font-normal">Aluno</th>
                   <th className="px-4 py-3 font-normal">Status</th>
@@ -391,21 +394,21 @@ export function AdminStudents() {
                   <th className="px-4 py-3 font-normal">Progresso médio</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className={RTBODY}>
                 {list.data?.students.map((st) => (
                   <tr
                     key={st.id}
-                    className="border-b border-line/40 last:border-0 hover:bg-white/[0.02]"
+                    className={`border-b border-line/40 last:border-0 hover:bg-white/[0.02] max-lg:px-4 ${RTR}`}
                     data-student-row={st.id}
                   >
-                    <td className="px-4 py-3">
+                    <td className={`px-4 py-3 ${RTD_MAIN}`}>
                       <Link
                         to={`/admin/students/${st.id}`}
                         className="block font-semibold text-white hover:text-lime-brand"
                       >
                         {st.display_name || st.email.split('@')[0]}
                       </Link>
-                      <span className="block text-xs text-muted-fg">{st.email}</span>
+                      <span className="block text-xs break-all text-muted-fg">{st.email}</span>
                       {st.roles.some((r) => r !== 'student') ? (
                         <span className="mt-1 flex gap-1">
                           {st.roles
@@ -418,7 +421,7 @@ export function AdminStudents() {
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Status" className={`px-4 py-3 ${RTD}`}>
                       <StatusBadge status={st.status} />
                       {!st.email_confirmed_at ? (
                         <span className="mt-1 block text-[11px] text-warning">
@@ -426,21 +429,21 @@ export function AdminStudents() {
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 text-muted-fg">
+                    <td data-label="Cadastro" className={`px-4 py-3 text-muted-fg ${RTD}`}>
                       {fmtDate(st.created_at)}
                       <span className="block font-mono text-[11px]">{st.signup_ip ?? ''}</span>
                     </td>
-                    <td className="px-4 py-3 text-muted-fg">
+                    <td data-label="Último login" className={`px-4 py-3 text-muted-fg ${RTD}`}>
                       <span className="text-white/85">{ago(st.last_login_at)}</span>
                       <span className="block font-mono text-[11px]">{st.last_login_ip ?? ''}</span>
                     </td>
-                    <td className="px-4 py-3 tabular-nums">
+                    <td data-label="Cursos" className={`px-4 py-3 tabular-nums ${RTD}`}>
                       {st.courses}
                       {st.completed_courses ? (
                         <span className="text-muted-fg"> · {st.completed_courses} concl.</span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Progresso médio" className={`px-4 py-3 ${RTD}`}>
                       {st.courses ? (
                         <div className="flex items-center gap-2">
                           <Meter
@@ -638,7 +641,7 @@ function NewStudent({ onClose }: { onClose: () => void }) {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[150px_minmax(0,1fr)] gap-3 border-b border-line/40 py-2 text-sm last:border-0">
+    <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 sm:grid-cols-[150px_minmax(0,1fr)] border-b border-line/40 py-2 text-sm last:border-0">
       <dt className="text-muted-fg">{label}</dt>
       <dd className="min-w-0 break-words">{children}</dd>
     </div>
@@ -697,7 +700,7 @@ export function AdminStudentDetail() {
       <PageHeader
         eyebrow="Aluno"
         title={name}
-        subtitle={st.email}
+        subtitle={<span className="break-all">{st.email}</span>}
         actions={
           <>
             <Button
@@ -774,8 +777,10 @@ export function AdminStudentDetail() {
         <Card>
           <h2 className="mb-3 font-semibold">Quizzes</h2>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[600px] text-left text-sm">
-              <thead className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-fg">
+            <table className={`${RTABLE} lg:min-w-[600px]`}>
+              <thead
+                className={`font-mono text-[11px] uppercase tracking-[0.12em] text-muted-fg ${RTHEAD}`}
+              >
                 <tr className="border-b border-line/70">
                   <th className="py-2 pr-4 font-normal">Curso › aula</th>
                   <th className="py-2 pr-4 font-normal">Tentativas</th>
@@ -784,22 +789,28 @@ export function AdminStudentDetail() {
                   <th className="py-2 font-normal">Última</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className={RTBODY}>
                 {st.quizzes.map((qz) => (
-                  <tr key={qz.lesson_id} className="border-b border-line/40 last:border-0">
-                    <td className="py-2 pr-4">
+                  <tr key={qz.lesson_id} className={`border-b border-line/40 last:border-0 ${RTR}`}>
+                    <td className={`py-2 pr-4 ${RTD_MAIN}`}>
                       {qz.course} › {qz.lesson}
                     </td>
-                    <td className="py-2 pr-4 tabular-nums">{qz.attempts}</td>
-                    <td className="py-2 pr-4 tabular-nums">{qz.best_percent}%</td>
-                    <td className="py-2 pr-4">
+                    <td data-label="Tentativas" className={`py-2 pr-4 tabular-nums ${RTD}`}>
+                      {qz.attempts}
+                    </td>
+                    <td data-label="Melhor nota" className={`py-2 pr-4 tabular-nums ${RTD}`}>
+                      {qz.best_percent}%
+                    </td>
+                    <td data-label="Resultado" className={`py-2 pr-4 ${RTD}`}>
                       {qz.passed ? (
                         <Badge tone="lime">Aprovado</Badge>
                       ) : (
                         <Badge tone="warning">Não passou</Badge>
                       )}
                     </td>
-                    <td className="py-2 text-muted-fg">{fmtDate(qz.last_at, true)}</td>
+                    <td data-label="Última" className={`py-2 text-muted-fg ${RTD}`}>
+                      {fmtDate(qz.last_at, true)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -817,8 +828,10 @@ export function AdminStudentDetail() {
           <p className="text-sm text-muted-fg">Nenhum acesso registrado.</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[600px] text-left text-sm" data-access-log>
-              <thead className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-fg">
+            <table className={`${RTABLE} lg:min-w-[600px]`} data-access-log>
+              <thead
+                className={`font-mono text-[11px] uppercase tracking-[0.12em] text-muted-fg ${RTHEAD}`}
+              >
                 <tr className="border-b border-line/70">
                   <th className="py-2 pr-4 font-normal">Quando</th>
                   <th className="py-2 pr-4 font-normal">Evento</th>
@@ -826,13 +839,23 @@ export function AdminStudentDetail() {
                   <th className="py-2 font-normal">Navegador</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className={RTBODY}>
                 {st.access_log.map((g, i) => (
-                  <tr key={i} className="border-b border-line/40 last:border-0">
-                    <td className="py-2 pr-4 whitespace-nowrap">{fmtDate(g.created_at, true)}</td>
-                    <td className="py-2 pr-4">{g.event === 'signup' ? 'Cadastro' : 'Login'}</td>
-                    <td className="py-2 pr-4 font-mono">{g.ip ?? '—'}</td>
-                    <td className="py-2 text-muted-fg" title={g.user_agent ?? ''}>
+                  <tr key={i} className={`border-b border-line/40 last:border-0 ${RTR}`}>
+                    <td data-label="Quando" className={`py-2 pr-4 lg:whitespace-nowrap ${RTD}`}>
+                      {fmtDate(g.created_at, true)}
+                    </td>
+                    <td data-label="Evento" className={`py-2 pr-4 ${RTD}`}>
+                      {g.event === 'signup' ? 'Cadastro' : 'Login'}
+                    </td>
+                    <td data-label="IP" className={`py-2 pr-4 font-mono ${RTD}`}>
+                      {g.ip ?? '—'}
+                    </td>
+                    <td
+                      data-label="Navegador"
+                      className={`py-2 text-muted-fg ${RTD}`}
+                      title={g.user_agent ?? ''}
+                    >
                       {shortAgent(g.user_agent)}
                     </td>
                   </tr>
@@ -1046,7 +1069,7 @@ function CoursesCard({ student, onChange }: { student: StudentDetail; onChange: 
           <Users className="h-4 w-4 text-lime-brand" /> Cursos e progresso
         </h2>
         <form
-          className="flex flex-wrap items-center gap-2"
+          className="flex max-w-full flex-wrap items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             if (pick) enroll.mutate(pick);
@@ -1081,7 +1104,7 @@ function CoursesCard({ student, onChange }: { student: StudentDetail; onChange: 
               data-enrollment={e.slug}
             >
               <div className="flex flex-wrap items-center gap-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 max-sm:basis-full">
                   <p className="font-semibold">{e.title}</p>
                   <p className="font-mono text-[11px] text-muted-fg">
                     {e.completed_lessons}/{e.total_lessons} aulas · matrícula{' '}
@@ -1112,7 +1135,7 @@ function CoursesCard({ student, onChange }: { student: StudentDetail; onChange: 
                     Certificado
                   </Link>
                 ) : null}
-                <span className="flex gap-1">
+                <span className="flex flex-wrap gap-1">
                   {e.status === 'revoked' ? (
                     <Button
                       variant="ghost"

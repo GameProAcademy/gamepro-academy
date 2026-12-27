@@ -15,8 +15,16 @@ export function AcademyBrand({ className }: { className?: string }) {
       aria-label="GamePro Academy"
       data-academy-brand
     >
-      <img src="/gamepro-logo.png" alt="" width={132} height={28} className="h-6 w-auto sm:h-7" />
-      <span className="text-xs font-semibold tracking-[0.25em] text-lime-brand">ACADEMY</span>
+      <img
+        src="/gamepro-logo.png"
+        alt=""
+        width={132}
+        height={28}
+        className="h-5 w-auto min-[400px]:h-6 sm:h-7"
+      />
+      <span className="text-[10px] font-semibold tracking-[0.2em] text-lime-brand min-[400px]:text-xs min-[400px]:tracking-[0.25em]">
+        ACADEMY
+      </span>
     </Link>
   );
 }

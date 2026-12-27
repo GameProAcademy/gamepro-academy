@@ -6,6 +6,7 @@ import { LOCALES, type Locale } from '@gamepro/shared';
 import { Flag } from '../../components/LanguageSelector';
 import { Button, Card, Field, PageHeader, Spinner } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
+import { RTABLE, RTBODY, RTD, RTD_MAIN, RTHEAD, RTR } from './responsive';
 
 interface Row {
   id: string;
@@ -103,8 +104,8 @@ export function AdminCourses() {
       {list.isError && <p className="text-danger">Não foi possível carregar os cursos.</p>}
       {list.data && (
         <div className="overflow-x-auto rounded-2xl border border-line/70">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-graphite text-muted-fg">
+          <table className={RTABLE}>
+            <thead className={`bg-graphite text-muted-fg ${RTHEAD}`}>
               <tr>
                 <th className="px-4 py-3">Curso</th>
                 <th className="px-4 py-3">Situação</th>
@@ -112,12 +113,12 @@ export function AdminCourses() {
                 <th className="px-4 py-3">Módulos</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className={`divide-y divide-white/5 ${RTBODY}`}>
               {list.data.courses.map((c) => {
                 const pt = c.course_translations.find((x) => x.locale === 'pt-BR');
                 return (
-                  <tr key={c.id} className="hover:bg-white/[0.03]">
-                    <td className="px-4 py-3">
+                  <tr key={c.id} className={`hover:bg-white/[0.03] max-lg:px-4 ${RTR}`}>
+                    <td className={`px-4 py-3 ${RTD_MAIN}`}>
                       <Link
                         to={`/admin/courses/${c.id}`}
                         className="font-medium hover:text-lime-brand"
@@ -126,8 +127,10 @@ export function AdminCourses() {
                       </Link>
                       <div className="text-xs text-muted-fg">/{c.slug}</div>
                     </td>
-                    <td className="px-4 py-3">{STATUS_PT[c.status] ?? c.status}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Situação" className={`px-4 py-3 ${RTD}`}>
+                      {STATUS_PT[c.status] ?? c.status}
+                    </td>
+                    <td data-label="Idiomas" className={`px-4 py-3 ${RTD}`}>
                       <div className="flex gap-1.5">
                         {LOCALES.map((l) => {
                           const tr = c.course_translations.find((x) => x.locale === l);
@@ -143,7 +146,9 @@ export function AdminCourses() {
                         })}
                       </div>
                     </td>
-                    <td className="px-4 py-3">{c.modules[0]?.count ?? 0}</td>
+                    <td data-label="Módulos" className={`px-4 py-3 ${RTD}`}>
+                      {c.modules[0]?.count ?? 0}
+                    </td>
                   </tr>
                 );
               })}
