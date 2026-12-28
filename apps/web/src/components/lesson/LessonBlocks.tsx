@@ -20,6 +20,17 @@ import {
 import { lessonContent, type LessonBlock, type LessonContent } from '@gamepro/shared';
 import { api } from '../../lib/api';
 import { cx } from '../ui';
+import { useLocal } from './useLocal';
+import {
+  BoardBlock,
+  ChartBlock,
+  HotspotsBlock,
+  MatchLogBlock,
+  OrderBlock,
+  PlannerBlock,
+  TableBlock,
+  TimerBlock,
+} from './TrainingTools';
 
 /* ------------------------------------------------------------------------------ light markdown */
 
@@ -85,28 +96,6 @@ export function Md({ md, className }: { md: string; className?: string }) {
       })}
     </div>
   );
-}
-
-/* -------------------------------------------------------------------------- local persistence */
-
-function useLocal<T>(key: string, initial: T): [T, (v: T) => void] {
-  const [v, setV] = useState<T>(() => {
-    try {
-      const raw = window.localStorage.getItem(key);
-      return raw ? (JSON.parse(raw) as T) : initial;
-    } catch {
-      return initial;
-    }
-  });
-  const set = (next: T) => {
-    setV(next);
-    try {
-      window.localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      /* private mode: keep in memory */
-    }
-  };
-  return [v, set];
 }
 
 /** Fades blocks in as they enter the viewport (respects reduced motion via CSS). */
@@ -839,6 +828,22 @@ function Block({
           </ul>
         </details>
       );
+    case 'table':
+      return <TableBlock b={b} />;
+    case 'chart':
+      return <ChartBlock b={b} />;
+    case 'timer':
+      return <TimerBlock b={b} />;
+    case 'planner':
+      return <PlannerBlock b={b} />;
+    case 'board':
+      return <BoardBlock b={b} />;
+    case 'matchlog':
+      return <MatchLogBlock b={b} />;
+    case 'hotspots':
+      return <HotspotsBlock b={b} src={urls[b.src]} />;
+    case 'order':
+      return <OrderBlock b={b} storeKey={`${storeBase}.${b.id}`} />;
     case 'divider':
       return <hr className="border-line/60" />;
   }
@@ -857,7 +862,7 @@ export function LessonBlocks({
   const parsed = useMemo(() => lessonContent.safeParse(content), [content]);
   const doc: LessonContent | null = parsed.success ? parsed.data : null;
   const hasMedia = Boolean(
-    doc?.blocks.some((b) => b.type === 'image' || b.type === 'audio' || b.type === 'video'),
+    doc?.blocks.some((b) => ['image', 'audio', 'video', 'hotspots'].includes(b.type)),
   );
   const media = useQuery({
     queryKey: ['lesson-media', lessonId, locale],

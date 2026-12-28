@@ -150,6 +150,119 @@ const sources = z.object({
 });
 const divider = z.object({ type: z.literal('divider') });
 
+/* ------------------------------------------------------------------------------ training tools */
+
+/** Table that becomes cards on phones (first column = the row's name). */
+const table = z
+  .object({
+    type: z.literal('table'),
+    title: t(200).optional(),
+    head: z.array(req(80)).min(2).max(6),
+    rows: z
+      .array(z.array(t(300)).min(2).max(6))
+      .min(1)
+      .max(16),
+  })
+  .refine((b) => b.rows.every((r) => r.length === b.head.length), 'Linhas com colunas a mais.');
+/** Animated chart. `illustrative` marks a didactic curve that is not measured data. */
+const chart = z
+  .object({
+    type: z.literal('chart'),
+    kind: z.enum(['bar', 'line']),
+    title: req(200),
+    unit: t(20).optional(),
+    labels: z.array(req(40)).min(2).max(12),
+    series: z
+      .array(z.object({ name: req(80), values: z.array(z.number().min(0)).min(2).max(12) }))
+      .min(1)
+      .max(3),
+    note: t(400).optional(),
+    source: t(200).optional(),
+    illustrative: z.boolean().optional(),
+  })
+  .refine((b) => b.series.every((s) => s.values.length === b.labels.length), 'Série incompleta.');
+/** Guided session timer: phases run one after the other, with a soft beep between them. */
+const timer = z.object({
+  type: z.literal('timer'),
+  id: blockId,
+  title: req(200),
+  phases: z
+    .array(
+      z.object({
+        label: req(80),
+        seconds: z.number().int().min(10).max(7200),
+        kind: z.enum(['warmup', 'focus', 'play', 'review', 'rest']),
+        hint: t(300).optional(),
+      }),
+    )
+    .min(1)
+    .max(12),
+});
+/** Weekly planner: 7 days × time slots, painted with the chosen activity. */
+const planner = z.object({
+  type: z.literal('planner'),
+  id: blockId,
+  title: req(200),
+  slotMinutes: z.number().int().min(15).max(120).default(30),
+  slots: z.array(req(20)).min(3).max(16),
+  activities: z
+    .array(
+      z.object({
+        label: req(40),
+        color: z.enum(['lime', 'teal', 'amber', 'violet', 'red', 'grey']),
+      }),
+    )
+    .min(2)
+    .max(6),
+  /** Ready-made weeks: one string per slot, one digit per day (0 = empty, n = activity n). */
+  presets: z
+    .array(z.object({ label: req(60), rows: z.array(z.string().regex(/^[0-6]{7}$/)).max(16) }))
+    .max(5)
+    .optional(),
+});
+/** Tactical board: neutral arena, draggable tokens, arrows and notes. */
+const board = z.object({
+  type: z.literal('board'),
+  id: blockId,
+  title: req(200),
+  hint: t(400).optional(),
+  layout: z.enum(['arena', 'lanes', 'field']).default('arena'),
+});
+/** Match journal: one line per match, error categories and an automatic Pareto chart. */
+const matchlog = z.object({
+  type: z.literal('matchlog'),
+  id: blockId,
+  title: req(200),
+  hint: t(400).optional(),
+  categories: z.array(req(60)).min(3).max(8),
+});
+/** Image with numbered points (percent coordinates). */
+const hotspots = z.object({
+  type: z.literal('hotspots'),
+  src: mediaKey,
+  alt: req(300),
+  caption: t(300).optional(),
+  points: z
+    .array(
+      z.object({
+        x: z.number().min(0).max(100),
+        y: z.number().min(0).max(100),
+        title: req(120),
+        md: req(800),
+      }),
+    )
+    .min(1)
+    .max(10),
+});
+/** Put the steps in the right order (authored in the correct order, shuffled on screen). */
+const order = z.object({
+  type: z.literal('order'),
+  id: blockId,
+  question: req(300),
+  items: z.array(req(200)).min(3).max(7),
+  feedback: req(1000),
+});
+
 export const lessonBlock = z.discriminatedUnion('type', [
   heading,
   text,
@@ -170,6 +283,14 @@ export const lessonBlock = z.discriminatedUnion('type', [
   choice,
   sources,
   divider,
+  table,
+  chart,
+  timer,
+  planner,
+  board,
+  matchlog,
+  hotspots,
+  order,
 ]);
 export type LessonBlock = z.infer<typeof lessonBlock>;
 
@@ -192,7 +313,7 @@ export function mediaKeysOf(content: unknown): string[] {
   if (!parsed.success) return [];
   const out = new Set<string>();
   for (const b of parsed.data.blocks) {
-    if (b.type === 'image' || b.type === 'audio') out.add(b.src);
+    if (b.type === 'image' || b.type === 'audio' || b.type === 'hotspots') out.add(b.src);
     if (b.type === 'video') {
       out.add(b.src);
       if (b.poster) out.add(b.poster);

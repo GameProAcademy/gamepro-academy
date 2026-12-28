@@ -31,6 +31,31 @@ describe('lesson blocks', () => {
     ).toBe(false);
   });
 
+  it('accepts the training tools and rejects uneven tables and charts', () => {
+    const ok = (blocks: unknown[]) => lessonContent.safeParse({ v: 1, blocks }).success;
+    const img = key.replace('.mp4', '.webp');
+    const spots = {
+      type: 'hotspots',
+      src: img,
+      alt: 'Postura',
+      points: [{ x: 10, y: 20, title: 'Tela', md: 'Na altura dos olhos' }],
+    };
+    expect(ok([spots, { type: 'board', id: 'prancheta', title: 'Prancheta' }])).toBe(true);
+    expect(mediaKeysOf({ v: 1, blocks: [spots] })).toEqual([img]);
+    expect(ok([{ type: 'table', head: ['a', 'b'], rows: [['1', '2', '3']] }])).toBe(false);
+    expect(
+      ok([
+        {
+          type: 'chart',
+          kind: 'bar',
+          title: 'x',
+          labels: ['a', 'b'],
+          series: [{ name: 's', values: [1, 2, 3] }],
+        },
+      ]),
+    ).toBe(false);
+  });
+
   it('computes the unlock moment from the enrollment date', () => {
     const anchor = new Date('2026-12-27T10:00:00Z');
     expect(releaseDate(anchor, 7).toISOString()).toBe('2027-01-03T10:00:00.000Z');
