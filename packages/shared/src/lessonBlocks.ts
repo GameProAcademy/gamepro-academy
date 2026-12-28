@@ -263,6 +263,110 @@ const order = z.object({
   feedback: req(1000),
 });
 
+/* ----------------------------------------------------------------------------- community tools */
+
+/** Fill-in message: the student types the fields once and copies any of the ready templates. */
+const message = z
+  .object({
+    type: z.literal('message'),
+    id: blockId,
+    title: req(200),
+    hint: t(400).optional(),
+    fields: z
+      .array(
+        z.object({
+          key: z.string().regex(/^[a-z]{2,20}$/),
+          label: req(80),
+          placeholder: t(160).optional(),
+          long: z.boolean().optional(),
+        }),
+      )
+      .min(1)
+      .max(10),
+    templates: z
+      .array(z.object({ label: req(60), subject: t(200).optional(), body: req(3000) }))
+      .min(1)
+      .max(8),
+  })
+  .refine((b) => {
+    const keys = new Set(b.fields.map((f) => f.key));
+    return b.templates.every((x) =>
+      [...`${x.subject ?? ''} ${x.body}`.matchAll(/\{(\w+)\}/g)].every((m) => keys.has(m[1] ?? '')),
+    );
+  }, 'Modelo usa um campo que não existe.');
+/** Conversation simulator: each answer moves a meter, and the total picks the ending. */
+const dialogue = z.object({
+  type: z.literal('dialogue'),
+  id: blockId,
+  title: req(200),
+  intro: t(600).optional(),
+  meter: req(60),
+  steps: z
+    .array(
+      z.object({
+        who: req(40),
+        text: req(500),
+        options: z
+          .array(
+            z.object({
+              label: req(300),
+              reply: req(300),
+              feedback: req(600),
+              effect: z.number().int().min(-3).max(3),
+            }),
+          )
+          .min(2)
+          .max(4),
+      }),
+    )
+    .min(2)
+    .max(8),
+  /** The last ending whose `min` is reached is shown; the first one is the floor. */
+  endings: z
+    .array(z.object({ min: z.number().int().min(-24).max(24), title: req(120), md: req(800) }))
+    .min(1)
+    .max(5),
+});
+/** Cards sorted into two or three groups, one at a time, with an explanation for each. */
+const sorter = z
+  .object({
+    type: z.literal('sorter'),
+    id: blockId,
+    question: req(300),
+    buckets: z.array(req(40)).min(2).max(3),
+    cards: z
+      .array(z.object({ text: req(300), bucket: z.number().int().min(0).max(2), why: req(400) }))
+      .min(3)
+      .max(12),
+  })
+  .refine((b) => b.cards.every((c) => c.bucket < b.buckets.length), 'Grupo inexistente.');
+/** Self-assessment radar: measurements are kept, so a later lesson shows before and after. */
+const radar = z.object({
+  type: z.literal('radar'),
+  id: blockId,
+  title: req(200),
+  hint: t(400).optional(),
+  axes: z
+    .array(z.object({ label: req(40), question: req(200), tip: req(400) }))
+    .min(3)
+    .max(8),
+});
+/** Private map of people the student knows (kept on the device only). */
+const contacts = z.object({
+  type: z.literal('contacts'),
+  id: blockId,
+  title: req(200),
+  hint: t(400).optional(),
+  stages: z.array(req(40)).min(2).max(4),
+});
+/** One-page player card drawn on the device and saved as an image. */
+const playercard = z.object({
+  type: z.literal('playercard'),
+  id: blockId,
+  title: req(200),
+  hint: t(400).optional(),
+});
+
 export const lessonBlock = z.discriminatedUnion('type', [
   heading,
   text,
@@ -291,6 +395,12 @@ export const lessonBlock = z.discriminatedUnion('type', [
   matchlog,
   hotspots,
   order,
+  message,
+  dialogue,
+  sorter,
+  radar,
+  contacts,
+  playercard,
 ]);
 export type LessonBlock = z.infer<typeof lessonBlock>;
 

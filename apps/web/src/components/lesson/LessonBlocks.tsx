@@ -31,6 +31,14 @@ import {
   TableBlock,
   TimerBlock,
 } from './TrainingTools';
+import {
+  ContactsBlock,
+  DialogueBlock,
+  MessageBlock,
+  PlayerCardBlock,
+  RadarBlock,
+  SorterBlock,
+} from './CommunityTools';
 
 /* ------------------------------------------------------------------------------ light markdown */
 
@@ -844,6 +852,18 @@ function Block({
       return <HotspotsBlock b={b} src={urls[b.src]} />;
     case 'order':
       return <OrderBlock b={b} storeKey={`${storeBase}.${b.id}`} />;
+    case 'message':
+      return <MessageBlock b={b} />;
+    case 'dialogue':
+      return <DialogueBlock b={b} />;
+    case 'sorter':
+      return <SorterBlock b={b} />;
+    case 'radar':
+      return <RadarBlock b={b} />;
+    case 'contacts':
+      return <ContactsBlock b={b} />;
+    case 'playercard':
+      return <PlayerCardBlock b={b} />;
     case 'divider':
       return <hr className="border-line/60" />;
   }
