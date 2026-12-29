@@ -39,6 +39,13 @@ import {
   RadarBlock,
   SorterBlock,
 } from './CommunityTools';
+import {
+  BudgetBlock,
+  ContractBlock,
+  MediaKitBlock,
+  PricingBlock,
+  ScoreboardBlock,
+} from './ResultsTools';
 
 /* ------------------------------------------------------------------------------ light markdown */
 
@@ -864,6 +871,16 @@ function Block({
       return <ContactsBlock b={b} />;
     case 'playercard':
       return <PlayerCardBlock b={b} />;
+    case 'mediakit':
+      return <MediaKitBlock b={b} />;
+    case 'pricing':
+      return <PricingBlock b={b} />;
+    case 'budget':
+      return <BudgetBlock b={b} />;
+    case 'contract':
+      return <ContractBlock b={b} />;
+    case 'scoreboard':
+      return <ScoreboardBlock b={b} />;
     case 'divider':
       return <hr className="border-line/60" />;
   }
