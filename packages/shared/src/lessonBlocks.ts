@@ -367,6 +367,68 @@ const playercard = z.object({
   hint: t(400).optional(),
 });
 
+/* ------------------------------------------------------------------------------- results tools */
+
+/** One-page media kit drawn on the device and saved as an image. */
+const mediakit = z.object({
+  type: z.literal('mediakit'),
+  id: blockId,
+  title: req(200),
+  hint: t(400).optional(),
+});
+/** Price range for a sponsored job, from the student's own numbers. */
+const pricing = z.object({
+  type: z.literal('pricing'),
+  id: blockId,
+  title: req(200),
+  hint: t(400).optional(),
+});
+/** Income split into pots (suggested percentages add up to 100) and months of reserve. */
+const budget = z
+  .object({
+    type: z.literal('budget'),
+    id: blockId,
+    title: req(200),
+    hint: t(400).optional(),
+    pots: z
+      .array(z.object({ label: req(40), percent: z.number().int().min(0).max(100), tip: req(300) }))
+      .min(2)
+      .max(5),
+  })
+  .refine((b) => b.pots.reduce((n, p) => n + p.percent, 0) === 100, 'Os potes devem somar 100%.');
+/** Practice contract: the student marks each clause, then sees the review. */
+const contract = z.object({
+  type: z.literal('contract'),
+  id: blockId,
+  title: req(200),
+  hint: t(400).optional(),
+  doc: req(120),
+  clauses: z
+    .array(
+      z.object({
+        title: req(80),
+        text: req(600),
+        /** 0 = clear, 1 = ask first, 2 = do not sign like this. */
+        risk: z.number().int().min(0).max(2),
+        why: req(400),
+        fix: req(400),
+      }),
+    )
+    .min(3)
+    .max(12),
+});
+/** Monthly numbers of a career, one row per month, with the trend of each metric. */
+const scoreboard = z.object({
+  type: z.literal('scoreboard'),
+  id: blockId,
+  title: req(200),
+  hint: t(400).optional(),
+  metrics: z
+    .array(z.object({ label: req(40), hint: req(120) }))
+    .min(2)
+    .max(6),
+});
+
 export const lessonBlock = z.discriminatedUnion('type', [
   heading,
   text,
@@ -401,6 +463,11 @@ export const lessonBlock = z.discriminatedUnion('type', [
   radar,
   contacts,
   playercard,
+  mediakit,
+  pricing,
+  budget,
+  contract,
+  scoreboard,
 ]);
 export type LessonBlock = z.infer<typeof lessonBlock>;
 
