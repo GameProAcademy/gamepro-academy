@@ -18,7 +18,13 @@ export const fetchWithTimeout: typeof fetch = (input, init) => {
 export const supabase: SupabaseClient | null =
   env.supabaseUrl && env.supabaseKey
     ? createClient(env.supabaseUrl, env.supabaseKey, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          // PKCE: the sign-in comes back with a one-time code, never with the session tokens in the URL.
+          flowType: 'pkce',
+        },
         global: { fetch: fetchWithTimeout },
       })
     : null;
