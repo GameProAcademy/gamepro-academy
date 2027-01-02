@@ -140,5 +140,8 @@ export const FINAL_QUIZ_TITLES = {
 /** Creates a draft "final quiz" lesson (in its own module) at the end of a course. */
 export const quizLessonCreateInput = z.object({ course_id: z.string().uuid() });
 
+/** Deleting a course for good: the admin types its slug, and the server checks it again. */
+export const courseDeleteQuery = z.object({ slug: z.string().min(1).max(96) });
+
 /** Deleting a quiz can also delete its lesson (and the module, when it becomes empty). */
 export const quizDeleteQuery = z.object({ lesson: z.enum(['0', '1']).optional() });

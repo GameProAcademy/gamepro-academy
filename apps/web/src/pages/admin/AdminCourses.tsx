@@ -1,11 +1,12 @@
-import { useState, type FormEvent } from 'react';
+import { Fragment, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { LOCALES, type Locale } from '@gamepro/shared';
 import { Flag } from '../../components/LanguageSelector';
 import { Button, Card, Field, PageHeader, Spinner } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
+import { DeleteCourse } from './DeleteCourse';
 import { RTABLE, RTBODY, RTD, RTD_MAIN, RTHEAD, RTR } from './responsive';
 
 interface Row {
@@ -43,6 +44,7 @@ export function AdminCourses() {
   });
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
+  const [deleting, setDeleting] = useState<string | null>(null);
   const create = useMutation({
     mutationFn: () =>
       api<{ id: string }>('/v1/admin/courses', {
@@ -111,45 +113,72 @@ export function AdminCourses() {
                 <th className="px-4 py-3">Situação</th>
                 <th className="px-4 py-3">Idiomas</th>
                 <th className="px-4 py-3">Módulos</th>
+                <th className="px-4 py-3">
+                  <span className="sr-only">Excluir</span>
+                </th>
               </tr>
             </thead>
             <tbody className={`divide-y divide-white/5 ${RTBODY}`}>
               {list.data.courses.map((c) => {
                 const pt = c.course_translations.find((x) => x.locale === 'pt-BR');
                 return (
-                  <tr key={c.id} className={`hover:bg-white/[0.03] max-lg:px-4 ${RTR}`}>
-                    <td className={`px-4 py-3 ${RTD_MAIN}`}>
-                      <Link
-                        to={`/admin/courses/${c.id}`}
-                        className="font-medium hover:text-lime-brand"
-                      >
-                        {pt?.title ?? c.slug}
-                      </Link>
-                      <div className="text-xs text-muted-fg">/{c.slug}</div>
-                    </td>
-                    <td data-label="Situação" className={`px-4 py-3 ${RTD}`}>
-                      {STATUS_PT[c.status] ?? c.status}
-                    </td>
-                    <td data-label="Idiomas" className={`px-4 py-3 ${RTD}`}>
-                      <div className="flex gap-1.5">
-                        {LOCALES.map((l) => {
-                          const tr = c.course_translations.find((x) => x.locale === l);
-                          return (
-                            <span
-                              key={l}
-                              title={`${l}: ${STATUS_PT[tr?.status ?? 'untranslated']}`}
-                              className={tr?.status === 'published' ? '' : 'opacity-25'}
-                            >
-                              <Flag locale={l} />
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </td>
-                    <td data-label="Módulos" className={`px-4 py-3 ${RTD}`}>
-                      {c.modules[0]?.count ?? 0}
-                    </td>
-                  </tr>
+                  <Fragment key={c.id}>
+                    <tr className={`hover:bg-white/[0.03] max-lg:px-4 ${RTR}`}>
+                      <td className={`px-4 py-3 ${RTD_MAIN}`}>
+                        <Link
+                          to={`/admin/courses/${c.id}`}
+                          className="font-medium hover:text-lime-brand"
+                        >
+                          {pt?.title ?? c.slug}
+                        </Link>
+                        <div className="text-xs text-muted-fg">/{c.slug}</div>
+                      </td>
+                      <td data-label="Situação" className={`px-4 py-3 ${RTD}`}>
+                        {STATUS_PT[c.status] ?? c.status}
+                      </td>
+                      <td data-label="Idiomas" className={`px-4 py-3 ${RTD}`}>
+                        <div className="flex gap-1.5">
+                          {LOCALES.map((l) => {
+                            const tr = c.course_translations.find((x) => x.locale === l);
+                            return (
+                              <span
+                                key={l}
+                                title={`${l}: ${STATUS_PT[tr?.status ?? 'untranslated']}`}
+                                className={tr?.status === 'published' ? '' : 'opacity-25'}
+                              >
+                                <Flag locale={l} />
+                              </span>
+                            );
+                          })}
+                        </div>
+                      </td>
+                      <td data-label="Módulos" className={`px-4 py-3 ${RTD}`}>
+                        {c.modules[0]?.count ?? 0}
+                      </td>
+                      <td className="px-4 py-3 text-right max-lg:self-end max-lg:p-0">
+                        <Button
+                          variant="danger"
+                          aria-label={`Excluir o curso ${pt?.title ?? c.slug}`}
+                          aria-expanded={deleting === c.id}
+                          onClick={() => setDeleting(deleting === c.id ? null : c.id)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </td>
+                    </tr>
+                    {deleting === c.id && (
+                      <tr className="max-lg:block">
+                        <td colSpan={5} className="p-4 max-lg:block">
+                          <DeleteCourse
+                            startOpen
+                            course={{ id: c.id, slug: c.slug, title: pt?.title ?? c.slug }}
+                            onCancel={() => setDeleting(null)}
+                            onDone={() => setDeleting(null)}
+                          />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 );
               })}
             </tbody>

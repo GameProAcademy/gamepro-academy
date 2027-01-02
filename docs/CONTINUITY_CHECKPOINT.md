@@ -1,5 +1,13 @@
 # CONTINUITY CHECKPOINT — GamePro Academy
 
+## Excluir curso de vez — 2027-01-02 (pedido do dono)
+
+- Admin › Cursos (lixeira em cada linha) e no fim do editor do curso. Mostra o que será apagado e pede o slug digitado.
+- `GET /v1/admin/courses/:id/usage` e `DELETE /v1/admin/courses/:id/permanent?slug=` exigem `settings.manage` (só o papel admin).
+  `DELETE /v1/admin/courses/:id` continua só arquivando.
+- Módulos, aulas, quizzes, matrículas e progresso saem por `on delete cascade`. Curso com certificado emitido é recusado (409).
+- Sem migration. Arquivos no R2 (capas, áudios, anexos) não são apagados.
+
 ## Missão 3.0 — Reformulação LMS (referência Kajabi) — 2026-12-16
 
 Documentos: `docs/KAJABI_LMS_REDESIGN_AUDIT.md` (auditoria e fontes) e `docs/KAJABI_LMS_REDESIGN.md` (decisões, componentes e limitações).

@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import {
+  courseDeleteQuery,
   courseInput,
   coursePatch,
   lessonInput,
@@ -104,6 +105,7 @@ export function adminRoutes(app: FastifyInstance, repo: AdminRepo): void {
     }
     const pg = err as { code?: string };
     if (pg.code === '23505') return reply.code(409).send({ error: 'conflict' });
+    if (pg.code === '23503') return reply.code(409).send({ error: 'in_use' });
     if (pg.code === '22023') return reply.code(400).send({ error: 'invalid_input' });
     const status = (err as { statusCode?: number }).statusCode;
     if (status === 429) return reply.code(429).send({ error: 'rate_limited' });
@@ -157,11 +159,35 @@ export function adminRoutes(app: FastifyInstance, repo: AdminRepo): void {
 
   app.delete('/v1/admin/courses/:id', manage, async (req, reply) => {
     const { id } = parse(idParam, req.params);
-    // Courses are archived, never hard-deleted, to protect progress and certificates.
+    // Archives: hides the course and keeps everything. Deleting for good is the route below.
     if (!(await repo.update('courses', id, { status: 'archived' }))) {
       return reply.code(404).send({ error: 'not_found' });
     }
     await repo.audit(actor(req), 'archive', 'course', id);
+    return { ok: true };
+  });
+
+  // Deleting for good (owner, 2027-01-02). `settings.manage` belongs to the admin role only: instructors and
+  // editors can archive, not delete.
+  const adminOnly = { preHandler: can('settings.manage') };
+
+  app.get('/v1/admin/courses/:id/usage', adminOnly, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const usage = await repo.courseUsage(id);
+    return usage ? { usage } : reply.code(404).send({ error: 'not_found' });
+  });
+
+  app.delete('/v1/admin/courses/:id/permanent', adminOnly, async (req, reply) => {
+    const { id } = parse(idParam, req.params);
+    const { slug } = parse(courseDeleteQuery, req.query);
+    const usage = await repo.courseUsage(id);
+    if (!usage) return reply.code(404).send({ error: 'not_found' });
+    if (slug !== usage.slug) throw new HttpError(422, 'slug_mismatch');
+    // Issued certificates stay verifiable: the database refuses the delete too (on delete restrict).
+    if (usage.certificates > 0) throw new HttpError(409, 'has_certificates');
+    // Modules, lessons, quizzes, enrollments and progress go with it (on delete cascade).
+    if (!(await repo.remove('courses', id))) return reply.code(404).send({ error: 'not_found' });
+    await repo.audit(actor(req), 'delete', 'course', id, { ...usage });
     return { ok: true };
   });
 

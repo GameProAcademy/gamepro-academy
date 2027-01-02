@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Copy, Pencil, Plus, Trash2 } from 'lucide-react';
 import { LOCALES, type Locale } from '@gamepro/shared';
@@ -9,6 +9,7 @@ import { CourseTracksPicker } from './AdminTracks';
 import { api, ApiError } from '../../lib/api';
 import { STATUS_PT } from './AdminCourses';
 import { LOCALE_LABEL } from '../../components/LanguageSelector';
+import { DeleteCourse } from './DeleteCourse';
 import { CoverField } from './CoverField';
 import { LessonEditor, type AdminLesson } from './LessonEditor';
 import { LocaleTabs, TR_STATUS_OPTIONS } from './LocaleTabs';
@@ -71,6 +72,7 @@ export function errorText(e: unknown): string {
 export function AdminCourseEditor() {
   const { id = '' } = useParams();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const q = useQuery({
     queryKey: ['admin-course', id],
     queryFn: () => api<{ course: AdminCourse }>(`/v1/admin/courses/${id}`),
@@ -120,6 +122,21 @@ export function AdminCourseEditor() {
           {modules.length === 0 && <p className="text-muted-fg">Nenhum módulo ainda.</p>}
         </div>
       </section>
+      <Card>
+        <h2 className="font-display text-xl font-bold uppercase tracking-tight">Excluir curso</h2>
+        <p className="mb-4 mt-2 text-sm text-muted-fg">
+          Apaga o curso de vez. Para só tirá-lo do site, mude a situação para Arquivado.
+        </p>
+        <DeleteCourse
+          course={{
+            id: course.id,
+            slug: course.slug,
+            title:
+              course.course_translations.find((t) => t.locale === 'pt-BR')?.title ?? course.slug,
+          }}
+          onDone={() => navigate('/admin/courses', { replace: true })}
+        />
+      </Card>
       {editing && (
         <LessonEditor
           moduleId={editing.moduleId}

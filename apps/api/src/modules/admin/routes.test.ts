@@ -39,6 +39,49 @@ describe('admin routes — authorization', () => {
   });
 });
 
+describe('admin routes — deleting a course for good', () => {
+  const usage = { slug: 'curso-x', modules: 1, lessons: 2, students: 3, certificates: 0 };
+  const call = async (repo: AdminRepo, slug = 'curso-x') =>
+    (await make(repo)).inject({
+      method: 'DELETE',
+      url: `/v1/admin/courses/${COURSE}/permanent?slug=${slug}`,
+      headers: auth,
+    });
+
+  it('deletes and audits what went away', async () => {
+    const repo = fakeRepo({ hasPermission: async () => true, courseUsage: async () => usage });
+    expect((await call(repo)).statusCode).toBe(200);
+    expect(repo.remove).toHaveBeenCalledWith('courses', COURSE);
+    expect(repo.audit).toHaveBeenCalledWith(
+      expect.any(String),
+      'delete',
+      'course',
+      COURSE,
+      expect.objectContaining({ slug: 'curso-x', students: 3 }),
+    );
+  });
+
+  it('refuses who only manages courses, a wrong slug and a course with certificates', async () => {
+    const editor = fakeRepo({
+      hasPermission: async (_u, p) => p === 'courses.manage',
+      courseUsage: async () => usage,
+    });
+    expect((await call(editor)).statusCode).toBe(403);
+    const admin = fakeRepo({ hasPermission: async () => true, courseUsage: async () => usage });
+    expect((await call(admin, 'outro')).json().error).toBe('slug_mismatch');
+    const certified = fakeRepo({
+      hasPermission: async () => true,
+      courseUsage: async () => ({ ...usage, certificates: 1 }),
+    });
+    const res = await call(certified);
+    expect(res.statusCode).toBe(409);
+    expect(res.json().error).toBe('has_certificates');
+    const gone = fakeRepo({ hasPermission: async () => true, courseUsage: async () => null });
+    expect((await call(gone)).statusCode).toBe(404);
+    for (const r of [editor, admin, certified, gone]) expect(r.remove).not.toHaveBeenCalled();
+  });
+});
+
 describe('admin routes — courses', () => {
   const staff = () => fakeRepo({ hasPermission: async () => true });
 
