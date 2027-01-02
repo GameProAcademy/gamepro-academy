@@ -8,6 +8,14 @@ export interface TranslationRow {
   [key: string]: unknown;
 }
 
+export interface CourseUsage {
+  slug: string;
+  modules: number;
+  lessons: number;
+  students: number;
+  certificates: number;
+}
+
 export interface AdminRepo {
   hasPermission(userId: string, permission: string): Promise<boolean>;
   permissionsOf(userId: string): Promise<string[]>;
@@ -21,6 +29,8 @@ export interface AdminRepo {
   stats(): Promise<Record<string, number>>;
   listCourses(): Promise<unknown[]>;
   getCourseTree(id: string): Promise<unknown | null>;
+  /** What goes away with the course: shown before deleting, and checked again when deleting. */
+  courseUsage(id: string): Promise<CourseUsage | null>;
   insert(table: string, row: Record<string, unknown>): Promise<{ id: string }>;
   update(table: string, id: string, patch: Record<string, unknown>): Promise<boolean>;
   remove(table: string, id: string): Promise<boolean>;
@@ -246,6 +256,30 @@ export function supabaseAdminRepo(db: SupabaseClient): AdminRepo {
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data ?? [];
+    },
+    async courseUsage(id) {
+      const { data: course, error } = await db
+        .from('courses')
+        .select('slug')
+        .eq('id', id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!course) return null;
+      const count = async (table: string, column: string, select = '*') => {
+        const { count: n, error: e } = await db
+          .from(table)
+          .select(select, { count: 'exact', head: true })
+          .eq(column, id);
+        if (e) throw e;
+        return n ?? 0;
+      };
+      const [modules, lessons, students, certificates] = await Promise.all([
+        count('modules', 'course_id'),
+        count('lessons', 'modules.course_id', 'id, modules!inner(course_id)'),
+        count('enrollments', 'course_id'),
+        count('certificates', 'course_id'),
+      ]);
+      return { slug: course.slug as string, modules, lessons, students, certificates };
     },
     async getCourseTree(id) {
       const { data, error } = await db

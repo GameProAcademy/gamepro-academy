@@ -9,6 +9,7 @@ export function fakeRepo(overrides: Partial<AdminRepo> = {}): AdminRepo {
     stats: vi.fn(async () => ({})),
     listCourses: vi.fn(async () => []),
     getCourseTree: vi.fn(async () => null),
+    courseUsage: vi.fn(async () => null),
     insert: vi.fn(async () => ({ id: '00000000-0000-0000-0000-0000000000aa' })),
     update: vi.fn(async () => true),
     remove: vi.fn(async () => true),
